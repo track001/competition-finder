@@ -56,7 +56,7 @@ Athlete reflections and contact details will never be committed to this public r
 
 ## Project status
 
-**Planning and initial setup.** This README describes the intended product. The website, automated event aggregation, authentication, and reflection-sharing features are not yet implemented or deployed.
+**Public directory and Competition 101 preview.** The React site includes a manually researched initial event directory, location and eligibility filters, saved events on the current device, expandable details, and animated learning examples. Automated event aggregation, authentication, event submissions, and private reflection sharing are still planned.
 
 ## Roadmap
 
@@ -66,7 +66,7 @@ Athlete reflections and contact details will never be committed to this public r
 4. Add optional private after-action reports and controlled sharing.
 5. Expand event sources, regional coverage, and automated change detection.
 
-## Maintenance
+## Initial data and visual references\n\nThe initial event records in `src/events.ts` were reviewed on December 26, 2026 against organizer calendars and USA Climbing’s results service provider. Unpublished fees and eligibility are labeled. Drive times are approximate planning ranges, not live traffic estimates. The education examples are simplified illustrations grounded in USA Climbing’s 2026–2027 rulebook; event-specific rules take precedence.\n\nThe header photograph is [Janja Garnbret at the 2017 Boulder World Cup](https://commons.wikimedia.org/wiki/File:Janja_Garnbret_SLO_2017-08-19_2280.jpg) by Henning Schlottmann, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), displayed with a crop and dark overlay. It does not imply affiliation or endorsement.\n\n## Maintenance
 
 Event sources, age divisions, scoring rules, fees, and regional boundaries can change. Keep these configurable and verify them against current organizer information. Do not publish personal athlete information or secret keys.
 
