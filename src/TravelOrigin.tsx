@@ -9,7 +9,7 @@ export const defaultOrigin:Origin={label:'central Colorado Springs',lat:38.83,lo
 function zipOf(s:string){return s.match(/\b\d{5}(?:-\d{4})?\b/)?.[0].slice(0,5)}
 export function mileage(origin:Origin,address:string,city:string){const zip=zipOf(address),point=(zip&&zipFallback[zip])||centers[city.split(',')[0].toLowerCase()];if(!point)return null;const rad=(d:number)=>d*Math.PI/180;const a=Math.sin(rad(point[0]-origin.lat)/2)**2+Math.cos(rad(origin.lat))*Math.cos(rad(point[0]))*Math.sin(rad(point[1]-origin.lon)/2)**2;return Math.round(3958.8*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)))}
 export function distanceLabel(origin:Origin,address:string,city:string){const miles=mileage(origin,address,city);return miles===null?'Distance unavailable':miles<2?'Under 2 mi · area estimate':`~${miles} mi · straight-line`}
-export function directions(address:string,origin:Origin|null){return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin?origin.label:'Colorado Springs, CO')+'&destination='+encodeURIComponent(address)}
+export function directions(address:string,origin:Origin|null){return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin?(zipOf(origin.label)||origin.label):'Colorado Springs, CO')+'&destination='+encodeURIComponent(address)}
 async function resolveOrigin(raw:string):Promise<Origin>{
  const zip=zipOf(raw);if(zip){try{const res=await fetch('https://api.zippopotam.us/us/'+zip,{signal:AbortSignal.timeout(7000)});if(res.ok){const data=await res.json();const p=data.places?.[0];if(p&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)))return {label:zip+' · '+p['place name']+', '+p['state abbreviation'],lat:Number(p.latitude),lon:Number(p.longitude)}}}catch{}const p=zipFallback[zip];if(p)return {label:zip,lat:p[0],lon:p[1]};throw new Error('ZIP code not found. Try a nearby city or neighborhood.')}
  // Strip street portion from an address; never transmit a residential street address.
@@ -19,7 +19,7 @@ async function resolveOrigin(raw:string):Promise<Origin>{
  if(!place||/^\d/.test(place))throw new Error('Please include a ZIP code or city after the street address.');
  const normalized=place.toLowerCase().replace(/\s+co(?:lorado)?$/,'').trim();
  const state=parts.find(s=>/^[A-Z]{2}$/i.test(s))?.toUpperCase();
- const p=centers[normalized];if(p&&(!state||state==='CO'||['albuquerque','oklahoma city','tulsa'].includes(normalized)))return {label:place+(state?', '+state:''),lat:p[0],lon:p[1]};
+ const p=centers[normalized];if(p&&(!state||state==='CO'||['albuquerque','oklahoma city','tulsa'].includes(normalized)))return {label:place+(state?', '+state:['briargate','northgate','old colorado city'].includes(normalized)?', Colorado Springs, CO':''),lat:p[0],lon:p[1]};
  // Free city/area lookup, no street address sent. Return an explicit result for ambiguous places.
  const res=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place)+'&countryCode=US&count=10&language=en&format=json',{signal:AbortSignal.timeout(7000)});
  if(!res.ok)throw new Error('Area lookup is unavailable. Try a ZIP code.');
