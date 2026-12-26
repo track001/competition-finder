@@ -1,2 +1,75 @@
-# competition-finder
-A searchable hub for climbing competitions, helping athletes, families, and coaches find events, understand events, understand eligibility, and plan by location and experience. 
+# Comp Finder
+
+A searchable hub for climbing competitions, helping athletes, families, and coaches find events, understand formats and eligibility, and plan by location and experience.
+
+## Purpose
+
+I wanted one place where athletes and families can find climbing competitions without having to check a dozen different gym calendars, registration pages, and organization websites. The goal is to make it easier to try a competition, understand what to expect, and use the experience to become a better climber.
+
+Comp Finder starts with youth climbing and the Colorado Springs area, but it is designed to expand across the Front Range, USA Climbing regions, and eventually beyond youth competitions. You do not have to be aiming for nationals to benefit from competing. A local citizen competition can be a good opportunity to practice reading climbs, making decisions under pressure, and figuring out what to work on next.
+
+## What the site will do
+
+- **Find competitions:** Browse upcoming bouldering, lead, top rope, speed, citizen, league, ASCL, and USA Climbing events from multiple organizers.
+- **Filter by eligibility:** Search by age, birth-year category, grade, discipline, experience, and event type. The organizer's actual rules and cutoff dates take priority.
+- **Plan travel:** Start in Colorado Springs, then expand to the Front Range, the applicable USA Climbing region, or farther. Show the gym's full name, address, and estimated drive time without relying on live traffic.
+- **Know before registering:** Show published fees, deadlines, schedules, registration links, required memberships, and a link to the original source. Missing or unverified details will be labeled instead of guessed.
+- **Learn how competitions work:** Use expandable guides to understand redpoint, onsight, flash, scramble sessions, isolation, qualifications, semifinals, finals, scoring, starts, zones, tops, boundary tape, and appeals. Rules can vary by organization and event.
+- **Choose a division:** Explain the difference between beginner, intermediate, and advanced categories without treating gym grades as universal competition standards.
+- **Reflect afterward:** Offer an optional, editable after-action report about what went well, what felt difficult, and what to train next.
+- **Submit events:** Allow coaches to suggest competitions for admin review before they appear publicly.
+
+## Who it is for
+
+The initial audience is youth athletes, roughly ages 10 through 20, and the parents and coaches supporting them. That range is a browsing target, not an official age-eligibility rule. Every competition may use different age groups, birth years, school grades, or qualification requirements.
+
+The public event finder and learning guides should work without signing in. Account access will only be needed for features such as submissions, saved reflections, and administration.
+
+## Why compete?
+
+Competition is not only about rankings. It can help athletes practice onsight problem solving, adapt when their first idea does not work, manage attempts and time, and climb in an unfamiliar environment. Even a difficult competition can show what to focus on in training.
+
+The site will encourage athletes to ask: What went well? What was challenging? What did I learn? What do I want to work on before the next event?
+
+## Planned experience
+
+The design will be mobile-first, clean, and easy to navigate, with expandable event details and short learning sections instead of long walls of text. Families should be able to answer three questions quickly: Can my athlete compete? What will it cost and where is it? How do we register?
+
+## Data and accuracy
+
+Competition listings will link back to the organizer's official page. Automated checks may identify new events or changed details, but information should be reviewed when needed. Each listing should show when its source was last checked. Comp Finder is an independent planning resource, not an official USA Climbing or gym registration platform.
+
+Competition rules, including tape colors and boundary restrictions, must be checked against the applicable event rules. Educational guidance will be clearly distinguished from official requirements.
+
+## Privacy and coach sharing
+
+Athlete reflections and contact details will never be committed to this public repository. The planned private features will use Supabase, Google OAuth, and row-level access controls. Sharing a reflection with a coach will require an explicit choice, and youth privacy and guardian consent requirements will be addressed before launch. Coach email addresses will be managed through an approved directory rather than exposed publicly.
+
+## Technical plan
+
+- **Frontend:** React, TypeScript, and Vite
+- **Hosting:** GitHub Pages
+- **Event data:** Structured competition records with source attribution
+- **Updates:** GitHub Actions and source checks where technically and legally appropriate
+- **Private features:** Supabase database, Google OAuth, and role-based access controls
+- **Administration:** Review queue for coach-submitted events and corrections
+
+## Project status
+
+**Planning and initial setup.** This README describes the intended product. The website, automated event aggregation, authentication, and reflection-sharing features are not yet implemented or deployed.
+
+## Roadmap
+
+1. Build the responsive public competition directory and Competition 101 guides.
+2. Add verified events, filters, location estimates, and registration links.
+3. Add admin review and coach submissions.
+4. Add optional private after-action reports and controlled sharing.
+5. Expand event sources, regional coverage, and automated change detection.
+
+## Maintenance
+
+Event sources, age divisions, scoring rules, fees, and regional boundaries can change. Keep these configurable and verify them against current organizer information. Do not publish personal athlete information or secret keys.
+
+---
+
+Built to make competition climbing more approachable, useful, and accessible to athletes and the people supporting them.
