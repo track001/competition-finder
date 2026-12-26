@@ -316,3 +316,52 @@ body{background:#e8eef5}
 @media(max-width:740px){.hero-grid{grid-template-columns:1.15fr .85fr;min-height:300px}.hero-copy{padding:25px 9px 25px 14px}.hero h1{font-size:clamp(28px,6vw,46px);letter-spacing:-1px}.hero-copy>p:not(.hero-location){font-size:13px}.hero-photo{min-height:0;margin:0}.hero-photo img{object-position:56% 43%}.hero-actions .button{font-size:11px;padding:9px}.scc-info,.region-pair,.author-layout,.speed-route{grid-template-columns:1fr}.author-disclaimer{border-left:0;border-top:1px solid #355473;padding:16px 0 0}.author-portrait{width:57px;height:57px}.author-about{gap:12px}.multi-zone{margin:0 13px 13px;padding:13px}.multi-zone-grid{grid-template-columns:1fr;gap:12px}.multi-wall{max-width:250px;margin:auto}.speed-wall-graphic{max-width:300px;margin:auto;width:100%}.planner-list article{grid-template-columns:1fr;gap:10px}.planner-date{flex-direction:row;align-items:center}.planner-event-actions{flex-direction:row;flex-wrap:wrap}.source-logo.mini-logo{width:34px;height:27px}}
 @media(max-width:480px){.hero-grid{grid-template-columns:1fr;min-height:0}.hero-copy{padding:25px 14px 22px}.hero h1{font-size:clamp(32px,8vw,45px)}.hero h1 br{display:none}.hero h1 em:before{content:' '}.hero-photo{height:195px;min-height:195px}.hero-photo img{object-position:50% 43%}.hero-photo:before{background:linear-gradient(180deg,#14335370,transparent 30%)}.hero-copy>p:not(.hero-location){margin:10px 0 14px}.grade-tables th,.grade-tables td{padding:6px}.grade-tables{gap:6px}.scc-contact,.scc-band,.region-guide{padding:14px}.planner-actions{display:grid;grid-template-columns:1fr 1fr}.planner-actions button,.planner-actions>a{font-size:12px;padding:9px}.planner-header .brand{font-size:14px}.planner-back{font-size:12px}}
 @media print{.planner-header,.planner-actions,.planner-note,.planner-event-actions,.no-events .outline{display:none!important}.saved-planner{background:#fff;color:#000}.saved-planner .wrap{width:100%;padding:0}.planner-list article{border:1px solid #bbb;break-inside:avoid;grid-template-columns:115px 1fr;box-shadow:none;padding:10px}.planner-event p,.planner-event h3,.planner-date{color:#000}.planner-event>a{color:#000}.planner-event>a:after{content:" (" attr(href) ")";font-size:9px;overflow-wrap:anywhere}.planner-event .source-logo{display:none}}
+
+/* Explicit zero-minimum grid tracks keep portrait and landscape logos inside their frames. */
+.source-logo,.gym-card .source-logo,.chain-links .source-logo,.type-path .source-logo,.source-grid .source-logo{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;justify-items:center;vertical-align:middle}
+.source-logo img{display:block;min-width:0;min-height:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+.gym-card-top{align-items:center}
+.event-venue,.planner-event p{align-items:center}
+.event-timing{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:5px}
+.event-full-date{color:#425e78;font-weight:600;font-size:12px}
+.competition-countdown{display:inline-flex;align-items:center;gap:5px;background:#e0edf9;border:1px solid #c2d8ee;border-radius:5px;color:#214d7a;padding:3px 7px;font-size:12px;font-weight:700;line-height:1.45;white-space:nowrap}
+.competition-countdown.current{background:#e7e9ed;border-color:#d2d6df;color:#465366}
+.registration-dates{display:flex;flex-wrap:wrap;gap:5px 9px;margin-top:8px}
+.registration-date{display:flex;gap:6px;align-items:flex-start;font-size:11px;line-height:1.45;border-radius:5px;background:#f3e6c9;border:1px solid #e2c996;padding:6px 8px;color:#704c19}
+.registration-date svg{flex:none;margin-top:2px}
+.registration-date strong,.registration-date span{display:block}
+.registration-date.opening{background:#e0eee8;border-color:#bfd8cb;color:#315d4a}
+.registration-date.elapsed{background:#e8ebef;border-color:#d3d9e0;color:#526377}
+.registration-date a{font-size:10px;font-weight:700;text-decoration:underline;white-space:nowrap}
+.registration-not-posted{font-size:11px;color:#617287;margin-top:7px}
+.commute-origin-line{display:flex;align-items:center;flex-wrap:wrap;gap:7px;background:#dce8f5;border:1px solid #b6cbe0;color:#294b72;font-size:13px;padding:9px 12px;margin-bottom:10px;border-radius:6px}
+.commute-origin-line a{margin-left:auto;font-weight:700;text-decoration:underline;white-space:nowrap}
+.travel-heading strong{font-size:17px}
+#travel-location{scroll-margin-top:100px}
+.planner-list article{--accent:#355c86;--tint:#edf4fb;--edge:#b9d0e6;background:var(--tint);border:1px solid var(--edge);border-left:5px solid var(--accent);border-radius:12px;box-shadow:0 3px 8px #1534500b;grid-template-columns:175px minmax(0,1fr) 180px;align-items:start}
+.planner-list .planner-citizen{--accent:#a54b57;--tint:#fbe9e9;--edge:#e3bfc3}
+.planner-list .planner-ascl{--accent:#675387;--tint:#efebf8;--edge:#d3c7e6}
+.planner-list .planner-usac{--accent:#275b91;--tint:#e6f1fc;--edge:#b9d6ee}
+.planner-list .planner-league{--accent:#437868;--tint:#e6f2eb;--edge:#b9d9c8}
+.planner-list .planner-other{--accent:#9b6a36;--tint:#fbefd9;--edge:#e5cfab}
+.planner-date{background:#ffffff75;border:1px solid var(--edge);border-radius:9px;padding:13px;color:var(--accent);font-size:13px;gap:8px;line-height:1.45}
+.planner-date>svg{color:var(--accent)}
+.planner-date .competition-countdown{background:var(--accent);border-color:var(--accent);color:white;white-space:normal}
+.planner-list article h3{color:var(--accent)}
+.planner-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#445b71;margin:7px 0}
+.planner-type{background:var(--accent);color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:4px 7px}
+.planner-event-actions>a{color:var(--accent);border-color:var(--edge)}
+.planner-event-actions>button{background:#ffffff90;border-color:var(--edge)}
+.planner-event .registration-not-posted{margin:7px 0}
+.chain-info{display:flex;flex-direction:column;gap:3px;background:#e4ebf5;border:1px solid #c9d7e6;border-radius:6px;padding:9px;margin:7px 0;font-size:12px;line-height:1.45;color:#395675}
+.chain-info strong{font-size:12px;color:#25476d}
+.chain-info a{font-size:11px;font-weight:700;text-decoration:underline;color:#245e8e;align-self:flex-start}
+.gym-web-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #d2dfeb}
+.gym-web-links a{display:inline-flex;align-items:center;gap:5px;border:1px solid #c3d2e2;border-radius:5px;background:#f1f6fb;color:#254e77;font-weight:700;font-size:11px;padding:7px 8px;min-height:32px}
+.gym-web-links a:hover{background:#dce8f5}
+.gym-web-links .instagram-link{color:#8c3669;background:#f9eaf3;border-color:#e2c6d8}
+.gym-web-links .facebook-link{color:#2355a2;background:#e7f0ff;border-color:#c2d6f4}
+@media(max-width:740px){.planner-list article{grid-template-columns:1fr;gap:12px;padding:13px}.planner-date{flex-wrap:wrap;flex-direction:row;align-items:center;padding:10px}.planner-date .competition-countdown{margin-left:auto}.planner-event h3{font-size:18px}.planner-event-actions{gap:7px}.planner-event-actions>a,.planner-event-actions>button{padding:9px 11px;min-height:40px}.date small{font-size:9px;overflow-wrap:anywhere}.event-full-date{font-size:11px}.event-timing{gap:4px}.registration-date{max-width:100%;font-size:10px}.registration-date div{min-width:0}.commute-origin-line{font-size:12px}.commute-origin-line a{margin-left:0}.gym-web-links a{font-size:12px}}
+@media print{.planner-list article{background:#fff;border:1px solid #bbb;border-left:3px solid #777;grid-template-columns:145px 1fr;box-shadow:none;padding:10px}.planner-date{background:white;border:0;padding:6px;color:#000}.planner-date .competition-countdown,.planner-type{background:white;color:#000;border:1px solid #bbb}.planner-list article h3{color:#000}.registration-date{background:#fff;color:#000;border-color:#bbb}}
+
+.chain-info ul{margin:1px 0 2px;padding-left:16px;list-style:disc}.chain-info li+li{margin-top:2px}
