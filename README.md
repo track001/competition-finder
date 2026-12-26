@@ -82,3 +82,11 @@ Event sources, age divisions, scoring rules, fees, and regional boundaries can c
 
 Built to make competition climbing more approachable, useful, and accessible to athletes and the people supporting them.
 
+
+### Guest mode and travel planning
+
+Bookmarks are stored as event IDs in the current browser's localStorage. No sign-in, registration, cross-device sync, or cloud storage is implied. Clearing site data removes local bookmarks. Storage failures are surfaced and bookmarks then last only for the visit. Saved events bypass the search filters and remain visible after the event date as long as they are still in the published dataset.
+
+Optional travel origin accepts a ZIP code, public area, or an address with ZIP/city. Street details are stripped before lookup and are not persisted. Zippopotam.us and Open-Meteo retrieve approximate area centers if needed; local approximate centroids provide fallback coverage. Custom travel results use straight-line distance to the venue ZIP/city area center, not road mileage or traffic. Directions open Google Maps for actual route planning. Default Colorado Springs drive ranges remain manually maintained planning estimates.
+
+Competition Types introduces citizens events, ASCL, USA Climbing and gym-run youth leagues separately from formats and disciplines. The gym directory explains all-access memberships, tracks CityROCK North as a planned facility, and links to Gripstone's 15 m speed-wall documentation. The start lessons include shared holds, volumes, two-hand conventions, and no-zone scoring.

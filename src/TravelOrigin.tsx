@@ -1,0 +1,35 @@
+import React,{useState} from 'react';
+import {MapPin,Route,Search,X,Info} from 'lucide-react';
+export type Origin={label:string;lat:number;lon:number};
+type XY=[number,number];
+// Approximate city center fallback, not precise gym coordinates. ZIP centroids replace these where available.
+const centers:Record<string,XY>={'colorado springs':[38.83,-104.82],'denver':[39.74,-104.99],'boulder':[40.02,-105.27],'longmont':[40.17,-105.10],'loveland':[40.40,-105.07],'greeley':[40.42,-104.71],'fort collins':[40.59,-105.08],'louisville':[39.98,-105.13],'thornton':[39.87,-104.97],'golden':[39.76,-105.22],'englewood':[39.65,-104.99],'castle rock':[39.37,-104.86],'broomfield':[39.92,-105.09],'eagle':[39.65,-106.83],'albuquerque':[35.08,-106.65],'oklahoma city':[35.47,-97.52],'tulsa':[36.15,-95.99],'monument':[39.09,-104.87],'larkspur':[39.23,-104.89],'sedalia':[39.44,-104.96],'fountain':[38.68,-104.70],'manitou springs':[38.86,-104.92],'black forest':[39.01,-104.70],'briargate':[38.96,-104.77],'northgate':[39.01,-104.81],'old colorado city':[38.85,-104.86],'downtown colorado springs':[38.83,-104.82],'downtown denver':[39.74,-104.99],'highlands ranch':[39.55,-104.97],'littleton':[39.61,-105.02],'parker':[39.52,-104.76],'aurora':[39.73,-104.83],'pueblo':[38.25,-104.61]};
+const zipFallback:Record<string,XY>={'80903':[38.84,-104.82],'80918':[38.91,-104.78],'80911':[38.75,-104.72],'80920':[38.96,-104.76],'80921':[39.03,-104.81],'80919':[38.93,-104.86],'80906':[38.79,-104.84],'80922':[38.91,-104.70],'80923':[38.94,-104.73],'80132':[39.10,-104.86],'80135':[39.40,-105.05],'80204':[39.73,-105.02],'80238':[39.76,-104.88],'80229':[39.86,-104.96],'80235':[39.65,-105.08],'80110':[39.65,-105.01],'80109':[39.37,-104.91],'80021':[39.89,-105.11],'80027':[39.97,-105.15],'80301':[40.04,-105.24],'80403':[39.81,-105.25],'80504':[40.20,-104.99],'80537':[40.38,-105.10],'80631':[40.43,-104.67],'80525':[40.53,-105.07],'80526':[40.53,-105.12],'81631':[39.64,-106.83],'87113':[35.18,-106.60],'87110':[35.11,-106.58],'73142':[35.61,-97.65],'74135':[36.10,-95.92]};
+export const defaultOrigin:Origin={label:'central Colorado Springs',lat:38.83,lon:-104.82};
+function zipOf(s:string){return s.match(/\b\d{5}(?:-\d{4})?\b/)?.[0].slice(0,5)}
+export function mileage(origin:Origin,address:string,city:string){const zip=zipOf(address),point=(zip&&zipFallback[zip])||centers[city.split(',')[0].toLowerCase()];if(!point)return null;const rad=(d:number)=>d*Math.PI/180;const a=Math.sin(rad(point[0]-origin.lat)/2)**2+Math.cos(rad(origin.lat))*Math.cos(rad(point[0]))*Math.sin(rad(point[1]-origin.lon)/2)**2;return Math.round(3958.8*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)))}
+export function distanceLabel(origin:Origin,address:string,city:string){const miles=mileage(origin,address,city);return miles===null?'Distance unavailable':miles<2?'Under 2 mi · area estimate':`~${miles} mi · straight-line`}
+export function directions(address:string,origin:Origin|null){return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin?origin.label:'Colorado Springs, CO')+'&destination='+encodeURIComponent(address)}
+async function resolveOrigin(raw:string):Promise<Origin>{
+ const zip=zipOf(raw);if(zip){try{const res=await fetch('https://api.zippopotam.us/us/'+zip,{signal:AbortSignal.timeout(7000)});if(res.ok){const data=await res.json();const p=data.places?.[0];if(p&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)))return {label:zip+' · '+p['place name']+', '+p['state abbreviation'],lat:Number(p.latitude),lon:Number(p.longitude)}}}catch{}const p=zipFallback[zip];if(p)return {label:zip,lat:p[0],lon:p[1]};throw new Error('ZIP code not found. Try a nearby city or neighborhood.')}
+ // Strip street portion from an address; never transmit a residential street address.
+ const trimmed=raw.trim();const parts=trimmed.split(',').map(s=>s.trim()).filter(Boolean);
+ const street=/^\d+\s/.test(trimmed);
+ const place=street?parts.slice(1).find(s=>!/^[A-Z]{2}$/i.test(s))||'':parts[0];
+ if(!place||/^\d/.test(place))throw new Error('Please include a ZIP code or city after the street address.');
+ const normalized=place.toLowerCase().replace(/\s+co(?:lorado)?$/,'').trim();
+ const state=parts.find(s=>/^[A-Z]{2}$/i.test(s))?.toUpperCase();
+ const p=centers[normalized];if(p&&(!state||state==='CO'||['albuquerque','oklahoma city','tulsa'].includes(normalized)))return {label:place+(state?', '+state:''),lat:p[0],lon:p[1]};
+ // Free city/area lookup, no street address sent. Return an explicit result for ambiguous places.
+ const res=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place)+'&countryCode=US&count=10&language=en&format=json',{signal:AbortSignal.timeout(7000)});
+ if(!res.ok)throw new Error('Area lookup is unavailable. Try a ZIP code.');
+ const data=await res.json();const names:Record<string,string>={CO:'Colorado',NM:'New Mexico',OK:'Oklahoma',KS:'Kansas',TX:'Texas',WY:'Wyoming',UT:'Utah'};
+ const result=(data.results||[]).find((r:any)=>r.country_code==='US'&&(!state||r.admin1===names[state]))||(!state?data.results?.[0]:undefined);
+ if(!result)throw new Error('Neighborhood or city not found. Try its ZIP code.');
+ return {label:result.name+', '+(result.admin1||'US'),lat:result.latitude,lon:result.longitude};
+}
+export function TravelOrigin({origin,setOrigin}:{origin:Origin|null;setOrigin:(o:Origin|null)=>void}){
+ const [input,setInput]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ async function search(e:React.FormEvent){e.preventDefault();if(!input.trim()||busy)return;setBusy(true);setError('');try{const value=await resolveOrigin(input);setOrigin(value);setInput('')}catch(e){setError(e instanceof Error?e.message:'Lookup failed. Try again.')}finally{setBusy(false)}}
+ return <div className="travel-origin"><div className="travel-heading"><span className="travel-icon"><Route size={23}/></span><div><strong>How far from you?</strong><p>{origin?'Estimating from '+origin.label:'Default: central Colorado Springs'}</p></div>{origin&&<button className="travel-clear" onClick={()=>{setOrigin(null);setInput('');setError('')}}><X size={15}/> Reset origin</button>}</div><form className="travel-form" onSubmit={search}><label htmlFor="travel-location">ZIP, city, neighborhood, or address with ZIP/city</label><div><input id="travel-location" value={input} onChange={e=>setInput(e.target.value)} placeholder="e.g. 80920, Briargate, or Monument, CO" autoComplete="off" maxLength={140}/><button type="submit" disabled={busy||!input.trim()}><Search size={16}/>{busy?'Finding area…':'Calculate distance'}</button></div></form>{error&&<p className="travel-error" role="alert">{error}</p>}<p className="travel-note"><Info size={15}/> For privacy, street details are not sent or stored; a full address uses its ZIP or city only. ZIP and public area lookups may use Zippopotam.us or Open-Meteo. Custom results estimate straight-line miles between area centers, not road miles or traffic. Use Directions for an actual route.</p></div>
+}
