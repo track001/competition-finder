@@ -90,3 +90,11 @@ Bookmarks are stored as event IDs in the current browser's localStorage. No sign
 Optional travel origin accepts a ZIP code, public area, or an address with ZIP/city. Street details are stripped before lookup and are not persisted. Zippopotam.us and Open-Meteo retrieve approximate area centers if needed; local approximate centroids provide fallback coverage. Custom travel results use straight-line distance to the venue ZIP/city area center, not road mileage or traffic. Directions open Google Maps for actual route planning. Default Colorado Springs drive ranges remain manually maintained planning estimates.
 
 Competition Types introduces citizens events, ASCL, USA Climbing and gym-run youth leagues separately from formats and disciplines. The gym directory explains all-access memberships, tracks CityROCK North as a planned facility, and links to Gripstone's 15 m speed-wall documentation. The start lessons include shared holds, volumes, two-hand conventions, and no-zone scoring.
+
+### Competition education and saved-event planner
+
+Team SCC's region guide links the Region 41 and Region 42 calendars, the 2026–27 rulebook, and the Event Registration Policy. A youth athlete may enter QEs in the other region of their division, subject to the event and membership requirements; regionals and speed trials have different eligibility rules.
+
+The discipline guide compares auto belay, top rope, and lead, includes a schematic of the standardized speed route based on the published hold-position table, and provides approximate V Scale / Fontainebleau conversions. Numbered multi-zone scoring is explained separately from the event format with a host-specific example and the current USA Climbing scoring example.
+
+Saved opens a separate same-origin tab. Users can print the list, open an email draft, download CSV or all-day iCalendar reminders, and open individual Google Calendar event templates. No OAuth credentials or personal email addresses are collected by the site. The red SCC logo and BAND icon are the same assets used in the SCC SOP Hub.
