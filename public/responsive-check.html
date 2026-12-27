@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comp Finder | Responsive Check</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#183652;background:#eaf0f5}body{margin:0;padding:16px}header{max-width:900px;margin:0 auto 12px}h1{font-size:20px;margin:0 0 8px}p{font-size:13px;margin:6px 0 12px}label{display:inline-flex;align-items:center;gap:8px;margin:4px 12px 4px 0;font-weight:600;font-size:13px}select{padding:8px;border:1px solid #9aafc3;border-radius:6px;background:#fff;font:inherit}main{overflow:auto;display:flex;justify-content:safe center;align-items:flex-start}iframe{width:390px;height:844px;border:1px solid #6a8298;border-radius:10px;background:#fff;flex:none;box-shadow:0 8px 25px #18365222}
+</style>
+</head>
+<body>
+<header><h1>Responsive Layout Check</h1><p>Developer preview of the live site at common phone and tablet viewport widths. Uses the same published pages and browser storage.</p>
+<label>Viewport <select id="width"><option value="320">320 px</option><option value="375">375 px</option><option value="390" selected>390 px</option><option value="430">430 px</option><option value="768">768 px</option><option value="1024">1024 px</option></select></label>
+<label>Page <select id="page"><option value="./#events">Schedule</option><option value="./#gyms">Gyms</option><option value="./#team-scc">Team SCC</option><option value="./#learn">Competition 101</option><option value="./#saved">Saved Competitions</option><option value="./#top">Home</option></select></label>
+</header>
+<main><iframe id="preview" title="Comp Finder responsive preview" src="./#events"></iframe></main>
+<script>const frame=document.getElementById('preview');document.getElementById('width').addEventListener('change',e=>frame.style.width=e.target.value+'px');document.getElementById('page').addEventListener('change',e=>frame.src=e.target.value);</script>
+</body></html>
