@@ -63,25 +63,47 @@ const topics:Topic[]=[
 ];
 
 const palette={blue:'#2276a7',orange:'#c27632',navy:'#20394c',skin:'#bc845d',gray:'#607787'};
-function hold(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,color:string,angle=0){
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);
- ctx.shadowColor='#192d4544';ctx.shadowBlur=4;ctx.shadowOffsetY=4;
- const blue=color===palette.blue,base=blue?'#1b537e':'#8a4b24',light=blue?'#6aa4cb':'#e6a46a';
- const g=ctx.createLinearGradient(-w/2,-h/2,w/2,h/2);g.addColorStop(0,light);g.addColorStop(.4,color);g.addColorStop(1,base);
- ctx.fillStyle=g;ctx.strokeStyle=base;ctx.lineWidth=.9;
- const kind=w>80?'jug':h<25?'edge':x%3===0?'sloper':x%3===1?'pinch':'jug';
- ctx.beginPath();
- if(kind==='edge'){ctx.moveTo(-w*.49,h*.14);ctx.lineTo(-w*.38,-h*.32);ctx.quadraticCurveTo(-w*.1,-h*.55,w*.28,-h*.43);ctx.lineTo(w*.49,-h*.11);ctx.lineTo(w*.34,h*.34);ctx.quadraticCurveTo(0,h*.49,-w*.49,h*.14)}
- else if(kind==='jug'){ctx.moveTo(-w*.48,h*.15);ctx.bezierCurveTo(-w*.55,-h*.22,-w*.35,-h*.53,-w*.11,-h*.45);ctx.bezierCurveTo(w*.13,-h*.28,w*.32,-h*.53,w*.48,-h*.13);ctx.bezierCurveTo(w*.6,h*.28,w*.24,h*.53,-w*.13,h*.44);ctx.quadraticCurveTo(-w*.37,h*.45,-w*.48,h*.15)}
- else if(kind==='pinch'){ctx.moveTo(-w*.48,-h*.05);ctx.bezierCurveTo(-w*.32,-h*.58,-w*.02,-h*.43,w*.25,-h*.36);ctx.quadraticCurveTo(w*.58,-h*.21,w*.45,h*.13);ctx.bezierCurveTo(w*.22,h*.58,-w*.07,h*.32,-w*.31,h*.4);ctx.quadraticCurveTo(-w*.5,h*.28,-w*.48,-h*.05)}
- else {ctx.moveTo(-w*.48,h*.17);ctx.bezierCurveTo(-w*.5,-h*.34,-w*.16,-h*.6,w*.19,-h*.43);ctx.bezierCurveTo(w*.5,-h*.31,w*.58,h*.14,w*.35,h*.34);ctx.quadraticCurveTo(-w*.16,h*.59,-w*.48,h*.17)}
- ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.stroke();
- ctx.strokeStyle=light;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-w*.32,-h*.17);ctx.quadraticCurveTo(0,-h*.39,w*.28,-h*.17);ctx.stroke();
- if(kind==='jug'){ctx.strokeStyle=base;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-w*.34,h*.03);ctx.quadraticCurveTo(0,-h*.17,w*.32,h*.025);ctx.stroke();ctx.strokeStyle=light;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-w*.32,h*.11);ctx.quadraticCurveTo(0,-h*.07,w*.31,h*.11);ctx.stroke()}
- if(kind==='edge'){ctx.strokeStyle=light;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-w*.35,-h*.22);ctx.lineTo(w*.31,-h*.15);ctx.stroke()}
- // Mold texture and recessed mounting bolt; deterministic pattern avoids visual noise between frames.
- ctx.fillStyle='#ffffff22';for(let i=0;i<17;i++){const dx=Math.sin(i*12.537+x)*w*.35,dy=Math.cos(i*9.21+y)*h*.25;ctx.fillRect(dx,dy,.55,.55)}
- ctx.fillStyle='#112b42';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#aec3cf66';ctx.lineWidth=.8;ctx.stroke();ctx.restore();
+type HoldKind='jug'|'pinch'|'crimp'|'sloper'|'pocket'|'rail'|'foot'|'macro';
+function hold(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,color:string,angle=0,kind:HoldKind='pinch'){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(w/100,h/100);
+ const blue=color===palette.blue,base=blue?'#194c78':'#8b491c',light=blue?'#6db2dd':'#edb278',dark=blue?'#103955':'#673515';
+ const g=ctx.createLinearGradient(-45,-45,45,52);g.addColorStop(0,light);g.addColorStop(.37,color);g.addColorStop(1,base);
+ const mask=new Path2D();
+ const paths:Record<HoldKind,string>={
+  jug:'M-45 34 C-57 6 -42-41 -22-45 C-5-50 27-36 38-21 C52-3 48 28 25 40 C4 48 -27 37 -45 34Z',
+  pinch:'M-45 21 C-45-9 -31-43 -8-44 L14-35 C32-42 49-16 46 3 L31 28 Q20 45 -5 42 L-29 35 Q-44 35 -45 21Z',
+  crimp:'M-47 12 L-38-27 Q-7-45 25-30 L48-12 L34 21 Q7 37 -27 30Z',
+  sloper:'M-48 23 C-61-7 -31-50 -3-45 C23-49 47-29 48-5 C54 21 22 47 -8 43 C-31 47 -45 37 -48 23Z',
+  pocket:'M-46 27 C-58-4 -30-40 -7-45 C23-56 52-28 45 1 L33 23 Q22 47 -10 42Z',
+  rail:'M-49 18 Q-54-9 -32-30 L22-43 Q44-43 48-18 L42 13 Q12 30 -19 40 L-45 32Z',
+  foot:'M-46 25 L-38-14 L-8-39 Q28-31 46-4 L39 21 L10 38 L-25 33Z',
+  macro:'M-50 14 Q-51-31 -26-43 Q4-54 19-40 L43-28 Q57-7 40 9 L15 27 Q1 48 -26 40 Q-43 35 -50 14Z'
+ };
+ const silhouette=new Path2D(paths[kind]);ctx.shadowColor='#14253565';ctx.shadowBlur=7;ctx.shadowOffsetY=7;ctx.fillStyle=g;ctx.fill(silhouette);ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ ctx.save();ctx.clip(silhouette);
+ // Distinct grip geometry: recessed jug and pocket, a flat crimp edge, pinching
+ // faces, a rounded friction sloper, and a large dual-texture macro.
+ if(kind==='jug'){
+  ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(-36,-4);ctx.bezierCurveTo(-29,-33,22,-30,34,-3);ctx.bezierCurveTo(20,12,-22,17,-36,-4);ctx.fill();
+  ctx.strokeStyle=light;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-35,6);ctx.bezierCurveTo(-10,28,20,12,35,3);ctx.stroke();
+ }else if(kind==='pocket'){
+  const cavity=ctx.createRadialGradient(-12,-9,1,-12,-9,20);cavity.addColorStop(0,'#132738');cavity.addColorStop(1,base);ctx.fillStyle=cavity;ctx.beginPath();ctx.ellipse(-12,-9,22,17,-.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle=light;ctx.lineWidth=2.8;ctx.stroke();
+ }else if(kind==='crimp'||kind==='rail'){
+  ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(-43,-11);ctx.lineTo(-28,-26);ctx.lineTo(35,-26);ctx.lineTo(43,-11);ctx.lineTo(-37,0);ctx.closePath();ctx.fill();
+  ctx.fillStyle=base;ctx.beginPath();ctx.moveTo(-42,4);ctx.lineTo(39,-7);ctx.lineTo(28,18);ctx.lineTo(-32,25);ctx.closePath();ctx.fill();
+ }else if(kind==='pinch'){
+  ctx.fillStyle=base;ctx.beginPath();ctx.moveTo(23,-38);ctx.quadraticCurveTo(43,-25,48,0);ctx.lineTo(30,30);ctx.lineTo(7,41);ctx.lineTo(18,8);ctx.closePath();ctx.fill();ctx.strokeStyle=light;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-26,-33);ctx.quadraticCurveTo(-41,0,-29,30);ctx.stroke();
+ }else if(kind==='macro'){
+  ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(-51,5);ctx.bezierCurveTo(-20,-7,5,3,51,-23);ctx.lineTo(55,47);ctx.lineTo(-55,47);ctx.closePath();ctx.fill();ctx.strokeStyle=light;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-47,6);ctx.bezierCurveTo(-20,-7,5,3,45,-24);ctx.stroke();
+ }else if(kind==='sloper'){
+  const shine=ctx.createRadialGradient(-17,-25,3,-8,-13,65);shine.addColorStop(0,'#ffffff45');shine.addColorStop(1,'#ffffff00');ctx.fillStyle=shine;ctx.fillRect(-50,-50,100,100);
+ }else{
+  ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(-34,-14);ctx.lineTo(-8,-30);ctx.lineTo(32,-7);ctx.lineTo(-9,5);ctx.closePath();ctx.fill()
+ }
+ ctx.fillStyle='#ffffff47';for(let i=0;i<72;i++){const dx=Math.sin(i*12.537+x)*47,dy=Math.cos(i*9.21+y)*42;ctx.fillRect(dx,dy,1.1,1.1)}
+ ctx.restore();ctx.strokeStyle=base;ctx.lineWidth=2;ctx.stroke(silhouette);
+ // Recessed bolt in the middle, not a hole available to climb.
+ ctx.fillStyle='#203247';ctx.beginPath();ctx.ellipse(5,21,3.3,5.8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e6eff466';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
 }
 function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
  const W=600,H=410;ctx.clearRect(0,0,W,H);
@@ -90,20 +112,20 @@ function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
  ctx.strokeStyle='#b9c6cc';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,100);ctx.lineTo(580,72);ctx.moveTo(105,0);ctx.lineTo(66,378);ctx.moveTo(395,0);ctx.lineTo(415,378);ctx.stroke();
  for(let x=35;x<580;x+=38)for(let y=25;y<378;y+=38){ctx.fillStyle='#8699a344';ctx.beginPath();ctx.arc(x,y,1.35,0,Math.PI*2);ctx.fill()}
  ctx.fillStyle='#a4b3bf';ctx.fillRect(0,378,W,32);ctx.strokeStyle='#758c9d';ctx.beginPath();ctx.moveTo(0,378);ctx.lineTo(W,378);ctx.stroke();
- if(s.boundary){ctx.fillStyle=s.boundary==='black'?'#17243525':'#bf37401c';ctx.fillRect(487,0,93,378);ctx.fillStyle=s.boundary==='black'?'#202a35':'#bc343c';ctx.fillRect(483,0,8,378)}
+ if(s.boundary){ctx.fillStyle=s.boundary==='black'?'#17243525':'#bf37401c';ctx.fillRect(487,0,93,378);ctx.fillStyle=s.boundary==='black'?'#202a35':'#bc343c';ctx.fillRect(482,0,10,378)}
  if(s.volume){
   ctx.fillStyle='#6f8490';ctx.beginPath();ctx.moveTo(400,276);ctx.lineTo(444,207);ctx.lineTo(486,276);ctx.closePath();ctx.fill();ctx.fillStyle='#a4b7bf';ctx.beginPath();ctx.moveTo(400,276);ctx.lineTo(444,207);ctx.lineTo(451,249);ctx.closePath();ctx.fill();ctx.fillStyle='#8a9ea9';ctx.beginPath();ctx.moveTo(444,207);ctx.lineTo(486,276);ctx.lineTo(451,249);ctx.closePath();ctx.fill();
-  if(s.volume==='matching'||s.volume==='offcolor')hold(ctx,468,264,25,15,s.volume==='matching'?palette.blue:palette.orange,.2);
+  if(s.volume==='matching'||s.volume==='offcolor')hold(ctx,468,264,25,15,s.volume==='matching'?palette.blue:palette.orange,.2,'crimp');
   if(s.volume==='excluded'){ctx.strokeStyle='#151e24';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(395,279);ctx.lineTo(444,201);ctx.lineTo(492,279);ctx.closePath();ctx.stroke()}
  }
  // Tape starts under objects, with equal-length visible, parallel flashes. Example green start/top, magenta zone.
  const startInk='#8cd638',zoneInk='#d348b9';
- function tape(x:number,y:number,color:string,angle=0){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle=color;ctx.fillRect(-5,-6,10,37);ctx.strokeStyle='#263f4c88';ctx.lineWidth=.7;ctx.strokeRect(-5,-6,10,37);ctx.restore()}
+ function tape(x:number,y:number,color:string,angle=0,length=57){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle=color;ctx.fillRect(-5,-6,10,length);ctx.strokeStyle='#263f4c88';ctx.lineWidth=.7;ctx.strokeRect(-5,-6,10,length);ctx.restore()}
  const sharedHands=s.start==='match'||s.start==='single'||s.start==='holdonvolume';
  if(s.start==='volumeall') {
   // Mark the outer edges of the volume itself, not an attached hold.
   tape(178,203,startInk,Math.PI/2);tape(312,203,startInk,-Math.PI/2);
-  tape(191,317,startInk,0);tape(299,317,startInk,0);
+  tape(191,310,startInk,0,62);tape(299,310,startInk,0,62);
   ctx.fillStyle='#32678b';ctx.beginPath();ctx.moveTo(173,188);ctx.lineTo(315,188);ctx.lineTo(335,328);ctx.lineTo(158,328);ctx.closePath();ctx.fill();
   ctx.fillStyle='#5289a6';ctx.beginPath();ctx.moveTo(173,188);ctx.lineTo(315,188);ctx.lineTo(246,259);ctx.closePath();ctx.fill();
   ctx.fillStyle='#28546c';ctx.beginPath();ctx.moveTo(315,188);ctx.lineTo(335,328);ctx.lineTo(246,259);ctx.closePath();ctx.fill();
@@ -121,21 +143,34 @@ function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
    else {tape(p.c[0],p.c[1],startInk);tape(p.d[0],p.d[1],startInk);}
   }
  }
- tape(p.t[0]-34,p.t[1],startInk,Math.PI/2);if(!s.noZone)tape(p.z[0]-24,p.z[1],zoneInk,Math.PI/2);
- const shapes:[Point,number,number,number][]=[[p.e,55,30,-.35],[p.f,64,31,.2],[p.z,63,38,-.25],[p.t,88,32,-.08]];
+ tape(p.t[0]-16,p.t[1],startInk,Math.PI/2,68);if(!s.noZone)tape(p.z[0]-8,p.z[1],zoneInk,Math.PI/2,64);
+ const shapes:[Point,number,number,number,HoldKind][]=[[p.e,53,25,-.35,'crimp'],[p.f,75,45,.45,'sloper'],[p.z,70,42,-.22,'pocket'],[p.t,90,39,-.08,'rail']];
  if(s.start!=='volumeall'){
-  if(s.start==='sharedfeet')shapes.push([[245,329],108,29,0]);else shapes.push([p.c,49,24,-.08],[p.d,52,23,.12]);
-  if(sharedHands)shapes.push([[239,205],103,34,.02]);else shapes.push([p.a,60,30,.13],[p.b,61,30,-.12]);
+  if(s.start==='sharedfeet')shapes.push([[245,329],108,29,0,'rail']);else shapes.push([p.c,34,20,-.08,'foot'],[p.d,35,17,.12,'foot']);
+  if(sharedHands)shapes.push([[239,205],106,38,.02,'jug']);else shapes.push([p.a,58,44,.32,'pinch'],[p.b,64,38,-.24,'jug']);
  }
- for(const [at,w,h,ang] of shapes)hold(ctx,...at,w,h,palette.blue,ang);
- hold(ctx,...p.other,50,30,palette.orange,-.18);hold(ctx,85,240,56,32,palette.orange,.3);hold(ctx,520,67,49,26,palette.orange,.12);
- if(s.boundary)hold(ctx,535,300,47,24,palette.blue,.1);
+ for(const [at,w,h,ang,kind] of shapes)hold(ctx,...at,w,h,palette.blue,ang,kind);
+ hold(ctx,...p.other,39,19,palette.orange,-.18,'foot');hold(ctx,85,240,75,47,palette.orange,.3,'macro');hold(ctx,520,67,44,31,palette.orange,.12,'pinch');
+ if(s.boundary)hold(ctx,535,300,46,22,palette.blue,.1,'crimp');
  // T-nut and wall edge examples are deliberately distinct from handholds.
  if(s.id==='tnut'){ctx.fillStyle='#506572';ctx.beginPath();ctx.arc(...p.tnut,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17232e';ctx.beginPath();ctx.arc(...p.tnut,4,0,Math.PI*2);ctx.fill()}
- const label=(txt:string,x:number,y:number,align:CanvasTextAlign='left')=>{ctx.font='700 12px system-ui, sans-serif';ctx.textAlign=align;ctx.fillStyle='#344a5a';ctx.fillText(txt,x,y)};
- label('TOP',315,24,'center');if(!s.noZone)label('ZONE',435,144,'center');else label('NO ZONE MARKED',435,144,'center');label('MAT',24,398);if(s.boundary)label(s.boundary==='black'?'BLACK':'RED',531,22,'center');
+ const label=(txt:string,x:number,y:number,align:CanvasTextAlign='left')=>{ctx.font='700 11px system-ui, sans-serif';ctx.textAlign=align;ctx.fillStyle='#344a5a';ctx.fillText(txt,x,y)};
+ // Tags sit at the exposed end of the tape. Leader lines touch the actual
+ // feature, never an unrelated jug or the middle of a climber's body.
+ const tag=(txt:string,anchor:Point,tx:number,ty:number,ink:string)=>{
+  ctx.font='800 11px system-ui';const width=ctx.measureText(txt).width+13;
+  ctx.strokeStyle=ink;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(...anchor);ctx.lineTo(tx+width/2,ty+9);ctx.stroke();
+  ctx.fillStyle='#f9fcfd';ctx.strokeStyle=ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(tx,ty,width,20,3);ctx.fill();ctx.stroke();ctx.textAlign='left';ctx.fillStyle='#1c3447';ctx.fillText(txt,tx+6,ty+14)
+ };
+ tag('TOP',[237,55],181,45,'#639f21');
+ if(!s.noZone)tag('ZONE',[366,175],307,165,'#b92a92');else label('NO ZONE MARKED',430,144,'center');
+ label('MAT',24,398);
+ if(s.boundary){tag(s.boundary==='black'?'BLACK TAPE':'RED TAPE',[487,28],497,14,s.boundary==='black'?'#202a35':'#bc343c');label(s.boundary==='black'?'WALL + HOLDS OFF':'HOLDS OFF',529,52,'center');if(s.boundary==='red')label('Bare wall allowed',533,65,'center')}
  if(s.start)label(s.start==='two'?'2 HAND MARKS':s.start==='single'?'ONE MATCHED START':'4 START MARKS',20,26);
- if(s.volume)label('VOLUME',445,295,'center');
+ if(s.volume)tag(s.volume==='excluded'?'VOLUME OFF':'VOLUME',[470,277],491,286,s.volume==='excluded'?'#181f25':'#617b89');
+ if(s.start==='volumeall')tag('START VOLUME',[326,273],360,269,'#639f21');
+ if(s.start==='holdonvolume')tag('BASE VOLUME',[310,254],344,263,'#617b89');
+
 }
 function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
  const get=(n:Contact['limb'])=>f.contacts.find(c=>c.limb===n)!.at;
@@ -183,7 +218,7 @@ function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
 const linkFor=(s:Scene)=>s.source==='ascl'?ascl:s.source==='setting'?setting:s.source==='host'?'https://climbcityrock.com/events':rulebook;
 const sourceName=(s:Scene)=>s.source==='ascl'?'ASCL official rules':s.source==='setting'?'USAC setting guidance (2023)':s.source==='host'?'Example event listing (confirm host rules)':'USA Climbing 2026–27';
 export function RulesLab(){
- const [topic,setTopic]=useState(0);const [scene,setScene]=useState(0);const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [guess,setGuess]=useState<boolean|null>(null);const [completed,setCompleted]=useState<string[]>([]);
+ const [zoom,setZoom]=useState(false);const [topic,setTopic]=useState(0);const [scene,setScene]=useState(0);const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [guess,setGuess]=useState<boolean|null>(null);const [completed,setCompleted]=useState<string[]>([]);
  const t=topics[topic],s=t.scenes[scene],f=s.frames[step];const canvas=useRef<HTMLCanvasElement>(null);
  const cache=useRef<{scene:string;wall:HTMLCanvasElement}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
  useEffect(()=>{const el=canvas.current;if(!el)return;const ctx=el.getContext('2d');if(!ctx)return;
@@ -202,15 +237,15 @@ export function RulesLab(){
  function answer(a:boolean){setGuess(a);if(a===s.answer)setCompleted(old=>old.includes(s.id)?old:[...old,s.id])}
  const total=topics.reduce((n,x)=>n+x.scenes.length,0);
  return <div className="rules-lab">
-  <div className="rules-intro"><div><h3>Bouldering Rules and Judging</h3><p>Review the starting position and hold contacts, then decide whether the attempt is valid. These are illustrations, not footage.</p></div><span className="rules-progress">{completed.length} / {total} correct</span></div>
+  <div className="rules-intro"><div><h3>Bouldering Rules and Judging</h3><p>Review the marked holds and contact points, then decide whether the attempt is valid. Use the tape and the route color to identify permitted features.</p></div><span className="rules-progress">{completed.length} / {total} correct</span></div>
   <div className="rule-topics" role="group" aria-label="Choose a lesson">{topics.map((x,i)=><button key={x.title} aria-pressed={topic===i} className={topic===i?'selected':''} onClick={()=>choose(i)}>{x.title}</button>)}</div>
   <div className="rule-explainer"><h4>{t.title}</h4><p>{t.intro}</p><p>{t.rule}</p>{topic===0&&<p><strong>Before you pull on:</strong> locate all start flashes; determine whether the tape marks a hold or the underlying volume; plan the feet and body position from the mat. If in doubt, ask a judge. Establish a steady position, then make the first move. Tapping a foot is not enough if control has not been established.</p>}</div>
   <div className="rule-layout">
    <div className="rule-scenes" aria-label="Practice examples">{t.scenes.map((x,i)=><button key={x.id} className={scene===i?'selected':''} aria-pressed={scene===i} onClick={()=>choose(topic,i)}><span>{x.label}</span>{completed.includes(x.id)?<CheckCircle2 size={16}/>:<ChevronRight size={16}/>}</button>)}</div>
    <div className="rule-activity">
     <div className="rule-diagram-head"><strong>{s.label}</strong><span>{step+1} of {s.frames.length} frames</span></div>
-    <div className="rule-diagram"><canvas ref={canvas} width={1200} height={820} role="img" aria-label={f.description}/></div>
-    <div className="rule-key"><span><i className="hold-key blue"/>On-route hold</span><span><i className="hold-key orange"/>Other route</span><span><i className="tape-key start-tape"/>Example start / top tape</span>{!s.noZone&&<span><i className="tape-key zone-tape"/>Example zone tape</span>}<span><i className="contact-key"/>Hand / foot contact</span></div>
+    <div className="diagram-tools"><button className="outline" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?"Fit diagram":"Enlarge diagram"}</button>{zoom&&<span>Scroll across the diagram to see the details.</span>}</div><div className={"rule-diagram "+(zoom?"zoomed":"")}><canvas ref={canvas} width={1200} height={820} role="img" aria-label={f.description}/></div>
+    <div className="rule-key"><span><i className="hold-key blue"/>On-route hold</span><span><i className="hold-key orange"/>Other route</span><span><i className="tape-key start-tape"/>Example start / top tape</span>{!s.noZone&&<span><i className="tape-key zone-tape"/>Example zone tape</span>}<span><i className="contact-key"/>Hand / foot contact</span>{s.boundary&&<span><i className="tape-key" style={{background:s.boundary==='black'?'#202a35':'#bc343c'}}/>{s.boundary==='black'?'Black: wall and holds excluded':'Red: holds and marked features excluded'}</span>}</div>
     <div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===s.frames.length-1)setStep(0);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play frames'}</button><button className="outline" disabled={step===s.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next frame"><ChevronRight size={17}/></button><button className="outline reset-frame" onClick={()=>{setStep(0);setPlaying(false);setGuess(null)}} aria-label="Reset example"><RotateCcw size={16}/></button></div>
     <div className="frame-dots">{s.frames.map((x,i)=><button key={x.title} className={i===step?'current':''} onClick={()=>{setPlaying(false);setStep(i)}} aria-pressed={i===step}>{i+1}. {x.title}</button>)}</div>
     <p className="frame-caption">{f.description}</p>
@@ -218,6 +253,6 @@ export function RulesLab(){
     {guess!==null&&<div className={'verdict '+(guess===s.answer?'correct':'tryagain')} role="status"><strong>{guess===s.answer?'Correct.':'Not quite.'} {s.answer?'This is permitted in the stated example.':'This is not permitted in the stated example.'}</strong><p>{s.explanation}</p><a href={linkFor(s)} target="_blank" rel="noreferrer">{sourceName(s)} · {s.section} <ExternalLink size={13}/></a></div>}</div>
    </div>
   </div>
-  <p className="smallprint">LH/RH = left/right hand; LF/RF = left/right foot. Illustrations are simplified study aids; they are not a substitute for the official rules, technical meeting, or judge training. USA Climbing cautions against relying on AI summaries for official decisions. <a href={policies} target="_blank" rel="noreferrer">Current rules and amendments</a> · <a href={ascl} target="_blank" rel="noreferrer">ASCL rules</a>.</p>
+  <p className="smallprint">LH/RH = left/right hand; LF/RF = left/right foot. Use these examples to prepare for a competition. Always listen to the judge and review the event briefing, as rules may differ by organizer. <a href={policies} target="_blank" rel="noreferrer">Current rules and amendments</a> · <a href={ascl} target="_blank" rel="noreferrer">ASCL rules</a>.</p>
  </div>
 }

@@ -1,4 +1,4 @@
-import {Globe,Instagram,Facebook,Link2} from 'lucide-react';
+import {Globe,Instagram,Facebook,Link2,CalendarDays} from 'lucide-react';
 
 type Site={website:string;instagram?:string;facebook?:string;social?:string;shared?:boolean};
 const ig=(handle:string)=>'https://www.instagram.com/'+handle+'/';
@@ -53,10 +53,10 @@ export function GymWebLinks({name,eventUrl,pending=false}:{name:string;eventUrl:
  const site:Site=key?locations[key]:{website:eventUrl};
  const branch=branchName(name);
  const website=key==='Movement'&&branch?'https://movementgyms.com/'+branch.toLowerCase()+'/':site.website;
- return <div className="gym-web-links"><a href={website} target="_blank" rel="noreferrer"><Globe size={16}/> Website</a>
+ return <div className="gym-web-links"><a className="website-link" href={website} target="_blank" rel="noreferrer"><Globe size={16}/> Website</a>
  {site.instagram&&<a href={site.instagram} className="instagram-link" target="_blank" rel="noreferrer" title={site.shared?'Chain Instagram':'Instagram'}><Instagram size={16}/> Instagram</a>}
  {site.facebook&&<a href={site.facebook} className="facebook-link" target="_blank" rel="noreferrer"><Facebook size={16}/> Facebook</a>}
- {site.social&&<a href={site.social} target="_blank" rel="noreferrer"><Link2 size={16}/> Social Links</a>}
- {website!==eventUrl&&<a href={eventUrl} target="_blank" rel="noreferrer"><Globe size={16}/> {pending?'Opening Plans':'Events / Schedule'}</a>}
+ {site.social&&<a className="social-link" href={site.social} target="_blank" rel="noreferrer"><Link2 size={16}/> Social Links</a>}
+ {website!==eventUrl&&<a className="schedule-link" href={eventUrl} target="_blank" rel="noreferrer"><CalendarDays size={16}/> {pending?'Opening Plans':'Events / Schedule'}</a>}
  </div>
 }
