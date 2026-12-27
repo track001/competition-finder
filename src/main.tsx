@@ -61,7 +61,7 @@ function App(){
  ).sort((a,b)=>sort==='drive'?(origin?(mileage(origin,a.address,a.city)??Infinity)-(mileage(origin,b.address,b.city)??Infinity):a.minutes-b.minutes)||a.date.localeCompare(b.date):a.date.localeCompare(b.date)||a.minutes-b.minutes),[schedule,origin,radius,area,region,fromDate,toDate,commute,discipline,kind,query,age,grade,birth,savedOnly,saved,sort,onlyOpen]);
  function reset(){setIncludePast(false);setRegion('all');setFromDate('');setToDate('');setCommute('all');setRadius('all');setArea(origin?'all':'local');setDiscipline('boulder');setKind('all');setQuery('');setAge('');setGrade('');setBirth('');setOnlyOpen(false);setSavedOnly(false);setSort('date');setLimit(12)}
  const linkNav=(id:string)=>()=>{setMobileMenu(false);if(id==='events')setSavedOnly(false)};
- function changeOrigin(o:Origin|null){setOrigin(o);setRadius('all');setCommute('all');if(o){setArea('all');setRegion('all');setLimit(12);setSavedOnly(false)}}
+ function changeOrigin(o:Origin|null){setOrigin(o);setRadius('all');setCommute('all');if(o){setLimit(12);setSavedOnly(false)}}
  function denseSeason(){reset();setIncludePast(true);setArea('all');setDiscipline('all');setKind('ASCL');setQuery('Denver Southeast');setLimit(20)}
  function browseType(type:Event['kind']){reset();setKind(type);setArea('all');setDiscipline('all');document.getElementById('events')?.scrollIntoView()}
  function openSaved(){setMobileMenu(false);window.open(window.location.pathname+'#saved','_blank','noopener,noreferrer')}
