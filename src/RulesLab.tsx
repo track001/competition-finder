@@ -1,4 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
+import {hold} from './HoldRender';
+import type {HoldKind} from './HoldRender';
 import {ChevronLeft,ChevronRight,CheckCircle2,XCircle,Play,Pause,RotateCcw,ExternalLink} from 'lucide-react';
 
 const rulebook='https://usaclimbing.org/wp-content/uploads/2026/09/USA_Climbing_Rulebook_2026-2027.20260901.pdf';
@@ -63,54 +65,12 @@ const topics:Topic[]=[
 ];
 
 const palette={blue:'#2276a7',orange:'#c27632',navy:'#20394c',skin:'#bc845d',gray:'#607787'};
-type HoldKind='jug'|'pinch'|'crimp'|'sloper'|'pocket'|'rail'|'foot'|'macro';
-function hold(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,color:string,angle=0,kind:HoldKind='pinch'){
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(w/100,h/100);
- const blue=color===palette.blue,base=blue?'#194c78':'#8b491c',light=blue?'#6db2dd':'#edb278',dark=blue?'#103955':'#673515';
- const g=ctx.createLinearGradient(-45,-45,45,52);g.addColorStop(0,light);g.addColorStop(.37,color);g.addColorStop(1,base);
- const mask=new Path2D();
- const paths:Record<HoldKind,string>={
-  jug:'M-45 34 C-57 6 -42-41 -22-45 C-5-50 27-36 38-21 C52-3 48 28 25 40 C4 48 -27 37 -45 34Z',
-  pinch:'M-45 21 C-45-9 -31-43 -8-44 L14-35 C32-42 49-16 46 3 L31 28 Q20 45 -5 42 L-29 35 Q-44 35 -45 21Z',
-  crimp:'M-47 12 L-38-27 Q-7-45 25-30 L48-12 L34 21 Q7 37 -27 30Z',
-  sloper:'M-48 23 C-61-7 -31-50 -3-45 C23-49 47-29 48-5 C54 21 22 47 -8 43 C-31 47 -45 37 -48 23Z',
-  pocket:'M-46 27 C-58-4 -30-40 -7-45 C23-56 52-28 45 1 L33 23 Q22 47 -10 42Z',
-  rail:'M-49 18 Q-54-9 -32-30 L22-43 Q44-43 48-18 L42 13 Q12 30 -19 40 L-45 32Z',
-  foot:'M-46 25 L-38-14 L-8-39 Q28-31 46-4 L39 21 L10 38 L-25 33Z',
-  macro:'M-50 14 Q-51-31 -26-43 Q4-54 19-40 L43-28 Q57-7 40 9 L15 27 Q1 48 -26 40 Q-43 35 -50 14Z'
- };
- const silhouette=new Path2D(paths[kind]);ctx.shadowColor='#14253565';ctx.shadowBlur=7;ctx.shadowOffsetY=7;ctx.fillStyle=g;ctx.fill(silhouette);ctx.shadowBlur=0;ctx.shadowOffsetY=0;
- ctx.save();ctx.clip(silhouette);
- // Distinct grip geometry: recessed jug and pocket, a flat crimp edge, pinching
- // faces, a rounded friction sloper, and a large dual-texture macro.
- if(kind==='jug'){
-  ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(-36,-4);ctx.bezierCurveTo(-29,-33,22,-30,34,-3);ctx.bezierCurveTo(20,12,-22,17,-36,-4);ctx.fill();
-  ctx.strokeStyle=light;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-35,6);ctx.bezierCurveTo(-10,28,20,12,35,3);ctx.stroke();
- }else if(kind==='pocket'){
-  const cavity=ctx.createRadialGradient(-12,-9,1,-12,-9,20);cavity.addColorStop(0,'#132738');cavity.addColorStop(1,base);ctx.fillStyle=cavity;ctx.beginPath();ctx.ellipse(-12,-9,22,17,-.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle=light;ctx.lineWidth=2.8;ctx.stroke();
- }else if(kind==='crimp'||kind==='rail'){
-  ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(-43,-11);ctx.lineTo(-28,-26);ctx.lineTo(35,-26);ctx.lineTo(43,-11);ctx.lineTo(-37,0);ctx.closePath();ctx.fill();
-  ctx.fillStyle=base;ctx.beginPath();ctx.moveTo(-42,4);ctx.lineTo(39,-7);ctx.lineTo(28,18);ctx.lineTo(-32,25);ctx.closePath();ctx.fill();
- }else if(kind==='pinch'){
-  ctx.fillStyle=base;ctx.beginPath();ctx.moveTo(23,-38);ctx.quadraticCurveTo(43,-25,48,0);ctx.lineTo(30,30);ctx.lineTo(7,41);ctx.lineTo(18,8);ctx.closePath();ctx.fill();ctx.strokeStyle=light;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-26,-33);ctx.quadraticCurveTo(-41,0,-29,30);ctx.stroke();
- }else if(kind==='macro'){
-  ctx.fillStyle=dark;ctx.beginPath();ctx.moveTo(-51,5);ctx.bezierCurveTo(-20,-7,5,3,51,-23);ctx.lineTo(55,47);ctx.lineTo(-55,47);ctx.closePath();ctx.fill();ctx.strokeStyle=light;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-47,6);ctx.bezierCurveTo(-20,-7,5,3,45,-24);ctx.stroke();
- }else if(kind==='sloper'){
-  const shine=ctx.createRadialGradient(-17,-25,3,-8,-13,65);shine.addColorStop(0,'#ffffff45');shine.addColorStop(1,'#ffffff00');ctx.fillStyle=shine;ctx.fillRect(-50,-50,100,100);
- }else{
-  ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(-34,-14);ctx.lineTo(-8,-30);ctx.lineTo(32,-7);ctx.lineTo(-9,5);ctx.closePath();ctx.fill()
- }
- ctx.fillStyle='#ffffff47';for(let i=0;i<72;i++){const dx=Math.sin(i*12.537+x)*47,dy=Math.cos(i*9.21+y)*42;ctx.fillRect(dx,dy,1.1,1.1)}
- ctx.restore();ctx.strokeStyle=base;ctx.lineWidth=2;ctx.stroke(silhouette);
- // Recessed bolt in the middle, not a hole available to climb.
- ctx.fillStyle='#203247';ctx.beginPath();ctx.ellipse(5,21,3.3,5.8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e6eff466';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
-}
 function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
  const W=600,H=410;ctx.clearRect(0,0,W,H);
  const wall=ctx.createLinearGradient(0,0,W,H);wall.addColorStop(0,'#eef0ee');wall.addColorStop(.55,'#dce4e7');wall.addColorStop(1,'#cbd5d9');ctx.fillStyle=wall;ctx.fillRect(0,0,580,378);
  ctx.fillStyle='#a8b8c1';ctx.fillRect(580,0,20,378);
  ctx.strokeStyle='#b9c6cc';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,100);ctx.lineTo(580,72);ctx.moveTo(105,0);ctx.lineTo(66,378);ctx.moveTo(395,0);ctx.lineTo(415,378);ctx.stroke();
- for(let x=35;x<580;x+=38)for(let y=25;y<378;y+=38){ctx.fillStyle='#8699a344';ctx.beginPath();ctx.arc(x,y,1.35,0,Math.PI*2);ctx.fill()}
+ for(let x=35;x<580;x+=38)for(let y=25;y<378;y+=38){ctx.fillStyle='#f4f6f2';ctx.beginPath();ctx.arc(x,y+.45,1.9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#5a6c77';ctx.beginPath();ctx.arc(x,y,1.45,0,Math.PI*2);ctx.fill();ctx.fillStyle='#263e4a';ctx.beginPath();ctx.arc(x,y,.75,0,Math.PI*2);ctx.fill()}
  ctx.fillStyle='#a4b3bf';ctx.fillRect(0,378,W,32);ctx.strokeStyle='#758c9d';ctx.beginPath();ctx.moveTo(0,378);ctx.lineTo(W,378);ctx.stroke();
  if(s.boundary){ctx.fillStyle=s.boundary==='black'?'#17243525':'#bf37401c';ctx.fillRect(487,0,93,378);ctx.fillStyle=s.boundary==='black'?'#202a35':'#bc343c';ctx.fillRect(482,0,10,378)}
  if(s.volume){

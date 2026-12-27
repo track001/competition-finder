@@ -1,26 +1,27 @@
-import {Globe,Instagram,Facebook,Link2,CalendarDays} from 'lucide-react';
+import {Globe,Instagram,Facebook,Link2,CalendarDays,ExternalLink} from 'lucide-react';
 
-type Site={website:string;instagram?:string;facebook?:string;social?:string;shared?:boolean};
+import type {Event} from './events';
+type Site={website:string;calendar?:string;calendarLabel?:string;instagram?:string;facebook?:string;social?:string;shared?:boolean};
 const ig=(handle:string)=>'https://www.instagram.com/'+handle+'/';
 const fb=(handle:string)=>'https://www.facebook.com/'+handle+'/';
 const locations:Record<string,Site>={
  'Springs Climbing Center':{website:'https://springsclimbingcenter.com/',instagram:ig('springsclimbingcenter'),facebook:fb('springsclimbingcenter'),social:'https://linktr.ee/SpringsClimbingCenter'},
  'Gripstone':{website:'https://gripstonecs.com/',instagram:ig('gripstonecs')},
- 'CityROCK':{website:'https://climbcityrock.com/',instagram:ig('climbcityrock'),shared:true},
+ 'CityROCK':{website:'https://climbcityrock.com/',calendar:'https://climbcityrock.com/events',instagram:ig('climbcityrock'),shared:true},
  'Fountain Valley School':{website:'https://www.fvs.edu/',instagram:ig('fountainvalleyschool'),facebook:fb('fountainvalleyschool')},
  'Colorado Academy':{website:'https://www.coloradoacademy.org/',social:'https://www.coloradoacademy.org/media-publications'},
- 'The Spot':{website:'https://www.thespotgym.com/',instagram:ig('thespotgym'),social:'https://linktr.ee/thespotgym',shared:true},
+ 'The Spot':{website:'https://www.thespotgym.com/',calendar:'https://www.thespotgym.com/events/competitions/',instagram:ig('thespotgym'),social:'https://linktr.ee/thespotgym',shared:true},
  'Climbing Collective':{website:'https://climbingcollective.co/',instagram:ig('climbingcollective'),social:'https://linktr.biz/climbingcollective',shared:true},
  'Movement':{website:'https://movementgyms.com/colorado/',instagram:ig('movementgymscolorado'),social:'https://linktr.ee/movementgymscolorado',shared:true},
- 'Übergrippen Castle Rock':{website:'https://ugclimbing.com/castle-rock/hours-location/',instagram:ig('ubergrippen.cr'),social:'https://linktr.ee/ugclimbing.cr'},
- 'Übergrippen Denver':{website:'https://ugclimbing.com/denver/',instagram:ig('ubergrippen')},
+ 'Übergrippen Castle Rock':{website:'https://ugclimbing.com/castle-rock/hours-location/',calendar:'https://portal.ugclimbing.com/castle-rock',calendarLabel:'Gym Programs & Events',instagram:ig('ubergrippen.cr'),social:'https://linktr.ee/ugclimbing.cr'},
+ 'Übergrippen Denver':{website:'https://ugclimbing.com/denver/',calendar:'https://ugclimbing.com/denver/youth-climbing-league/',calendarLabel:'Youth League',instagram:ig('ubergrippen')},
  'ABC Kids Climbing':{website:'https://www.abckidsboulder.com/',instagram:ig('abckidsclimbing')},
  'Eagle Climbing':{website:'https://eagleclimbing.com/',instagram:ig('eagleclimbing'),facebook:fb('eagleclimbing')},
  'Threshold':{website:'https://www.thresholdclimbing.com/',instagram:ig('thresholdclimbinggym'),facebook:fb('ThresholdClimbing'),social:'https://linktr.ee/thresholdclimbing'},
  'Climb Tulsa':{website:'https://climbtulsa.com/',instagram:ig('climbtulsa'),social:'https://linktr.ee/climbtulsa'},
  'Whetstone':{website:'https://whetstoneclimbing.com/',instagram:ig('climbwhetstone')},
- 'Ascent Studio':{website:'https://ascentstudio.com/',instagram:ig('ascentstudio')},
- 'G1 Climbing':{website:'https://g1climbing.com/',instagram:ig('g1climbing')},
+ 'Ascent Studio':{website:'https://ascentstudio.com/',calendar:'https://portal.ascentstudio.com/fortcollins/n/club-calendar',instagram:ig('ascentstudio')},
+ 'G1 Climbing':{website:'https://g1climbing.com/',calendar:'https://g1climbing.com/events/',instagram:ig('g1climbing')},
  'Stone Age':{website:'https://climbstoneage.com/locations/',instagram:ig('stoneagegym'),shared:true}
 };
 const movement=['Baker','Boulder','Centennial','Englewood','Golden','RiNo'];
@@ -28,7 +29,7 @@ const chains=[
  {brand:'Übergrippen',branches:['Castle Rock','Denver'],scope:'',url:'https://ugclimbing.com/'},
  {brand:'The Spot',branches:['Boulder','Denver','Golden','Louisville','Thornton'],scope:'',url:'https://www.thespotgym.com/'},
  {brand:'Climbing Collective',branches:['Greeley','Longmont','Loveland'],scope:'',url:'https://climbingcollective.co/'},
- {brand:'Movement',branches:movement,scope:'Colorado',url:'https://movementgyms.com/colorado/'},
+ {brand:'Movement',branches:movement,scope:'Colorado',url:'https://movementgyms.com/locations/'},
  {brand:'Stone Age Climbing Gym',branches:['North','Midtown'],scope:'',url:'https://climbstoneage.com/locations/'},
  {brand:'CityROCK',branches:['Downtown','North'],scope:'',url:'https://climbcityrock.com/'}
 ];
@@ -41,22 +42,38 @@ export function gymDisplayName(name:string){const c=chains.find(c=>name.includes
 export function ChainInfo({name}:{name:string}){
  const c=chains.find(c=>name.includes(c.brand));const branch=branchName(name);
  if(!c)return <p className="chain-info">{/School|Academy/i.test(name)?'School venue':'Independent gym'}</p>;
- if(!branch)return <p className="chain-info">Chain · <a href={c.url} target="_blank" rel="noreferrer">View all locations</a></p>;
+ if(!branch)return <p className="chain-info">Chain · {c.branches.length} locations{c.scope?' in '+c.scope:''} · <a href={c.url} target="_blank" rel="noreferrer">View all locations</a></p>;
  const others=c.branches.filter(b=>b!==branch);
  const isCity=c.brand==='CityROCK';
  const count=others.length;
  const label=isCity&&branch==='Downtown'?'1 planned additional location':count+' other '+(c.scope?c.scope+' ':'')+'location'+(count===1?'':'s');
- return <div className="chain-info"><strong>{isCity?'Planned two-location chain':'Chain'} · {label}</strong><ul>{others.map(b=><li key={b}>{c.brand+' - '+b+(isCity&&b==='North'?' (planned summer 2027)':'')}</li>)}</ul><a href={c.url} target="_blank" rel="noreferrer">{c.scope?'All '+c.scope+' locations':'Location information'}</a></div>
+ return <div className="chain-info"><strong>{isCity?'1 open · 1 planned':c.brand==='Movement'?'Chain · 32 open nationwide':'Chain · '+c.branches.length+' locations'} · {label}</strong>{c.brand==='Movement'&&<small className="chain-count-note">6 Colorado locations; 1 more planned in Oregon for 2027.</small>}<ul>{others.map(b=><li key={b}>{c.brand+' - '+b+(isCity&&b==='North'?' (planned summer 2027)':'')}</li>)}</ul><a href={c.url} target="_blank" rel="noreferrer">{c.brand==='Movement'?'All Movement locations':c.scope?'All '+c.scope+' locations':'Location information'}</a></div>
 }
-export function GymWebLinks({name,eventUrl,pending=false}:{name:string;eventUrl:string;pending?:boolean}){
+// Host-owned calendars are deliberately independent of competition organizer sources.
+function organizerLink(url:string){
+ if(url.includes('climbtheleague.org/'))return {label:'ASCL · '+(url.includes('denver-southeast')?'Denver Southeast':url.includes('denver-northwest')?'Denver Northwest':url.includes('northern-colorado')?'Northern Colorado':url.includes('southern-colorado')?'Southern Colorado':'League Schedule'),type:'ascl'};
+ if(url.includes('usaclimbing.org/')||url.includes('8a.nu/competitions/'))return {label:url.includes('region-41')?'USA Climbing · Region 41':url.includes('region-42')?'USA Climbing · Region 42':url.includes('8a.nu')?'USA Climbing · Event Listing':'USA Climbing · Schedule',type:'usac'};
+ if(url.includes('usaiceclimbing.org/'))return {label:'USA Ice Climbing · Event Listing',type:'ice'};
+ return null;
+}
+export function GymWebLinks({name,eventUrl,pending=false,events=[]}:{name:string;eventUrl:string;pending?:boolean;events?:Event[]}){
  const key=Object.keys(locations).find(k=>name.includes(k));
- const site:Site=key?locations[key]:{website:eventUrl};
+ const site:Site=key?locations[key]:{website:''};
  const branch=branchName(name);
- const website=key==='Movement'&&branch?'https://movementgyms.com/'+branch.toLowerCase()+'/':site.website;
- return <div className="gym-web-links"><a className="website-link" href={website} target="_blank" rel="noreferrer"><Globe size={16}/> Website</a>
+ const website=key==='Movement'&&branch?'https://movementgyms.com/'+branch.toLowerCase()+'/':key==='Climbing Collective'&&branch?'https://climbingcollective.co/'+branch.toLowerCase():site.website;
+ const calendar=pending?undefined:key==='Movement'&&branch?website+'calendar/events/':key==='Climbing Collective'&&branch?'https://climbingcollective.co/'+branch.toLowerCase()+'-events':site.calendar;
+ const external=[...new Set([eventUrl,...events.flatMap(e=>[e.source,e.extraSource||''])])].map(url=>({url,organizer:organizerLink(url)})).filter(x=>x.organizer);
+ // Keep separate listings when a venue hosts events for more than one organizer.
+ const refs=external.filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i);
+ return <div className="gym-link-area"><div className="gym-web-links">
+ {website&&<a className="website-link" href={website} target="_blank" rel="noreferrer"><Globe size={16}/> Website</a>}
+ {calendar&&<a className="schedule-link" href={calendar} target="_blank" rel="noreferrer"><CalendarDays size={16}/> {site.calendarLabel||'Gym Calendar'}</a>}
  {site.instagram&&<a href={site.instagram} className="instagram-link" target="_blank" rel="noreferrer" title={site.shared?'Chain Instagram':'Instagram'}><Instagram size={16}/> Instagram</a>}
  {site.facebook&&<a href={site.facebook} className="facebook-link" target="_blank" rel="noreferrer"><Facebook size={16}/> Facebook</a>}
  {site.social&&<a className="social-link" href={site.social} target="_blank" rel="noreferrer"><Link2 size={16}/> Social Links</a>}
- {website!==eventUrl&&<a className="schedule-link" href={eventUrl} target="_blank" rel="noreferrer"><CalendarDays size={16}/> {pending?'Opening Plans':'Events / Schedule'}</a>}
+ {pending&&<a className="info-link" href={eventUrl} target="_blank" rel="noreferrer"><ExternalLink size={16}/> Opening Report</a>}
+ </div>
+ {!calendar&&!pending&&<p className="gym-calendar-note">No separate gym calendar verified. Check the gym website or social pages.</p>}
+ {refs.length>0&&<details className="organizer-sources"><summary>Competition Organizer Schedules <span>{refs.length}</span></summary><p>External listings from competition organizers, not the gym's calendar.</p>{refs.map(({url,organizer})=><a key={url} className={'organizer-link '+organizer!.type} href={url} target="_blank" rel="noreferrer"><CalendarDays size={15}/> {organizer!.label}<ExternalLink size={13}/></a>)}</details>}
  </div>
 }
