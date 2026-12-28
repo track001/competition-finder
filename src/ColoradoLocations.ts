@@ -1,11 +1,25 @@
 // Coordinates selected from official Colorado address points or the U.S. Census address-range geocoder.
 // State of Colorado Public addresses were accessed on December 28, 2026 from
 // https://gis.colorado.gov/public/rest/services/Address_and_Parcel
+// Snowmass uses the facility’s published map location. UCCS uses a campus address point.
 // Census fallback points represent the matched street address, not a city or ZIP centroid.
 // Mountaineer Field House uses the physical facility address instead of the university mailing address.
-export type CoordinateSource='colorado-address'|'census-street';
+export type CoordinateSource='colorado-address'|'census-street'|'venue-map';
 export type GymPoint={address:string;lat:number;lon:number;coordinateSource:CoordinateSource};
 export const gymPoints:Record<string,GymPoint>= {
+  "The Campus": {"address": "4699 Nautilus Ct S Unit 404, Boulder, CO 80301", "lat": 40.059621785, "lon": -105.205756075, "coordinateSource": "colorado-address"},
+  "UCCS SOLE Climbing Wall": {"address": "1420 Austin Bluffs Pkwy, Colorado Springs, CO 80918", "lat": 38.892326033, "lon": -104.800062709, "coordinateSource": "colorado-address"},
+  "Colorado School of Mines Student Recreation Center": {"address": "1651 Elm St, Golden, CO 80401", "lat": 39.749096238, "lon": -105.222799206, "coordinateSource": "colorado-address"},
+
+  "Rifle Climbing Center": {"address": "139 W 3rd St, Rifle, CO 81650", "lat": 39.531305457, "lon": -107.784326146, "coordinateSource": "colorado-address"},
+  "Ouray Adventure Center": {"address": "630 Main St, Ouray, CO 81427", "lat": 38.02346586, "lon": -107.671731368, "coordinateSource": "colorado-address"},
+  "Fort Lewis College Student Life Center": {"address": "125 W Campus Ct, Durango, CO 81301", "lat": 37.277265287, "lon": -107.869949845, "coordinateSource": "colorado-address"},
+  "Glenwood Springs Community Center": {"address": "100 Wulfsohn Rd, Glenwood Springs, CO 81601", "lat": 39.55211518952, "lon": -107.340870586025, "coordinateSource": "census-street"},
+  "Cortez Recreation Center": {"address": "425 Roger Smith Ave, Cortez, CO 81321", "lat": 37.352695676, "lon": -108.569420468, "coordinateSource": "colorado-address"},
+  "Red Brick Recreation Center": {"address": "110 E Hallam St Suite 135, Aspen, CO 81611", "lat": 39.193235529, "lon": -106.820970885, "coordinateSource": "colorado-address"},
+  "Aspen Recreation Center": {"address": "861 Maroon Creek Rd, Aspen, CO 81611", "lat": 39.189556049, "lon": -106.851041235, "coordinateSource": "colorado-address"},
+  "Snowmass Village Recreation Center": {"address": "2835 Brush Creek Rd, Snowmass Village, CO 81615", "lat": 39.2254629682411, "lon": -106.923214216458, "coordinateSource": "venue-map"},
+
   "ABC Kids Climbing": {
     "address": "1960 32nd St, Boulder, CO 80301",
     "lat": 40.021274,

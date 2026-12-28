@@ -16,7 +16,7 @@ export function useToday(){const [today,setToday]=useState(mountainToday);useEff
 export const offsetDate=(s:string,n:number)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 export const daysUntil=(date:string,today:string)=>Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000);
 export function eventCountdown(e:Event,today:string){const d=daysUntil(e.date,today);return d>0?'In '+d+' '+(d===1?'day':'days'):d===0?'Today':(e.endDate||e.date)>=today?'In progress':'Past event'}
-export type RegistrationDate={label:string;date:string;time?:string;type:'opening'|'deadline';source:string;estimated?:boolean};
+export type RegistrationDate={label:string;date:string;time?:string;type:'opening'|'deadline'|'price';source:string;estimated?:boolean};
 export function registrationDates(e:Event):RegistrationDate[]{
  const dates=[...(e.registration||[])];
  if(e.kind==='USA Climbing'){
@@ -27,10 +27,10 @@ export function registrationDates(e:Event):RegistrationDate[]{
  }
  return dates.sort((a,b)=>a.date.localeCompare(b.date));
 }
-export function registrationCountdown(r:RegistrationDate,today:string){const d=daysUntil(r.date,today);return d>0?'In '+d+' '+(d===1?'day':'days'):d===0?'Today':r.type==='opening'?'Opening date passed':'Deadline passed'}
+export function registrationCountdown(r:RegistrationDate,today:string){const d=daysUntil(r.date,today);return d>0?'In '+d+' '+(d===1?'day':'days'):d===0?'Today':r.type==='opening'?'Opening date passed':r.type==='price'?'Price increase date passed':'Deadline passed'}
 export function registrationSummary(e:Event){const dates=registrationDates(e);return dates.map(r=>r.label+': '+humanDate(r.date)+(r.time?' at '+r.time:'')+(r.estimated?' (estimated from USA Climbing policy; confirm with organizer)':'')).join('\n')||'Registration dates not announced separately; check the event page.'}
 export function RegistrationDates({event,today}:{event:Event;today:string}){
  const dates=registrationDates(event);
- return dates.length?<div className="registration-dates">{dates.map((r,i)=><div className={'registration-date '+(r.type==='deadline'?'deadline':'opening')+(daysUntil(r.date,today)<0?' elapsed':'')} key={r.label+i}><Clock size={14}/><div><strong>{r.label} · {registrationCountdown(r,today)}</strong><span>{shortDate(r.date)}{r.time?' · '+r.time:''} {r.estimated&&<a href={r.source} target="_blank" rel="noreferrer" title="Calculated from USA Climbing policy; confirm the event-specific deadline, eligibility, and availability">Estimated date</a>}{!r.estimated&&<a href={r.source} target="_blank" rel="noreferrer">Source</a>}</span></div></div>)}</div>:<div className="registration-not-posted">Registration dates not announced separately</div>
+ return dates.length?<div className="registration-dates">{dates.map((r,i)=><div className={'registration-date '+(r.type==='deadline'||r.type==='price'?'deadline':'opening')+(daysUntil(r.date,today)<0?' elapsed':'')} key={r.label+i}><Clock size={14}/><div><strong>{r.label} · {registrationCountdown(r,today)}</strong><span>{shortDate(r.date)}{r.time?' · '+r.time:''} {r.estimated&&<a href={r.source} target="_blank" rel="noreferrer" title="Calculated from USA Climbing policy; confirm the event-specific deadline, eligibility, and availability">Estimated date</a>}{!r.estimated&&<a href={r.source} target="_blank" rel="noreferrer">Source</a>}</span></div></div>)}</div>:<div className="registration-not-posted">Registration dates not announced separately</div>
 }
 export function CompetitionCountdown({event,today}:{event:Event;today:string}){return <span className={'competition-countdown '+(daysUntil(event.date,today)<=0?'current':'')}><CalendarDays size={14}/>{eventCountdown(event,today)}</span>}

@@ -13,14 +13,16 @@ type Contact={limb:'LH'|'RH'|'LF'|'RF';at:Point;note?:string;free?:boolean};
 type Frame={title:string;description:string;contacts:Contact[];focus?:Point;motion?:'fall'|'reach'};
 type Scene={id:string;label:string;question:string;answer:boolean;explanation:string;source:'usac'|'ascl'|'setting'|'host';section:string;frames:Frame[];start?:'four'|'two'|'match'|'single'|'sharedfeet'|'volumeall'|'holdonvolume';noZone?:boolean;boundary?:'black'|'red';volume?:'open'|'matching'|'excluded'|'offcolor';scoring?:boolean};
 type Topic={title:string;intro:string;rule:string;scenes:Scene[]};
-const p={a:[180,208] as Point,b:[300,205] as Point,c:[175,333] as Point,d:[310,329] as Point,e:[150,115] as Point,f:[350,125] as Point,z:[435,175] as Point,t:[315,55] as Point,other:[465,300] as Point,wall:[520,238] as Point,vol:[451,249] as Point,tnut:[492,120] as Point,air:[526,208] as Point,ground:[310,388] as Point,tape:[487,250] as Point};
+const p={a:[180,208] as Point,b:[300,205] as Point,c:[175,333] as Point,d:[310,329] as Point,e:[150,115] as Point,f:[350,125] as Point,z:[435,175] as Point,g:[386,277] as Point,h:[490,280] as Point,t:[315,55] as Point,other:[465,300] as Point,wall:[520,238] as Point,vol:[451,249] as Point,tnut:[492,120] as Point,air:[526,208] as Point,ground:[310,388] as Point,tape:[487,250] as Point};
 const c=(limb:Contact['limb'],at:Point,note?:string,free=false):Contact=>({limb,at,note,free});
 const four=[c('LH',p.a),c('RH',p.b),c('LF',p.c),c('RF',p.d)];
 const moving=[c('LH',p.a),c('RH',p.f),c('LF',p.c),c('RF',p.d)];
 const high=[c('LH',p.e),c('RH',p.f),c('LF',p.a),c('RF',p.b)];
 const frame=(title:string,description:string,contacts:Contact[],focus?:Point,motion?:Frame['motion']):Frame=>({title,description,contacts,focus,motion});
 const ready=frame('Establish','Both hands and feet are steady on the marked start.',four);
-const controlledZone=frame('Secure the zone','The climber controls the marked zone with her right hand before trying the next move.',[c('LH',p.e),c('RH',p.z,'Control'),c('LF',p.a),c('RF',p.b)],p.z);
+const zoneContacts=[c('LH',p.f),c('RH',p.z,'Control'),c('LF',p.b),c('RF',p.g)];
+const boundaryContacts=[c('LH',p.f),c('RH',p.z),c('LF',p.b)];
+const controlledZone=frame('Secure the zone','She shifts her weight right and controls the marked zone with her right hand before trying the next move.',zoneContacts,p.z);
 const fromHigh=frame('Climb','The climber started correctly and is moving up the blue climb.',high);
 const later=(title:string,description:string,contacts:Contact[],focus?:Point,motion?:Frame['motion'])=>[fromHigh,frame(title,description,contacts,focus,motion)];
 const topics:Topic[]=[
@@ -37,31 +39,31 @@ const topics:Topic[]=[
  ]},
  {title:'Hold Colors',intro:'A blue boulder stays blue, even when holds from other climbs are within reach.',rule:'Most climbs use one color of hold, but some events use tape, numbers, or a separate wall section. Follow what the judge explains at the rules meeting. Zone tape marks a scoring hold, not another allowed color. You may be able to press your shoes against the bare wall (called smearing) if the rules allow it.',scenes:[
  {id:'color',label:'On-color movement',question:'The climber skips a blue hold and reaches another blue hold. Is that allowed?',answer:true,explanation:'On a single-color climb, you can use the allowed holds in any order unless the rules say otherwise. You do not have to climb it the way the routesetter planned.',source:'usac',section:'Rule 1.9',frames:[ready,frame('Choose your own beta','The right hand reaches a blue hold while the feet stay on blue.',moving,p.f)]},
- {id:'offcolor',label:'Off-color hold',question:'Can the climber stand on an orange hold simply because it is easier to reach?',answer:false,explanation:'No. Using a hold from another color climb to support your weight is not allowed. Judges consider an accidental brush differently from using the hold for support.',source:'usac',section:'Rules 1.9, 1.14 & 8.1',frames:later('Support off route','The climber transfers weight to the orange foothold.',[...high.slice(0,3),c('RF',p.other,'Weight')],p.other)},
- {id:'smear',label:'Plain-wall smear',question:'Is pressing a shoe against unrestricted plain wall permitted?',answer:true,explanation:'A smear uses friction against the permitted climbing surface rather than another route’s hold. Always observe boundary markings and any event-specific restrictions.',source:'setting',section:'Other considerations',frames:later('Use the surface','Right foot smears against unmarked wall, not the orange hold.',[...high.slice(0,3),c('RF',p.wall,'Smear')],p.wall)}
+ {id:'offcolor',label:'Off-color hold',question:'Can the climber stand on an orange hold simply because it is easier to reach?',answer:false,explanation:'No. Using a hold from another color climb to support your weight is not allowed. Judges consider an accidental brush differently from using the hold for support.',source:'usac',section:'Rules 1.9, 1.14 & 8.1',frames:later('Support off route','The climber transfers weight to the orange foothold.',[...boundaryContacts,c('RF',p.other,'Weight')],p.other)},
+ {id:'smear',label:'Plain-wall smear',question:'Is pressing a shoe against unrestricted plain wall permitted?',answer:true,explanation:'A smear uses friction against the permitted climbing surface rather than another route’s hold. Always observe boundary markings and any event-specific restrictions.',source:'setting',section:'Other considerations',frames:later('Use the surface','Right foot smears against unmarked wall, not the orange hold.',[...boundaryContacts,c('RF',p.wall,'Smear')],p.wall)}
  ]},
  {title:'Volumes & Features',intro:'Volumes are larger shapes attached to the wall. They can become part of the allowed climbing surface, depending on the event.',rule:'Ask whether you can use every volume, only volumes with a hold from your climb, or some other rule. You can grip or stand on an allowed volume, but holds of another color attached to it are still not allowed. Do not assume corners (arêtes), exposed wall edges, or taped-off volumes are available.',scenes:[
- {id:'volOpen',label:'Untaped volume: all on',volume:'open',question:'The briefing states all unmarked volumes are on. May the athlete stand on this bare volume?',answer:true,explanation:'Yes, when the event explicitly includes the volume and no other boundary excludes it. Use the allowed volume itself; attached, unrelated holds are a separate question.',source:'setting',section:'Structures/volumes',frames:later('Use the volume','The foot weights the top face of the permitted gray volume.',[...high.slice(0,3),c('RF',p.vol,'Weight')],p.vol)},
- {id:'volMatching',label:'Matching-color volume',volume:'matching',question:'If only volumes with an on-route hold are on, is this volume available?',answer:true,explanation:'Yes, in this example the volume has a blue hold, so the announced matching-hold convention allows the bare volume surface. The rule is not universal; verify it before competing.',source:'setting',section:'Structures/volumes',frames:later('Volume with blue hold','The foot uses the bare volume surface; a blue hold identifies the volume as permitted.',[...high.slice(0,3),c('RF',p.vol,'Weight')],p.vol)},
- {id:'volOff',label:'Volume without matching hold',volume:'offcolor',question:'Under a matching-hold-only rule, can the athlete use this volume?',answer:false,explanation:'Not in this scenario. It carries an orange hold only, so under the announced matching-hold convention the volume is not available for the blue route.',source:'setting',section:'Structures/volumes',frames:later('No matching color','The foot presses the volume even though only an orange hold is attached.',[...high.slice(0,3),c('RF',p.vol,'Weight')],p.vol)},
- {id:'volTape',label:'Taped-off volume',volume:'excluded',question:'A volume is specifically marked out of bounds. May the climber use it for balance?',answer:false,explanation:'No. A specific boundary overrides an otherwise permissive volume rule. Using the marked-off volume for balance breaks the rule.',source:'usac',section:'Rules 1.14 & 8.1',frames:later('Weight the excluded feature','The shoe presses the volume outlined with black tape.',[...high.slice(0,3),c('RF',p.vol,'Weight')],p.vol)}
+ {id:'volOpen',label:'Untaped volume: all on',volume:'open',question:'The briefing states all unmarked volumes are on. May the athlete stand on this bare volume?',answer:true,explanation:'Yes, when the event explicitly includes the volume and no other boundary excludes it. Use the allowed volume itself; attached, unrelated holds are a separate question.',source:'setting',section:'Structures/volumes',frames:later('Use the volume','The foot weights the top face of the permitted gray volume.',[...boundaryContacts,c('RF',p.vol,'Weight')],p.vol)},
+ {id:'volMatching',label:'Matching-color volume',volume:'matching',question:'If only volumes with an on-route hold are on, is this volume available?',answer:true,explanation:'Yes, in this example the volume has a blue hold, so the announced matching-hold convention allows the bare volume surface. The rule is not universal; verify it before competing.',source:'setting',section:'Structures/volumes',frames:later('Volume with blue hold','The foot uses the bare volume surface; a blue hold identifies the volume as permitted.',[...boundaryContacts,c('RF',p.vol,'Weight')],p.vol)},
+ {id:'volOff',label:'Volume without matching hold',volume:'offcolor',question:'Under a matching-hold-only rule, can the athlete use this volume?',answer:false,explanation:'Not in this scenario. It carries an orange hold only, so under the announced matching-hold convention the volume is not available for the blue route.',source:'setting',section:'Structures/volumes',frames:later('No matching color','The foot presses the volume even though only an orange hold is attached.',[...boundaryContacts,c('RF',p.vol,'Weight')],p.vol)},
+ {id:'volTape',label:'Taped-off volume',volume:'excluded',question:'A volume is specifically marked out of bounds. May the climber use it for balance?',answer:false,explanation:'No. A specific boundary overrides an otherwise permissive volume rule. Using the marked-off volume for balance breaks the rule.',source:'usac',section:'Rules 1.14 & 8.1',frames:later('Weight the excluded feature','The shoe presses the volume outlined with black tape.',[...boundaryContacts,c('RF',p.vol,'Weight')],p.vol)}
  ]},
  {title:'Red & Black Tape',intro:'A boundary tells you what is unavailable, not which way your body is allowed to face.',rule:'Under USA Climbing rules, black tape means you cannot use either the wall or holds past the line. Red tape means you cannot use holds or marked features past it, but you may be able to use bare wall. An air flag means extending a leg in the air for balance without touching the wall. Red is not used at national events. You can touch the tape itself. The judge considers whether you gained an advantage, meant to use the surface, or affected safety.',scenes:[
- {id:'blackFlag',label:'Black tape: air flag',boundary:'black',question:'Can a leg extend in the air beyond a black boundary without contact?',answer:true,explanation:'Yes, in this example. The leg crosses the line in space without using the excluded surface or holds. Avoid contact and obey any safety instructions.',source:'usac',section:'Rule 1.14, note 8',frames:later('Air flag','Right foot extends beyond the boundary in open air, with no wall contact.',[...high.slice(0,3),c('RF',p.air,'In air',true)],p.air)},
- {id:'blackWall',label:'Black tape: wall smear',boundary:'black',question:'Can the climber press a foot into the wall beyond black tape?',answer:false,explanation:'No. Black tape excludes the wall itself and holds beyond it. The intentional smear provides support in the prohibited area.',source:'usac',section:'Rule 1.14, note 8',frames:later('Wall contact','The right shoe presses against the restricted wall.',[...high.slice(0,3),c('RF',p.wall,'Weight')],p.wall)},
- {id:'redWall',label:'Red tape: plain wall',boundary:'red',question:'Where red tape is used under this convention, can the athlete smear on plain wall beyond it?',answer:true,explanation:'Yes, where red tape is allowed and no other restriction applies. Red excludes holds and marked features, rather than the plain wall. Red boundaries are not allowed at USA Climbing national events.',source:'usac',section:'Rule 1.14, note 8',frames:later('Smear past red','The right foot uses the bare wall and avoids the excluded hold.',[...high.slice(0,3),c('RF',p.wall,'Smear')],p.wall)},
- {id:'redHold',label:'Red tape: hold beyond',boundary:'red',question:'Can the climber use even an otherwise on-color hold beyond this red boundary?',answer:false,explanation:'No. The boundary excludes the hold regardless of its color. The same restriction applies to marked-off volumes and structures.',source:'usac',section:'Rules 1.14 & 8.1',frames:later('Weight a restricted hold','The right shoe stands on a blue hold beyond the red line.',[...high.slice(0,3),c('RF',[535,300],'Weight')],[535,300])},
- {id:'onTape',label:'Contact on the tape',boundary:'black',question:'May the athlete place a shoe directly on the boundary marking without using the excluded surface?',answer:true,explanation:'The USA Climbing rule permits using the marking itself. The judge assesses whether the climber uses the restricted surface, gains advantage, or violates safety constraints.',source:'usac',section:'Rule 1.14, note 8',frames:later('Contact the marking','The shoe rests on the tape itself, not the restricted side of the wall.',[...high.slice(0,3),c('RF',p.tape,'On tape')],p.tape)}
+ {id:'blackFlag',label:'Black tape: air flag',boundary:'black',question:'Can a leg extend in the air beyond a black boundary without contact?',answer:true,explanation:'Yes, in this example. The leg crosses the line in space without using the excluded surface or holds. Avoid contact and obey any safety instructions.',source:'usac',section:'Rule 1.14, note 8',frames:later('Air flag','Right foot extends beyond the boundary in open air, with no wall contact.',[...boundaryContacts,c('RF',p.air,'In air',true)],p.air)},
+ {id:'blackWall',label:'Black tape: wall smear',boundary:'black',question:'Can the climber press a foot into the wall beyond black tape?',answer:false,explanation:'No. Black tape excludes the wall itself and holds beyond it. The intentional smear provides support in the prohibited area.',source:'usac',section:'Rule 1.14, note 8',frames:later('Wall contact','The right shoe presses against the restricted wall.',[...boundaryContacts,c('RF',p.wall,'Weight')],p.wall)},
+ {id:'redWall',label:'Red tape: plain wall',boundary:'red',question:'Where red tape is used under this convention, can the athlete smear on plain wall beyond it?',answer:true,explanation:'Yes, where red tape is allowed and no other restriction applies. Red excludes holds and marked features, rather than the plain wall. Red boundaries are not allowed at USA Climbing national events.',source:'usac',section:'Rule 1.14, note 8',frames:later('Smear past red','The right foot uses the bare wall and avoids the excluded hold.',[...boundaryContacts,c('RF',p.wall,'Smear')],p.wall)},
+ {id:'redHold',label:'Red tape: hold beyond',boundary:'red',question:'Can the climber use even an otherwise on-color hold beyond this red boundary?',answer:false,explanation:'No. The boundary excludes the hold regardless of its color. The same restriction applies to marked-off volumes and structures.',source:'usac',section:'Rules 1.14 & 8.1',frames:later('Weight a restricted hold','The right shoe stands on a blue hold beyond the red line.',[...boundaryContacts,c('RF',[535,300],'Weight')],[535,300])},
+ {id:'onTape',label:'Contact on the tape',boundary:'black',question:'May the athlete place a shoe directly on the boundary marking without using the excluded surface?',answer:true,explanation:'The USA Climbing rule permits using the marking itself. The judge assesses whether the climber uses the restricted surface, gains advantage, or violates safety constraints.',source:'usac',section:'Rule 1.14, note 8',frames:later('Contact the marking','The shoe rests on the tape itself, not the restricted side of the wall.',[...boundaryContacts,c('RF',p.tape,'On tape')],p.tape)}
  ]},
  {title:'Hardware & Safety',intro:'Climb the route, not the wall hardware.',rule:'An empty T-nut is a small threaded hole in the wall where a hold can be attached. Do not put your fingers into it to help you climb. Bolt hangers, quickdraws (rope safety equipment), score signs, and exposed wall edges are not climbing holds. Ask about intended wall features before using them.',scenes:[
- {id:'tnut',label:'Finger in a T-nut',question:'Can the athlete pull on a finger inserted into an empty wall mounting hole?',answer:false,explanation:'No. USA Climbing Rule 8.1(E) prohibits gaining advantage with hands in unused T-nut holes; ASCL separately prohibits fingers in T-nut holes and bolt hangers. A shoe smearing across the wall is not the same as deliberately using hardware with your hand.',source:'usac',section:'Rule 8.1(E); ASCL B.7',frames:later('Pull on wall hardware','Right hand hooks an empty threaded hole for leverage.',[c('LH',p.e),c('RH',p.tnut,'T-nut'),c('LF',p.a),c('RF',p.b)],p.tnut)},
- {id:'edge',label:'Grabbing an open wall edge',question:'Is the outer, unfinished edge of the wall an automatic hold?',answer:false,explanation:'No. Using an open climbing-surface edge for advantage is prohibited in USA Climbing competition. A marked top-out (climbing over the top of the wall) or an allowed built-in corner is different from grabbing an exposed edge.',source:'usac',section:'Rule 8.1(E)',frames:later('Grip outside edge','Right hand grips the exposed outer edge of the wall.',[c('LH',p.e),c('RH',[578,110],'Open edge'),c('LF',p.a),c('RF',p.b)],[578,110])}
+ {id:'tnut',label:'Finger in a T-nut',question:'Can the athlete pull on a finger inserted into an empty wall mounting hole?',answer:false,explanation:'No. USA Climbing Rule 8.1(E) prohibits gaining advantage with hands in unused T-nut holes; ASCL separately prohibits fingers in T-nut holes and bolt hangers. A shoe smearing across the wall is not the same as deliberately using hardware with your hand.',source:'usac',section:'Rule 8.1(E); ASCL B.7',frames:later('Pull on wall hardware','Right hand hooks an empty threaded hole for leverage.',[c('LH',p.z),c('RH',p.tnut,'T-nut'),c('LF',p.b),c('RF',p.g)],p.tnut)},
+ {id:'edge',label:'Grabbing an open wall edge',question:'Is the outer, unfinished edge of the wall an automatic hold?',answer:false,explanation:'No. Using an open climbing-surface edge for advantage is prohibited in USA Climbing competition. A marked top-out (climbing over the top of the wall) or an allowed built-in corner is different from grabbing an exposed edge.',source:'usac',section:'Rule 8.1(E)',frames:later('Grip outside edge','Right hand grips the exposed outer edge of the wall.',[c('LH',p.z),c('RH',[578,110],'Open edge'),c('LF',p.g),c('RF',p.h)],[578,110])}
  ]},
  {title:'Zones & Tops',intro:'Some competitions have zones and tops; others count completed climbs only. Read the scorecard before you start.',rule:'A zone is a marked scoring hold partway up a climb. A top means you finished. Try to earn the zone before moving toward the top. Skipping a zone may be legal, but if you fall without a top or any previously earned scoring hold, you may receive no credit for that attempt. Under USA Climbing rules, show control of the zone and hold the marked finish with both hands in control (or complete a marked top-out). ASCL requires a three-second controlled boulder finish or marked top-out. Some citizens and league rounds have no zone, so you only get credit for finishing. Points may depend on difficulty, assigned point value, or attempts. Check the rules for your event.',scenes:[
- {id:'zone',label:'Controlled zone',scoring:true,question:'Does this movement earn zone credit in a zone-scored round?',answer:true,explanation:'The athlete holds the marked zone with control using a hand. Under USA Climbing rules, successfully moving from that hold to a stable position farther up the climb can also count.',source:'usac',section:'Rule 9.7',frames:later('Establish the zone','The right hand grips the blue zone and the climber gets steady.',[c('LH',p.e),c('RH',p.z,'Control'),c('LF',p.a),c('RF',p.b)],p.z)},
+ {id:'zone',label:'Controlled zone',scoring:true,question:'Does this movement earn zone credit in a zone-scored round?',answer:true,explanation:'The athlete holds the marked zone with control using a hand. Under USA Climbing rules, successfully moving from that hold to a stable position farther up the climb can also count.',source:'usac',section:'Rule 9.7',frames:later('Establish the zone','The right hand grips the blue zone and the climber gets steady.',zoneContacts,p.z)},
  {id:'zoneSlap',label:'Fleeting zone touch',scoring:true,question:'Does slapping the zone while falling away earn credit?',answer:false,explanation:'Briefly touching the zone without controlling it or successfully moving farther does not count.',source:'usac',section:'Rule 9.7',frames:later('Touch, then fall','The hand briefly touches the zone while the feet lose contact and the body falls.',[c('LH',[225,160],'In air',true),c('RH',p.z,'Touch'),c('LF',[205,325],'In air',true),c('RF',[390,350],'In air',true)],p.z,'fall')},
- {id:'top',label:'Controlled top',scoring:true,question:'Does this marked finish earn a top in USA Climbing?',answer:true,explanation:'Both hands independently touch the marked finish and the climber has clear control before time expires. USA Climbing does not impose a universal three-second count. ASCL uses a three-second controlled finish.',source:'usac',section:'Rule 8.5; ASCL C.16',frames:[ready,fromHigh,controlledZone,frame('Move beyond the zone','With zone credit secured, she moves her left hand to the finish.',[c('LH',[290,55]),c('RH',p.z),c('LF',p.e),c('RF',p.b)],p.t),frame('Match and control','Both hands are independently on the blue finish, with stable feet.',[c('LH',[290,55]),c('RH',[340,55]),c('LF',p.e),c('RF',p.f)],p.t)]},
- {id:'nozone',label:'Top-only scoring (no zone)',scoring:true,noZone:true,question:'In a round with no zone scoring, does controlling an intermediate hold earn zone points?',answer:false,explanation:'No. This example has no zone placard or zone tape. The scorecard only awards credit when the climb is completed, and attempts may affect the score depending on host rules. If you can choose your climbs, finish ones you feel confident on before spending the whole session trying one hard climb.',source:'host',section:'Illustrative top-only scorecard',frames:later('Intermediate progress','The climber controls a high blue hold. There is no zone marker and the top has not yet been reached.',[c('LH',p.e),c('RH',p.z,'No zone'),c('LF',p.a),c('RF',p.b)],p.z)},
+ {id:'top',label:'Controlled top',scoring:true,question:'Does this marked finish earn a top in USA Climbing?',answer:true,explanation:'Both hands independently touch the marked finish and the climber has clear control before time expires. USA Climbing does not impose a universal three-second count. ASCL uses a three-second controlled finish.',source:'usac',section:'Rule 8.5; ASCL C.16',frames:[ready,fromHigh,controlledZone,frame('Move beyond the zone','With zone credit secured, she moves her left hand to the finish.',[c('LH',[290,55]),c('RH',p.z),c('LF',p.b),c('RF',p.g)],p.t),frame('Match and control','Both hands are independently on the blue finish, with stable feet.',[c('LH',[290,55]),c('RH',[340,55]),c('LF',p.b),c('RF',p.f)],p.t)]},
+ {id:'nozone',label:'Top-only scoring (no zone)',scoring:true,noZone:true,question:'In a round with no zone scoring, does controlling an intermediate hold earn zone points?',answer:false,explanation:'No. This example has no zone placard or zone tape. The scorecard only awards credit when the climb is completed, and attempts may affect the score depending on host rules. If you can choose your climbs, finish ones you feel confident on before spending the whole session trying one hard climb.',source:'host',section:'Illustrative top-only scorecard',frames:later('Intermediate progress','The climber controls a high blue hold. There is no zone marker and the top has not yet been reached.',[c('LH',p.f),c('RH',p.z,'No zone'),c('LF',p.b),c('RF',p.g)],p.z)},
  {id:'topSlap',label:'One-hand finish touch',scoring:true,question:'Is a single hand on the finish while slipping enough for a marked match finish?',answer:false,explanation:'No. Both hands must contact the finish together and demonstrate control for this finish type. Earlier zone credit can remain if it was properly earned.',source:'usac',section:'Rule 8.5',frames:[fromHigh,controlledZone,frame('Touch and lose control','She loses control at the top, but has already earned the zone.',[c('LH',[235,85],'In air',true),c('RH',[340,55],'Touch'),c('LF',[200,240],'In air',true),c('RF',[390,260],'In air',true)],p.t,'fall')]}
  ]}
 ];
@@ -113,7 +115,8 @@ function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
   }
  }
  tape(p.t[0]-14,p.t[1],startInk,Math.PI/2,68);if(!s.noZone)tape(p.z[0]-8,p.z[1],zoneInk,Math.PI/2,66);
- const shapes:[Point,number,number,number,HoldKind][]=[[p.e,53,25,-.35,'crimp'],[p.f,75,45,.45,'sloper'],[p.z,70,42,-.22,'pocket'],[p.t,90,39,-.08,'rail']];
+ const shapes:[Point,number,number,number,HoldKind][]=[[p.e,53,25,-.35,'crimp'],[p.f,75,45,.45,'sloper'],[p.z,70,42,-.22,'pocket'],[p.t,90,39,-.08,'rail'],[p.g,36,18,.15,'foot']];
+ if(s.id==='edge')shapes.push([p.h,38,20,-.12,'foot']);
  if(s.start!=='volumeall'){
   if(s.start==='sharedfeet')shapes.push([[245,329],108,29,0,'rail']);else shapes.push([p.c,34,20,-.08,'foot'],[p.d,35,17,.12,'foot']);
   if(sharedHands)shapes.push([[239,205],106,38,.02,'jug']);else shapes.push([p.a,58,44,.32,'pinch'],[p.b,64,38,-.24,'jug']);
@@ -146,31 +149,79 @@ function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
  const lh=get('LH'),rh=get('RH'),lf=get('LF'),rf=get('RF');
  const avg=(a:Point,b:Point):Point=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
  const hand=avg(lh,rh),foot=avg(lf,rf);
- const hip:Point=[hand[0]*.48+foot[0]*.52,Math.min(344,hand[1]+Math.max(70,Math.min(115,(foot[1]-hand[1])*.65)))];
- const slope=Math.max(-.32,Math.min(.32,(foot[0]-hand[0])/230));
- const shoulder:Point=[hip[0]-slope*58,hip[1]-58];
- const normal:Point=[Math.cos(slope),Math.sin(slope)];
- const head:Point=[shoulder[0]-slope*20,shoulder[1]-23];
- const add=(p:Point,n:number):Point=>[p[0]+normal[0]*n,p[1]+normal[1]*n];
- const ls=add(shoulder,-20),rs=add(shoulder,20),lp=add(hip,-12),rp=add(hip,12);
- const bend=(a:Point,b:Point,side:number,length:number):Point=>{
-   const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.max(1,Math.hypot(dx,dy));const len=Math.max(d/2+1,length);const h=Math.min(37,Math.sqrt(Math.max(0,len*len-d*d/4)));
-   return [(a[0]+b[0])/2+side*dy/d*h,(a[1]+b[1])/2-side*dx/d*h]
- };
- const le=bend(ls,lh,-1,39),re=bend(rs,rh,1,39),lk=bend(lp,lf,1,43),rk=bend(rp,rf,-1,43);
- const stroke=(points:Point[],ink:string,w:number)=>{ctx.strokeStyle=ink;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();points.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.stroke()};
- const tapered=(a:Point,b:Point,wa:number,wb:number,fill:string)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.max(1,Math.hypot(dx,dy)),nx=dy/d,ny=-dx/d;
-  ctx.beginPath();ctx.moveTo(a[0]+nx*wa,a[1]+ny*wa);ctx.lineTo(b[0]+nx*wb,b[1]+ny*wb);ctx.quadraticCurveTo(b[0]+dx/d*wb,b[1]+dy/d*wb,b[0]-nx*wb,b[1]-ny*wb);ctx.lineTo(a[0]-nx*wa,a[1]-ny*wa);ctx.closePath();ctx.fillStyle=fill;ctx.fill()};
- const leg=(h:Point,k:Point,f:Point)=>{stroke([h,k,f],'#293747',17);tapered(h,k,9,7,'#3f4e60');tapered(k,f,7,4.8,'#354458');const dx=f[0]-k[0],dy=f[1]-k[1],d=Math.max(1,Math.hypot(dx,dy));ctx.save();ctx.translate(f[0],f[1]);ctx.rotate(Math.atan2(dy,dx)-Math.PI/2);ctx.fillStyle='#172b3b';ctx.beginPath();ctx.ellipse(0,1,6,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#a4b7c5';ctx.fillRect(-4,-3,8,3);ctx.restore()};
- const arm=(s:Point,e:Point,h:Point)=>{stroke([s,e,h],'#7e5038',13);tapered(s,e,7,5.8,'#c18b67');tapered(e,h,5.7,3.8,'#d3a27e');ctx.fillStyle='#d7ab89';ctx.beginPath();ctx.ellipse(h[0],h[1],6.5,5.5,0,0,Math.PI*2);ctx.fill();};
+ const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
+ // Solve a consistent body with fixed shoulder width, torso length and limb proportions.
+ // The wall contact coordinates never change. Reposition hips and shoulders instead of
+ // stretching the neck or torso to match a reach.
+ const pref:Point=[hand[0]*.48+foot[0]*.52,clamp(hand[1]+78,112,342)];
+ const preferredAngle=clamp((hand[0]-foot[0])/180,-.58,.58);
+ function pose(x:number,y:number,a:number){
+  const up:Point=[Math.sin(a),-Math.cos(a)],side:Point=[Math.cos(a),Math.sin(a)],hip:Point=[x,y];
+  const off=(q:Point,along:number,across:number):Point=>[q[0]+up[0]*along+side[0]*across,q[1]+up[1]*along+side[1]*across];
+  const shoulder=off(hip,51,0),head=off(shoulder,24,0);
+  return {hip,shoulder,head,up,side,ls:off(shoulder,0,-19),rs:off(shoulder,0,19),lp:off(hip,0,-13),rp:off(hip,0,13),off};
+ }
+ const dist=(a:Point,b:Point)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ function cost(x:number,y:number,a:number){
+  const q=pose(x,y,a),reach=(a:Point,b:Point,m:number)=>Math.max(0,dist(a,b)-m)**2;
+  const flex=(a:Point,b:Point,m:number)=>Math.max(0,m-dist(a,b))**2;
+  return ((x-pref[0])**2+(y-pref[1])**2)*.55+(a-preferredAngle)**2*180+
+   12*(reach(q.ls,lh,89)+reach(q.rs,rh,89)+reach(q.lp,lf,98)+reach(q.rp,rf,98))+
+   .8*(flex(q.ls,lh,30)+flex(q.rs,rh,30)+flex(q.lp,lf,29)+flex(q.rp,rf,29))+
+   15*Math.max(0,23-q.head[1])**2+2*Math.max(0,q.hip[1]-357)**2;
+ }
+ let x=pref[0],y=pref[1],a=preferredAngle,best=cost(x,y,a);
+ for(const step of [28,14,7,3.5,1.75]){
+  for(let pass=0;pass<2;pass++){
+   let bx=x,by=y,ba=a;
+   for(const dx of [-step,0,step])for(const dy of [-step,0,step])for(const da of [-step/95,0,step/95]){
+    const aa=clamp(a+da,-.72,.72),v=cost(x+dx,y+dy,aa);
+    if(v<best){best=v;bx=x+dx;by=y+dy;ba=aa;}
+   }
+   x=bx;y=by;a=ba;
+  }
+ }
+ const q=pose(x,y,a),{hip,shoulder,head,ls,rs,lp,rp,off}=q;
+ // Two-segment joints: both knees flex outward in the shared-foot start.
+ // Prefer a natural outward/downward elbow and avoid crossed, reversed legs.
+ function joint(first:Point,last:Point,l1:number,l2:number,side:number,leg:boolean):Point{
+  const dx=last[0]-first[0],dy=last[1]-first[1],d=Math.max(.01,Math.hypot(dx,dy));
+  if(d>=l1+l2)return [first[0]+dx*l1/(l1+l2),first[1]+dy*l1/(l1+l2)];
+  const along=clamp((l1*l1-l2*l2+d*d)/(2*d),0,d);
+  const h=Math.sqrt(Math.max(0,l1*l1-along*along)),cx=first[0]+dx/d*along,cy=first[1]+dy/d*along;
+  const j1:Point=[cx-dy/d*h,cy+dx/d*h],j2:Point=[cx+dy/d*h,cy-dx/d*h];
+  const score=(j:Point)=>side*((j[0]-first[0])*q.side[0]+(j[1]-first[1])*q.side[1])+(leg?0:(j[1]-first[1])*.28);
+  return score(j1)>score(j2)?j1:j2;
+ }
+ const le=joint(ls,lh,44,45,-1,false),re=joint(rs,rh,44,45,1,false),lk=joint(lp,lf,50,48,-1,true),rk=joint(rp,rf,50,48,1,true);
+ const stroke=(points:Point[],ink:string,w:number)=>{ctx.strokeStyle=ink;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.stroke()};
+ const ellipse=(p:Point,rx:number,ry:number,fill:string,angle=0)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(p[0],p[1],rx,ry,angle,0,Math.PI*2);ctx.fill()};
+ const taper=(u:Point,v:Point,wa:number,wb:number,fill:string)=>{const dx=v[0]-u[0],dy=v[1]-u[1],d=Math.max(1,Math.hypot(dx,dy)),nx=dy/d,ny=-dx/d;
+  ctx.beginPath();ctx.moveTo(u[0]+nx*wa,u[1]+ny*wa);ctx.lineTo(v[0]+nx*wb,v[1]+ny*wb);ctx.quadraticCurveTo(v[0]+dx/d*wb,v[1]+dy/d*wb,v[0]-nx*wb,v[1]-ny*wb);ctx.lineTo(u[0]-nx*wa,u[1]-ny*wa);ctx.quadraticCurveTo(u[0]-dx/d*wa,u[1]-dy/d*wa,u[0]+nx*wa,u[1]+ny*wa);ctx.closePath();ctx.fillStyle=fill;ctx.fill()};
+ const leg=(h:Point,k:Point,f:Point)=>{stroke([h,k,f],'#26354a',13);taper(h,k,8.7,6.1,'#425268');ellipse(k,6.2,6.2,'#34445c');taper(k,f,6,4.3,'#35465c');const dx=f[0]-k[0],dy=f[1]-k[1],angle=Math.atan2(dy,dx)-Math.PI/2;ctx.save();ctx.translate(f[0],f[1]);ctx.rotate(angle);ctx.fillStyle='#172b3b';ctx.beginPath();ctx.moveTo(-4.7,-7.5);ctx.quadraticCurveTo(-7,1,-5,6);ctx.quadraticCurveTo(0,10,5,6);ctx.quadraticCurveTo(6,0,3.9,-7.5);ctx.closePath();ctx.fill();ctx.strokeStyle='#80a3ba';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(4,-3);ctx.stroke();ctx.restore()};
+ const arm=(s:Point,e:Point,h:Point)=>{stroke([s,e,h],'#895e4b',10);taper(s,e,6.7,4.7,'#c88e70');ellipse(e,4.8,4.8,'#c58b6c');taper(e,h,5,3.4,'#d6a887');ellipse(h,5.8,5.1,'#d9ac8c',a);};
  ctx.save();
  leg(lp,lk,lf);leg(rp,rk,rf);arm(ls,le,lh);arm(rs,re,rh);
- const shirt=ctx.createLinearGradient(ls[0],ls[1],rp[0],rp[1]);shirt.addColorStop(0,'#ba4545');shirt.addColorStop(.5,'#8a2935');shirt.addColorStop(1,'#5e2331');
- ctx.fillStyle=shirt;ctx.beginPath();ctx.moveTo(ls[0]-5,ls[1]-5);ctx.quadraticCurveTo(shoulder[0],shoulder[1]-12,rs[0]+5,rs[1]-5);ctx.quadraticCurveTo(rs[0]+7,rs[1]+13,rp[0]+6,rp[1]-3);ctx.quadraticCurveTo(hip[0],hip[1]+8,lp[0]-6,lp[1]-3);ctx.quadraticCurveTo(ls[0]-7,ls[1]+13,ls[0]-5,ls[1]-5);ctx.closePath();ctx.fill();
- stroke([[shoulder[0],shoulder[1]+10],[hip[0],hip[1]-5]],'#ffffff32',1.5);
- stroke([[shoulder[0],shoulder[1]-5],[head[0],head[1]+10]],'#b9805d',12);
- ctx.fillStyle='#c18e6b';ctx.beginPath();ctx.ellipse(head[0],head[1],11,14,slope,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#29242d';ctx.beginPath();ctx.ellipse(head[0]+slope*4,head[1]-15,7.5,7,slope,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#59404a';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(head[0]+slope*4,head[1]-15,5.3,4.5,slope,0,Math.PI*1.3);ctx.stroke();ctx.fillStyle='#2a2b33';ctx.beginPath();ctx.ellipse(head[0],head[1]-4,11,10,slope,Math.PI,Math.PI*2);ctx.lineTo(head[0]+10,head[1]+9);ctx.quadraticCurveTo(head[0]-3,head[1]+15,head[0]-10,head[1]+2);ctx.closePath();ctx.fill();
+ // Pelvis, tapered athletic tank, shoulder/neck, then hair. Body proportions stay constant.
+ ellipse(hip,16,10,'#35465c',a);
+ const lsTop=off(shoulder,2,-21),rsTop=off(shoulder,2,21),waistL=off(hip,13,-12),waistR=off(hip,13,12),hemL=off(hip,0,-15),hemR=off(hip,0,15);
+ const shirt=ctx.createLinearGradient(lsTop[0],lsTop[1],hemR[0],hemR[1]);shirt.addColorStop(0,'#d06a67');shirt.addColorStop(.45,'#ab4049');shirt.addColorStop(1,'#6e263a');
+ ctx.fillStyle=shirt;ctx.beginPath();ctx.moveTo(...lsTop);ctx.quadraticCurveTo(...off(shoulder,6,0),...rsTop);
+ ctx.quadraticCurveTo(...off(shoulder,-12,20),...waistR);ctx.quadraticCurveTo(...off(hip,6,12),...hemR);
+ ctx.quadraticCurveTo(...off(hip,-5,0),...hemL);ctx.quadraticCurveTo(...off(hip,6,-12),...waistL);
+ ctx.quadraticCurveTo(...off(shoulder,-12,-20),...lsTop);ctx.closePath();ctx.fill();
+ stroke([off(shoulder,-7,0),off(hip,7,0)],'#ffffff26',1.2);
+ // Neck merges into the shoulders rather than floating above a large torso.
+ stroke([off(shoulder,1,0),off(head,-12,0)],'#b98064',12);
+ ellipse(head,13.5,16.4,'#d0a184',a);
+ // Hairline, ears and bun in a back-of-head view.
+ ellipse(off(head,-1,-12),2.7,4.2,'#ca9678',a);
+ ellipse(off(head,-1,12),2.7,4.2,'#ca9678',a);
+ ellipse(off(head,15,0),7.9,7,'#332a31',a);
+ ellipse(off(head,15,-1),5.2,4.5,'#493941',a);
+ ellipse(off(head,2,0),13.1,14.5,'#352a33',a);
+ stroke([off(head,11,-6),off(head,5,-9),off(head,-4,-7)],'#62505a',1);
+ stroke([off(head,10,5),off(head,2,7),off(head,-6,3)],'#50404b',.9);
  ctx.restore();
  if(!stable)return;
  // Compact labels sit outside the grip rather than covering hold and hand contact.

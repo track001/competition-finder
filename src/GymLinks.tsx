@@ -1,10 +1,23 @@
 import {Globe,Instagram,Facebook,Link2,CalendarDays,ExternalLink} from 'lucide-react';
 
+import {venueType,venueLabel} from './VenueTypes';
 import type {Event} from './events';
 type Site={website:string;calendar?:string;calendarLabel?:string;instagram?:string;facebook?:string;social?:string;shared?:boolean};
 const ig=(handle:string)=>'https://www.instagram.com/'+handle+'/';
 const fb=(handle:string)=>'https://www.facebook.com/'+handle+'/';
 const locations:Record<string,Site>={
+ "Rifle Climbing Center":{"website": "https://www.rifleclimbingcenter.com/", "calendar": "https://www.rifleclimbingcenter.com/calendar", "instagram": "https://www.instagram.com/rifleclimbingcenter/", "facebook": "https://www.facebook.com/profile.php?id=61567043066095", "social": "https://linktr.ee/rifleclimbingcenter"},
+ "Ouray Adventure Center":{"website": "https://www.ourayadventurecenter.com/", "instagram": "https://www.instagram.com/ourayadventurecenter/"},
+ "Fort Lewis College Student Life Center":{"website": "https://www.fortlewis.edu/life-at-flc/sports-recreation/outdoor-pursuits/gear-facilities/climbing-wall", "instagram": "https://www.instagram.com/fortlewiscollege/", "facebook": "https://www.facebook.com/FortLewis"},
+ "Glenwood Springs Community Center":{"website": "https://www.glenwoodrec.com/176/Bouldering-Wall"},
+ "Cortez Recreation Center":{"website": "https://www.cortezco.gov/987/Facilities-and-Reservations"},
+ "Red Brick Recreation Center":{"website": "https://www.aspenrecreation.com/red-brick-recreation-center/climbing-wall", "facebook": "https://www.facebook.com/AspenParksandRec/"},
+ "Aspen Recreation Center":{"website": "https://www.aspenrecreation.com/aspen-recreation-center/climbing-tower", "facebook": "https://www.facebook.com/AspenParksandRec/"},
+ "Snowmass Village Recreation Center":{"website": "https://www.snowmassrecreation.com/facilities/facility/details/Climbing-Wall-9"},
+ "The Campus":{"website": "https://www.thecampusclimbingandtraining.com/", "instagram": "https://www.instagram.com/the_campus_boulder/"},
+ "UCCS SOLE Climbing Wall":{"website": "https://campusrec.uccs.edu/sole/climbing-wall"},
+ "Colorado School of Mines Student Recreation Center":{"website": "https://minesathletics.com/sports/2016/7/10/outdoor-recreation-climbing-wall", "instagram": "https://www.instagram.com/minesrecsports/"},
+
  'The Lab':{website:'https://www.thelabclimbing.com/',instagram:'https://www.instagram.com/climbthelab/'},
  'Durango Recreation Center':{website:'https://www.durangoco.gov/523/Climbing-Wall',social:'https://www.durangoco.gov/79/Social-Media'},
  'Carbondale Recreation and Community Center':{website:'https://www.carbondalerec.com/recreation-center/climbing-wall/'},
@@ -57,7 +70,7 @@ function branchName(name:string){
 export function gymDisplayName(name:string){const c=chains.find(c=>name.includes(c.brand)&&!(c.brand==='Climbing Collective'&&name.startsWith('Steamboat')));const branch=branchName(name);return c&&branch?c.brand+' - '+branch:name}
 export function ChainInfo({name}:{name:string}){
  const c=chains.find(c=>name.includes(c.brand)&&!(c.brand==='Climbing Collective'&&name.startsWith('Steamboat')));const branch=branchName(name);
- if(!c)return <p className="chain-info">{/School|Academy/i.test(name)?'School venue':'Independent gym'}</p>;
+ if(!c)return <p className="chain-info">{venueType(name)==='commercial'?'Independent gym':venueLabel[venueType(name)]}</p>;
  if(!branch)return <p className="chain-info">Chain · {c.branches.length} locations{c.scope?' in '+c.scope:''} · <a href={c.url} target="_blank" rel="noreferrer">View all locations</a></p>;
  const others=c.branches.filter(b=>b!==branch);
  const isCity=c.brand==='CityROCK';

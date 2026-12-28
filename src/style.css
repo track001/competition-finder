@@ -612,3 +612,20 @@ body .source-logo.dark-logo[data-brand="Springs Climbing Center"] img{background
 .co-source-filters .search-field:focus-within,.map-search-row .search-field:focus-within{outline:3px solid #a8c9ee;border-color:#376cac}
 .co-source-filters .search-field input,.map-search-row .search-field input{width:100%;min-width:0;border:0!important;outline:none;background:transparent;padding:10px 0;font:inherit;color:#172c49}
 @media(max-width:740px){.co-source-search{grid-column:1/-1}}
+
+/* Warm compass accents blend into the existing navy header. */
+.nav .brand b,footer .brand b,.planner-header .brand b{color:#efd18e}
+.nav .brand img,footer .brand img,.planner-header .brand img{filter:drop-shadow(0 1px 3px #e8b74d30)}
+
+/* Facility categories and participant eligibility */
+.venue-type-guide{margin:14px 0;padding:16px 20px;border-radius:12px;border:1px solid #b6c6dc;background:#e8eff9;color:#193756}
+.venue-type-guide h3{margin:0 0 7px}.venue-type-guide p{margin:0 0 12px;line-height:1.5}.venue-type-key{display:flex;flex-wrap:wrap;gap:8px}
+.venue-badge{display:inline-flex;width:fit-content;max-width:100%;align-items:center;border:1px solid transparent;border-radius:6px;padding:4px 8px;font-size:.76rem;font-weight:750;line-height:1.35;white-space:normal}
+.venue-commercial{background:#e0f0e8;color:#225b45;border-color:#acd0bc}.venue-recreation{background:#e8f2ff;color:#244e7c;border-color:#b8cfe8}.venue-school{background:#ffe9d9;color:#874c25;border-color:#e4c0a6}.venue-campus{background:#f0e5fb;color:#66418b;border-color:#d2b9e7}
+.gym-card>.venue-badge{margin-bottom:6px}.map-card-title .venue-badge,.gym-pin-header .venue-badge{display:inline-flex;margin-top:5px;font-size:11px}
+.gym-pin-preview .map-card-note{display:block;margin:8px 0;font-size:11px;line-height:1.4}
+.co-source-filters{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}.gym-controls{grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) minmax(0,1fr)}
+.map-facility-filter{display:flex;flex:1 1 160px;flex-direction:column;gap:4px;font-size:12px;font-weight:700;min-width:0}.map-facility-filter select{width:100%;min-width:0;min-height:40px}
+.audience-flag{display:block!important;background:#f6e8fa;color:#67356f!important;font-size:12px;line-height:1.45;padding:8px 10px;border:1px solid #d6b4de;border-radius:7px;margin:6px 0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:900px){.gym-controls,.co-source-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.gym-controls .search-field,.co-source-search{grid-column:1/-1}.gym-controls .gym-check{grid-column:1/-1}}
+@media(max-width:440px){.venue-type-guide{padding:12px}.map-search-row .map-facility-filter{flex-basis:100%}.co-source-filters{grid-template-columns:minmax(0,1fr)}.co-source-filters .co-source-search{grid-column:1/-1}}

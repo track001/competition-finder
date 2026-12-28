@@ -36,3 +36,7 @@ The images below are hosted locally to keep venue and organization marks reliabl
 - carbondale-rec.webp: https://www.carbondalerec.com/wp-content/uploads/2026/04/websitelogo2026.png (Carbondale Recreation and Community Center)
 
 - The Lab: official website header logo, https://images.squarespace-cdn.com/content/v1/6755b51751c39c4e21fddf82/6a854046-4c9a-4943-8d6d-8a8c65feed0b/The+Lab+Logo+Options+-+Final+3+%281%29.png?format=1500w
+
+## Western Slope and campus additions (December 28, 2026)
+
+Official marks from [Rifle Climbing Center](https://www.rifleclimbingcenter.com/), [Fort Lewis College](https://www.fortlewis.edu/), [Aspen Recreation](https://www.aspenrecreation.com/), [Cortez Parks and Recreation](https://www.cortezco.gov/), [Snowmass Recreation](https://www.snowmassrecreation.com/), [UCCS Campus Recreation](https://campusrec.uccs.edu/), [Mines Athletics](https://minesathletics.com/), and [The Campus](https://www.thecampusclimbingandtraining.com/). Marks identify their respective facilities.
