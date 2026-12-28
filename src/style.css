@@ -518,3 +518,97 @@ body{background:#e8eef5}
 /* The red SCC artwork has a true black backdrop. Match it in every logo tile. */
 body .source-logo.dark-logo[data-brand="Springs Climbing Center"]{background:#000!important;border-color:#000!important;padding:0;box-shadow:none}
 body .source-logo.dark-logo[data-brand="Springs Climbing Center"] img{background:#000;object-fit:contain}
+
+/* Real-address map. Leaflet uses street tiles; the marker catalog remains local. */
+.address-gym-map{padding:18px;scroll-margin-top:12px}
+.address-gym-map .co-map-heading{align-items:flex-start}
+.address-gym-map .co-map-mode{margin:11px 0 7px}
+.map-location-count{flex:none;display:flex;align-items:center;gap:5px;background:#d0e1f5;border:1px solid #9db6d1;color:#173e68;border-radius:7px;padding:7px 10px;font-weight:800;font-size:13px}
+.map-search-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0 12px}
+.map-search-row .search-field{flex:1 1 230px;min-width:0}
+.map-event-filter{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:bold;padding:6px 0}
+.map-event-filter input{accent-color:#2b5888;width:18px;height:18px}
+.map-address-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(265px,1fr);gap:12px;align-items:start}
+.map-visual-shell{min-width:0;position:relative}
+.gym-address-map{height:485px;width:100%;min-width:0;overflow:hidden;border:1px solid #97b2cb;border-radius:9px;background:#e0ecdf;isolation:isolate;z-index:0}
+.gym-address-map .leaflet-control-attribution{font-size:10px;max-width:100%;white-space:normal}
+.gym-address-map .leaflet-control-zoom a{color:#163b61;line-height:29px}
+.gym-map-loading{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);color:#1f4c76;background:#f6faff;border:1px solid #b4cbe0;border-radius:8px;padding:12px;display:flex;align-items:center;gap:8px;pointer-events:none;white-space:nowrap}
+.map-visual-caption{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:7px;margin:6px 0;font-size:12px;line-height:1.45;color:#455e78}
+.map-visual-caption button{border:1px solid #b0c7de;background:#f2f8ff;border-radius:5px;padding:8px;color:#244e78;font-weight:700;min-height:38px;font-size:12px}
+.map-tile-notice{margin:6px 0;padding:8px;background:#fff4d7;border:1px solid #e3ca8e;border-radius:6px;font-size:12px;color:#735421}
+.gym-address-marker{display:grid!important;place-items:center;background:none;border:0}
+.gym-pin-dot{display:grid;place-items:center;width:24px;height:24px;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 6px #1c344680;background:var(--pin-color);color:white;font-size:11px;font-weight:800}
+.gym-address-marker:hover .gym-pin-dot,.gym-address-marker:focus-visible .gym-pin-dot{box-shadow:0 0 0 3px #173d63,0 2px 6px #1c344680}
+.gym-address-marker.planned-marker .gym-pin-dot{background:white;border:3px dashed var(--pin-color);box-shadow:0 1px 5px #243d5870}
+.gym-address-marker.comp-marker .gym-pin-dot{width:28px;height:28px}
+.gym-pin-event-number{font-size:11px;line-height:1}
+.gym-location-cluster{border:none;background:none}
+.gym-cluster-ring{width:39px;height:39px;border:2px solid white;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 6px #1c344680}
+.gym-cluster-ring b{width:26px;height:26px;background:#fff;color:#183b60;border-radius:50%;display:grid;place-items:center;font-size:12px}
+.map-gym-details{min-width:0;padding:12px;background:#f7faff;border:1px solid #bacde5;border-radius:9px;color:#294866}
+.map-gym-details:focus{outline:2px solid #2b6293;outline-offset:2px}
+.map-gym-details>label{display:block;font-size:13px;font-weight:800;margin-bottom:5px}
+.map-gym-details>select{width:100%;min-width:0;max-width:100%;min-height:42px;border:1px solid #adc4d9;border-radius:6px;background:white;color:#214a71;margin:0 0 12px;padding:7px;font-weight:700}
+.map-gym-card{display:flex;flex-direction:column;gap:10px}
+.map-card-title{display:flex;align-items:center;gap:9px;min-width:0}
+.map-card-title>.source-logo{flex:none;width:78px;height:58px}
+.map-card-title>div{flex:1;min-width:0}
+.map-card-title h4{font-size:18px;color:#183e67;margin:0;line-height:1.2;overflow-wrap:anywhere}
+.map-card-title span:not(.source-logo){display:flex;align-items:center;gap:4px;font-size:12px;color:#586f88;margin-top:4px}
+.map-card-title i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.map-card-title span.map-planned-tag{font-weight:700;color:#845a21}
+.map-card-address{display:flex;align-items:flex-start;gap:6px;font-size:14px;color:#36536d;line-height:1.4;overflow-wrap:anywhere}
+.map-card-address svg{flex:none;margin-top:2px}
+.map-card-actions,.map-gym-links,.gym-pin-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.map-card-actions a,.map-card-actions button,.map-gym-links a,.gym-pin-actions a,.gym-pin-actions button,.map-all-comps{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #bcd0e1;border-radius:6px;background:#e5eff9;color:#245579;padding:7px 10px;min-height:37px;font-weight:700;font-size:12px;text-decoration:none;cursor:pointer}
+.map-gym-links a.website-link{background:#e3edfa;color:#244e78}
+.map-gym-links a.instagram-link{background:#f2e4f7;color:#743990;border-color:#dbc4e5}
+.map-gym-links a.facebook-link{background:#e2eafa;color:#2853a5;border-color:#aebfdf}
+.map-gym-links a.social-link{background:#e4f0eb;color:#2b6c59;border-color:#b8d7cb}
+.map-gym-links a.schedule-link{background:#f9eddc;color:#8a5c25;border-color:#e1ccaa}
+.map-gym-links small,.map-geocode-note{font-size:11px;color:#63788e;line-height:1.4}
+.map-card-note{font-size:12px;color:#4a657c;line-height:1.4}
+.map-upcoming{border-top:1px solid #c4d5e5;padding:9px 0 0}
+.map-upcoming h5{display:flex;align-items:center;gap:6px;font-size:14px;color:#1c4673;margin:0 0 8px}
+.map-upcoming h5 span{margin-left:auto;background:#d2e3f5;border-radius:20px;font-size:12px;padding:3px 7px}
+.map-upcoming>p{font-size:13px;color:#49647a;line-height:1.5}
+.map-comp-list{max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain;margin-bottom:8px}
+.map-comp-item{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;background:#e9f1fc;border:1px solid #b6cde5;border-radius:6px;padding:8px;color:#204b7a;font-size:12px;line-height:1.4;text-decoration:none}
+.map-comp-item>div{min-width:0}.map-comp-item svg{flex:none}
+.map-comp-item span,.map-comp-item small{display:block;color:#4b657d;margin-top:3px}
+.map-comp-item strong{display:block;overflow-wrap:anywhere}
+.map-comp-item .map-comp-countdown{color:#2d6291;font-weight:700}
+.map-all-comps{width:100%}
+.gym-leaflet-popup .leaflet-popup-content{margin:12px;min-width:200px;max-width:280px}
+.gym-leaflet-popup .leaflet-popup-content-wrapper{border-radius:10px}
+.gym-pin-preview{font:12px/1.4 Arial,Helvetica,sans-serif;color:#234361}
+.gym-pin-preview .gym-pin-header{display:flex;gap:6px;align-items:center;margin-right:4px}
+.gym-pin-header .source-logo{width:56px;height:39px;flex:none;margin:0}
+.gym-pin-header>div{min-width:0}
+.gym-pin-header strong{font-size:14px;display:block;line-height:1.2;overflow-wrap:anywhere}
+.gym-pin-header span{font-size:11px;color:#65788e}
+.gym-pin-preview p{display:flex;align-items:flex-start;gap:4px;font-size:12px;margin:7px 0;line-height:1.4}
+.gym-pin-preview p svg{flex:none}
+.gym-pin-count{display:flex;gap:4px;align-items:center;margin:6px 0}
+.gym-pin-next{display:block;padding:6px;background:#eaf1fb;border-radius:5px;color:#214d7b;font-weight:700;margin-bottom:6px}
+.gym-pin-next small{display:block;font-weight:400;color:#4e6880}
+.gym-pin-preview .map-gym-links{gap:3px;margin:6px 0}
+.gym-pin-preview .map-gym-links a,.gym-pin-actions a,.gym-pin-actions button{min-height:33px;font-size:11px;padding:5px 6px}
+.gym-pin-actions{margin-top:6px}
+@media(max-width:960px){.map-address-layout{grid-template-columns:minmax(0,1.25fr) minmax(235px,1fr)}.gym-address-map{height:440px}.map-card-title{flex-wrap:wrap}}
+@media(max-width:740px){.address-gym-map{padding:10px}.map-address-layout{grid-template-columns:minmax(0,1fr);gap:10px}.gym-address-map{height:400px}.map-location-count{font-size:12px;padding:6px 8px}.map-card-title{flex-wrap:nowrap}.map-gym-details{padding:12px}.map-card-actions a,.map-card-actions button,.map-gym-links a,.map-all-comps{min-height:43px}.map-search-row{gap:5px}.map-event-filter{font-size:12px}.gym-leaflet-popup .leaflet-popup-content{max-width:245px;margin:10px}.gym-pin-preview .map-gym-links a,.gym-pin-actions a,.gym-pin-actions button{min-height:36px}.gym-address-map .leaflet-control-zoom a{width:35px;height:35px;line-height:35px}}
+@media(max-width:380px){.gym-address-map{height:350px}.gym-leaflet-popup .leaflet-popup-content{max-width:215px}.map-card-title>.source-logo{width:66px;height:52px}.map-gym-details>select{font-size:13px}}
+.map-skeleton{min-height:240px}
+.source-logo.map-logo-unverified{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#e5edf6;color:#54718d;text-align:center;flex:none}
+.source-logo.map-logo-unverified small{font-size:9px;line-height:1.1}
+.source-logo[data-brand="Gravity Lab"].dark-logo{background:#201f32;border-color:#201f32}
+.source-logo[data-brand="Steamboat Climbing Collective"].dark-logo{background:#29364b;border-color:#29364b}
+.source-logo[data-brand="Estes Park Rock Climbing"].dark-logo{background:#1e2430;border-color:#1e2430}
+
+/* Keep gym searches recognizable across devices. */
+.co-source-search{display:flex;flex-direction:column;gap:5px;min-width:0}
+.co-source-filters .search-field,.map-search-row .search-field{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid #879eb9;border-radius:8px;padding:0 12px;min-height:44px;color:#254d77}
+.co-source-filters .search-field:focus-within,.map-search-row .search-field:focus-within{outline:3px solid #a8c9ee;border-color:#376cac}
+.co-source-filters .search-field input,.map-search-row .search-field input{width:100%;min-width:0;border:0!important;outline:none;background:transparent;padding:10px 0;font:inherit;color:#172c49}
+@media(max-width:740px){.co-source-search{grid-column:1/-1}}

@@ -1,5 +1,5 @@
-import {useState} from 'react';
-import {ColoradoGymMap} from './ColoradoSources';
+import {useState,lazy,Suspense} from 'react';
+const ColoradoGymMap=lazy(()=>import('./ColoradoGymMap').then(m=>({default:m.ColoradoGymMap})));
 import {MapPin,ExternalLink,Search,CalendarDays} from 'lucide-react';
 import {Event,events as allEvents} from './events';
 import {ChainInfo,GymWebLinks,gymDisplayName} from './GymLinks';
@@ -16,6 +16,19 @@ export function regionFor(city:string):Region{
 }
 export const regionColor=(city:string)=>['cos','denver','north','mountain','away'][regions.indexOf(regionFor(city))];
 const brands:Record<string,{logo:string;dark?:boolean}> = {
+ 'The Lab':{logo:'./logos/the-lab.webp'},
+ 'Steamboat Climbing Collective':{logo:'./logos/steamboat-climbing-collective.webp',dark:true},
+ 'Grand Valley Climbing Gym':{logo:'./logos/grand-valley.webp'},
+ 'Grip Bouldering':{logo:'./logos/grip-bouldering.webp'},
+ 'Gravity Lab':{logo:'./logos/gravity-lab.webp',dark:true},
+ 'Montrose Recreation District':{logo:'./logos/montrose-rec.webp'},
+ 'Estes Park Mountain Shop':{logo:'./logos/estes-park-mountain-shop.webp'},
+ 'Estes Park Rock Climbing':{logo:'./logos/estes-park-rock-climbing.webp',dark:true},
+ 'Ridgway Secondary School':{logo:'./logos/ridgway-school.webp'},
+ 'Montrose High School':{logo:'./logos/montrose-high-school.webp'},
+ 'Western Colorado University':{logo:'./logos/western-colorado-university.svg'},
+ 'Boulder Rock Club':{logo:'./logos/boulder-rock-club.webp'},
+ 'Carbondale Recreation and Community Center':{logo:'./logos/carbondale-rec.webp'},
  'USA Climbing':{logo:'./logos/usa-climbing.svg',dark:true},
  'ASCL':{logo:'./logos/ascl.webp'},
  'Climbing Collective':{logo:'./logos/climbing-collective.webp',dark:true},
@@ -37,10 +50,11 @@ const brands:Record<string,{logo:string;dark?:boolean}> = {
  'Stone Age':{logo:'./logos/stone-age.webp'},
  'Übergrippen':{logo:'./logos/ubergrippen.webp'}
 };
-export function BrandLogo({name,small=false}:{name:string;small?:boolean}){const key=Object.keys(brands).find(k=>name.includes(k)&&!(k==='Climbing Collective'&&name.startsWith('Steamboat')));const [failed,setFailed]=useState(false);if(!key)return null;const b=brands[key];return <span className={'source-logo '+(b.dark?'dark-logo ':'')+(small?'mini-logo':'')} data-brand={key} data-logo-status={failed?'fallback':'image'}>{failed?<span className="logo-fallback" role="img" aria-label={key+' logo unavailable'}>{key}</span>:<img src={b.logo} alt={key+' logo'} decoding="async" onError={()=>setFailed(true)}/>}</span>}
+export function BrandLogo({name,small=false,fallback=false}:{name:string;small?:boolean;fallback?:boolean}){const key=Object.keys(brands).find(k=>name.includes(k)&&!(k==='Climbing Collective'&&name.startsWith('Steamboat')));const [failed,setFailed]=useState(false);if(!key)return fallback?<span className="source-logo map-logo-unverified" aria-label={name+" logo not verified"}><MapPin size={22}/><small>Logo unavailable</small></span>:null;const b=brands[key];return <span className={'source-logo '+(b.dark?'dark-logo ':'')+(small?'mini-logo':'')} data-brand={key} data-logo-status={failed?'fallback':'image'}>{failed?<span className="logo-fallback" role="img" aria-label={key+' logo unavailable'}>{key}</span>:<img src={b.logo} alt={key+' logo'} decoding="async" onError={()=>setFailed(true)}/>}</span>}
 type Gym={name:string;displayName?:string;address:string;city:string;url:string;minutes:number;drive:string;brand?:string;disciplines?:string;note?:string;pending?:boolean};
 const spot='https://www.thespotgym.com/events/competitions/';
 const tracked:Gym[]=[
+ {name:'The Lab',address:'1780 55th St Unit 200, Boulder, CO 80301',city:'Boulder, CO',url:'https://www.thelabclimbing.com/',minutes:110,drive:'1 hr 35 min–2 hr 10 min',disciplines:'Bouldering / board training',note:'Adults 18+ only. Independent training facility; no youth competition calendar verified.'},
  {name:'Boulder Rock Club',address:'2829 Mapleton Ave, Boulder, CO 80301',city:'Boulder, CO',url:'https://boulderrockclub.com/brc-competitions/',minutes:110,drive:'1 hr 35 min–2 hr 10 min',disciplines:'Bouldering / top rope / lead'},
  {name:'Grand Valley Climbing Gym',address:'611 25 Road, Grand Junction, CO 81505',city:'Grand Junction, CO',url:'https://www.grandvalleyclimbing.com/',minutes:315,drive:'4 hr 45 min–5 hr 45 min',disciplines:'Bouldering / top rope / lead / auto belay'},
  {name:'Gravity Lab',address:'732 CR 233, Durango, CO 81301',city:'Durango, CO',url:'https://www.gravitylabclimbing.com/',minutes:360,drive:'5 hr 30 min–6 hr 30 min',disciplines:'Bouldering / top rope / auto belay'},
@@ -68,7 +82,7 @@ export function GymDirectory({events,onGym,origin,onOrigin}:{events:Event[];onGy
  const all=[...tracked,...events.filter(e=>!tracked.some(g=>g.name===e.venue)).reduce<Gym[]>((a,e)=>{if(!a.some(g=>g.name===e.venue))a.push({name:e.venue,address:e.address,city:e.city,url:e.source,minutes:e.minutes,drive:e.drive});return a},[])];
  const matching=all.filter(g=>(region==='all'||regionFor(g.city)===region)&&(origin?(radius==='all'||(mileage(origin,g.address,g.city)??Infinity)<=Number(radius)):(max==='all'||g.minutes<=Number(max)))&&(!only||events.some(e=>e.venue===g.name))&&[g.name,gymDisplayName(g.name),g.displayName,g.address,regionFor(g.city),g.disciplines].join(' ').toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>(origin?(mileage(origin,a.address,a.city)??Infinity)-(mileage(origin,b.address,b.city)??Infinity):a.minutes-b.minutes)||a.name.localeCompare(b.name));
  return <section id="gyms" className="gym-section"><div className="wrap section"><div className="section-title"><div><h2>Climbing Gyms</h2><p>Find gym locations, types of climbing, estimated travel times, and competition schedules.</p></div><MapPin size={28}/></div>
- <ColoradoGymMap/>
+ <Suspense fallback={<section className="co-gym-map map-skeleton"><h3>Colorado Climbing Gym Map</h3><p>Loading gym map…</p></section>}><ColoradoGymMap events={events} origin={origin} onGym={onGym}/></Suspense>
  <div className="chain-guide"><h3>Commercial Gyms and Memberships</h3><p>A gym chain is a group of climbing gyms owned or operated under the same name, often in different cities. Depending on your membership, you may be able to access all locations without purchasing a separate membership. Competition registration fees are usually separate. Check each gym’s membership policy before visiting.</p><div className="chain-links">{[{name:'Movement',text:'32 open nationwide · 6 in Colorado · 1 planned',url:'https://movementgyms.com/locations/'},{name:'The Spot',text:'5 locations in Colorado',url:'https://www.thespotgym.com/locations/'},{name:'Climbing Collective',text:'3 locations in Colorado',url:'https://climbingcollective.co/first-visit'},{name:'Übergrippen',text:'2 locations in Colorado',url:'https://ugclimbing.com/'},{name:'Stone Age',text:'2 locations in New Mexico',url:'https://climbstoneage.com/locations/'},{name:'CityROCK',text:'1 open · 1 planned for summer 2027',url:'https://climbcityrock.com/'}].map(b=><a key={b.name} href={b.url} target="_blank" rel="noreferrer"><BrandLogo name={b.name}/><span><strong>{b.name}</strong><small>{b.text}</small></span><ExternalLink size={14}/></a>)}</div></div>
  <div className="gym-origin-line"><MapPin size={16}/><span>{origin?'Distance from '+origin.label:'Travel estimates from Downtown Colorado Springs'}</span><a href="#travel-location">Change Location</a>{origin&&<button onClick={()=>onOrigin(null)}>Reset</button>}</div>
  <div className="gym-controls"><label className="search-field"><Search size={17}/><input aria-label="Search gyms" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search gyms or cities"/></label><label>Region<select value={region} onChange={e=>setRegion(e.target.value)}><option value="all">All regions</option>{regions.map(r=><option key={r}>{r}</option>)}</select></label>{origin?<label>Distance radius<select value={radius} onChange={e=>setRadius(e.target.value)}><option value="all">Any distance</option>{[10,25,50,100,150,300,600].map(n=><option key={n} value={n}>Within {n} mi</option>)}</select></label>:<label>Approx. drive<select value={max} onChange={e=>setMax(e.target.value)}><option value="all">Any drive</option><option value="30">Up to 30 min</option><option value="60">Up to 1 hr</option><option value="120">Up to 2 hr</option><option value="180">Up to 3 hr</option></select></label>}<label className="gym-check"><input type="checkbox" checked={only} onChange={e=>setOnly(e.target.checked)}/> With upcoming competitions</label></div>

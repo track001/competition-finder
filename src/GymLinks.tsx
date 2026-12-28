@@ -5,16 +5,23 @@ type Site={website:string;calendar?:string;calendarLabel?:string;instagram?:stri
 const ig=(handle:string)=>'https://www.instagram.com/'+handle+'/';
 const fb=(handle:string)=>'https://www.facebook.com/'+handle+'/';
 const locations:Record<string,Site>={
+ 'The Lab':{website:'https://www.thelabclimbing.com/',instagram:'https://www.instagram.com/climbthelab/'},
+ 'Durango Recreation Center':{website:'https://www.durangoco.gov/523/Climbing-Wall',social:'https://www.durangoco.gov/79/Social-Media'},
+ 'Carbondale Recreation and Community Center':{website:'https://www.carbondalerec.com/recreation-center/climbing-wall/'},
+
+ 'Estes Park Rock Climbing':{website:'https://estesparkrockclimbing.com/',instagram:'https://instagram.com/estesparkrock',facebook:'https://facebook.com/estesparkrockclimbing'},
+ 'Montrose Recreation District':{website:'https://www.montroserec.com/climbing-wall',instagram:'https://www.instagram.com/montroserec/',facebook:'https://www.facebook.com/montrose.recreationdistrict'},
+ 'Salida Boulders':{website:'https://www.salidaboulders.com/',instagram:'https://www.instagram.com/salidaboulders'},
  'Springs Climbing Center':{website:'https://springsclimbingcenter.com/',calendar:'https://springsclimbingcenter.com/battleofbrawn',calendarLabel:'Battle of Brawn',instagram:ig('springsclimbingcenter'),facebook:fb('springsclimbingcenter'),social:'https://linktr.ee/SpringsClimbingCenter'},
- 'Grand Valley Climbing Gym':{website:'https://www.grandvalleyclimbing.com/'},
- 'Gravity Lab':{website:'https://www.gravitylabclimbing.com/'},
- 'Estes Park Mountain Shop':{website:'https://www.estesparkmountainshop.com/indoor-climbing-gym'},
- 'Grip Bouldering':{website:'https://www.gripbouldering.com/',calendar:'https://www.gripbouldering.com/triple-crown-1',calendarLabel:'Triple Crown'},
- 'Steamboat Climbing Collective':{website:'https://steamboatclimbingcollective.com/'},
- 'Boulder Rock Club':{website:'https://boulderrockclub.com/',calendar:'https://boulderrockclub.com/brc-competitions/'},
+ 'Grand Valley Climbing Gym':{website:'https://www.grandvalleyclimbing.com/',instagram:'https://www.instagram.com/grandvalleyclimbinggym/'},
+ 'Gravity Lab':{website:'https://www.gravitylabclimbing.com/',instagram:'https://www.instagram.com/gravitylabclimbing/',facebook:'https://www.facebook.com/Gravity-Lab-111316811353647'},
+ 'Estes Park Mountain Shop':{website:'https://www.estesparkmountainshop.com/indoor-climbing-gym',instagram:'https://www.instagram.com/estesparkmountainshop/',facebook:'https://www.facebook.com/EstesParkMountainShop'},
+ 'Grip Bouldering':{website:'https://www.gripbouldering.com/',calendar:'https://www.gripbouldering.com/triple-crown-1',calendarLabel:'Triple Crown',instagram:'https://www.instagram.com/gripbouldering/',facebook:'https://www.facebook.com/gripbouldering/'},
+ 'Steamboat Climbing Collective':{website:'https://steamboatclimbingcollective.com/',instagram:'https://www.instagram.com/steamboatclimbingcollective/',facebook:'https://www.facebook.com/steamboatclimbingcollective'},
+ 'Boulder Rock Club':{website:'https://boulderrockclub.com/',calendar:'https://boulderrockclub.com/brc-competitions/',social:'https://linktr.ee/boulderrockclub'},
  'Montrose High School':{website:'https://mhs.mcsd.org/'},
- 'Ridgway Secondary School':{website:'https://www.ridgway.k12.co.us/'},
- 'Western Colorado University':{website:'https://western.edu/campus-life/campus-recreation/mountaineer-field-house/'},
+ 'Ridgway Secondary School':{website:'https://www.ridgway.k12.co.us/',instagram:'https://www.instagram.com/ridgwayschooldistrictr2/',facebook:'https://www.facebook.com/RidgwaySchoolDistrict'},
+ 'Western Colorado University':{website:'https://western.edu/campus-life/campus-recreation/mountaineer-field-house/',instagram:'https://www.instagram.com/westerncoloradouniversity/',facebook:'https://www.facebook.com/WesternColoradoUniversity'},
  'Gripstone':{website:'https://gripstonecs.com/',instagram:ig('gripstonecs')},
  'CityROCK':{website:'https://climbcityrock.com/',calendar:'https://climbcityrock.com/events',instagram:ig('climbcityrock'),facebook:fb('climbcityrock'),shared:true},
  'Fountain Valley School':{website:'https://www.fvs.edu/',instagram:ig('fountainvalleyschool'),facebook:fb('fountainvalleyschool')},
@@ -99,5 +106,20 @@ export function GymWebLinks({name,eventUrl,pending=false,events=[]}:{name:string
  </div>
  {!calendar&&!pending&&<p className="gym-calendar-note">No separate gym calendar verified. Check the gym website or social pages.</p>}
  {refs.length>0&&<details className="organizer-sources"><summary>Competition Organizer Schedules <span>{refs.length}</span></summary><p>External listings from competition organizers, not the gym's calendar.</p>{refs.map(({url,organizer})=><a key={url} className={'organizer-link '+organizer!.type} href={url} target="_blank" rel="noreferrer"><CalendarDays size={15}/> {organizer!.label}<ExternalLink size={13}/></a>)}</details>}
+ </div>
+}
+
+// Map cards share the same verified host/social information as venue cards.
+export function GymMapLinks({name,sourceUrl,kind,compact=false}:{name:string;sourceUrl:string;kind:'calendar'|'website'|'competition'|'planned';compact?:boolean}){
+ const {site,website,calendar}=resolveSite(name);
+ const home=website||(kind==='website'||kind==='planned'?sourceUrl:undefined);
+ const event=kind==='calendar'||kind==='competition'?(calendar||sourceUrl):undefined;
+ return <div className={'map-gym-links '+(compact?'compact':'')} aria-label={'Official links for '+gymDisplayName(name)}>
+ {home&&<a className="website-link" href={home} target="_blank" rel="noreferrer"><Globe size={15}/> Website</a>}
+ {event&&event!==home&&<a className="schedule-link" href={event} target="_blank" rel="noreferrer"><CalendarDays size={15}/> {kind==='competition'?'Competition Page':'Event Calendar'}</a>}
+ {site.instagram&&<a className="instagram-link" href={site.instagram} target="_blank" rel="noreferrer" title={site.shared?'Shared chain Instagram':'Instagram'}><Instagram size={15}/> Instagram</a>}
+ {site.facebook&&<a className="facebook-link" href={site.facebook} target="_blank" rel="noreferrer" title={site.shared?'Shared chain Facebook':'Facebook'}><Facebook size={15}/> Facebook</a>}
+ {site.social&&<a className="social-link" href={site.social} target="_blank" rel="noreferrer"><Link2 size={15}/> Social Links</a>}
+ {!compact&&!site.instagram&&!site.facebook&&!site.social&&<small>No official social page verified.</small>}
  </div>
 }
