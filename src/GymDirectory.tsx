@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {ColoradoGymMap} from './ColoradoSources';
 import {MapPin,ExternalLink,Search,CalendarDays} from 'lucide-react';
 import {Event,events as allEvents} from './events';
 import {ChainInfo,GymWebLinks,gymDisplayName} from './GymLinks';
@@ -10,7 +11,7 @@ export function regionFor(city:string):Region{
  if(/Colorado Springs/i.test(city))return 'Colorado Springs';
  if(!/, CO\b/i.test(city))return 'Out of state';
  if(/Boulder|Longmont|Loveland|Greeley|Fort Collins|Louisville/i.test(city))return 'Northern Front Range';
- if(/Eagle/i.test(city))return 'Other Colorado';
+ if(/Eagle|Grand Junction|Montrose|Ridgway|Gunnison|Steamboat|Durango|Salida|Carbondale|Estes Park/i.test(city))return 'Other Colorado';
  return 'Denver metro';
 }
 export const regionColor=(city:string)=>['cos','denver','north','mountain','away'][regions.indexOf(regionFor(city))];
@@ -36,7 +37,7 @@ const brands:Record<string,{logo:string;dark?:boolean}> = {
  'Stone Age':{logo:'./logos/stone-age.webp'},
  'Übergrippen':{logo:'./logos/ubergrippen.webp'}
 };
-export function BrandLogo({name,small=false}:{name:string;small?:boolean}){const key=Object.keys(brands).find(k=>name.includes(k));const [failed,setFailed]=useState(false);if(!key)return null;const b=brands[key];return <span className={'source-logo '+(b.dark?'dark-logo ':'')+(small?'mini-logo':'')} data-brand={key} data-logo-status={failed?'fallback':'image'}>{failed?<span className="logo-fallback" role="img" aria-label={key+' logo unavailable'}>{key}</span>:<img src={b.logo} alt={key+' logo'} decoding="async" onError={()=>setFailed(true)}/>}</span>}
+export function BrandLogo({name,small=false}:{name:string;small?:boolean}){const key=Object.keys(brands).find(k=>name.includes(k)&&!(k==='Climbing Collective'&&name.startsWith('Steamboat')));const [failed,setFailed]=useState(false);if(!key)return null;const b=brands[key];return <span className={'source-logo '+(b.dark?'dark-logo ':'')+(small?'mini-logo':'')} data-brand={key} data-logo-status={failed?'fallback':'image'}>{failed?<span className="logo-fallback" role="img" aria-label={key+' logo unavailable'}>{key}</span>:<img src={b.logo} alt={key+' logo'} decoding="async" onError={()=>setFailed(true)}/>}</span>}
 type Gym={name:string;displayName?:string;address:string;city:string;url:string;minutes:number;drive:string;brand?:string;disciplines?:string;note?:string;pending?:boolean};
 const spot='https://www.thespotgym.com/events/competitions/';
 const tracked:Gym[]=[
@@ -62,6 +63,7 @@ export function GymDirectory({events,onGym,origin,onOrigin}:{events:Event[];onGy
  const all=[...tracked,...events.filter(e=>!tracked.some(g=>g.name===e.venue)).reduce<Gym[]>((a,e)=>{if(!a.some(g=>g.name===e.venue))a.push({name:e.venue,address:e.address,city:e.city,url:e.source,minutes:e.minutes,drive:e.drive});return a},[])];
  const matching=all.filter(g=>(region==='all'||regionFor(g.city)===region)&&(origin?(radius==='all'||(mileage(origin,g.address,g.city)??Infinity)<=Number(radius)):(max==='all'||g.minutes<=Number(max)))&&(!only||events.some(e=>e.venue===g.name))&&[g.name,gymDisplayName(g.name),g.displayName,g.address,regionFor(g.city),g.disciplines].join(' ').toLowerCase().includes(q.trim().toLowerCase())).sort((a,b)=>(origin?(mileage(origin,a.address,a.city)??Infinity)-(mileage(origin,b.address,b.city)??Infinity):a.minutes-b.minutes)||a.name.localeCompare(b.name));
  return <section id="gyms" className="gym-section"><div className="wrap section"><div className="section-title"><div><h2>Climbing Gyms</h2><p>Find gym locations, types of climbing, estimated travel times, and competition schedules.</p></div><MapPin size={28}/></div>
+ <ColoradoGymMap/>
  <div className="chain-guide"><h3>Commercial Gyms and Memberships</h3><p>A gym chain is a group of climbing gyms owned or operated under the same name, often in different cities. Depending on your membership, you may be able to access all locations without purchasing a separate membership. Competition registration fees are usually separate. Check each gym’s membership policy before visiting.</p><div className="chain-links">{[{name:'Movement',text:'32 open nationwide · 6 in Colorado · 1 planned',url:'https://movementgyms.com/locations/'},{name:'The Spot',text:'5 locations in Colorado',url:'https://www.thespotgym.com/locations/'},{name:'Climbing Collective',text:'3 locations in Colorado',url:'https://climbingcollective.co/first-visit'},{name:'Übergrippen',text:'2 locations in Colorado',url:'https://ugclimbing.com/'},{name:'Stone Age',text:'2 locations in New Mexico',url:'https://climbstoneage.com/locations/'},{name:'CityROCK',text:'1 open · 1 planned for summer 2027',url:'https://climbcityrock.com/'}].map(b=><a key={b.name} href={b.url} target="_blank" rel="noreferrer"><BrandLogo name={b.name}/><span><strong>{b.name}</strong><small>{b.text}</small></span><ExternalLink size={14}/></a>)}</div></div>
  <div className="gym-origin-line"><MapPin size={16}/><span>{origin?'Distance from '+origin.label:'Travel estimates from Downtown Colorado Springs'}</span><a href="#travel-location">Change Location</a>{origin&&<button onClick={()=>onOrigin(null)}>Reset</button>}</div>
  <div className="gym-controls"><label className="search-field"><Search size={17}/><input aria-label="Search gyms" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search gyms or cities"/></label><label>Region<select value={region} onChange={e=>setRegion(e.target.value)}><option value="all">All regions</option>{regions.map(r=><option key={r}>{r}</option>)}</select></label>{origin?<label>Distance radius<select value={radius} onChange={e=>setRadius(e.target.value)}><option value="all">Any distance</option>{[10,25,50,100,150,300,600].map(n=><option key={n} value={n}>Within {n} mi</option>)}</select></label>:<label>Approx. drive<select value={max} onChange={e=>setMax(e.target.value)}><option value="all">Any drive</option><option value="30">Up to 30 min</option><option value="60">Up to 1 hr</option><option value="120">Up to 2 hr</option><option value="180">Up to 3 hr</option></select></label>}<label className="gym-check"><input type="checkbox" checked={only} onChange={e=>setOnly(e.target.checked)}/> With upcoming competitions</label></div>

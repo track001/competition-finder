@@ -6,6 +6,12 @@ const ig=(handle:string)=>'https://www.instagram.com/'+handle+'/';
 const fb=(handle:string)=>'https://www.facebook.com/'+handle+'/';
 const locations:Record<string,Site>={
  'Springs Climbing Center':{website:'https://springsclimbingcenter.com/',calendar:'https://springsclimbingcenter.com/battleofbrawn',calendarLabel:'Battle of Brawn',instagram:ig('springsclimbingcenter'),facebook:fb('springsclimbingcenter'),social:'https://linktr.ee/SpringsClimbingCenter'},
+ 'Grip Bouldering':{website:'https://www.gripbouldering.com/',calendar:'https://www.gripbouldering.com/triple-crown-1',calendarLabel:'Triple Crown'},
+ 'Steamboat Climbing Collective':{website:'https://steamboatclimbingcollective.com/'},
+ 'Boulder Rock Club':{website:'https://boulderrockclub.com/',calendar:'https://boulderrockclub.com/brc-competitions/'},
+ 'Montrose High School':{website:'https://mhs.mcsd.org/'},
+ 'Ridgway Secondary School':{website:'https://www.ridgway.k12.co.us/'},
+ 'Western Colorado University':{website:'https://western.edu/'},
  'Gripstone':{website:'https://gripstonecs.com/',instagram:ig('gripstonecs')},
  'CityROCK':{website:'https://climbcityrock.com/',calendar:'https://climbcityrock.com/events',instagram:ig('climbcityrock'),facebook:fb('climbcityrock'),shared:true},
  'Fountain Valley School':{website:'https://www.fvs.edu/',instagram:ig('fountainvalleyschool'),facebook:fb('fountainvalleyschool')},
@@ -15,8 +21,8 @@ const locations:Record<string,Site>={
  'Movement':{website:'https://movementgyms.com/colorado/',instagram:ig('movementgymscolorado'),social:'https://linktr.ee/movementgymscolorado',shared:true},
  'Übergrippen Castle Rock':{website:'https://ugclimbing.com/castle-rock/hours-location/',calendar:'https://portal.ugclimbing.com/castle-rock',calendarLabel:'Gym Programs & Events',instagram:ig('ubergrippen.cr'),social:'https://linktr.ee/ugclimbing.cr'},
  'Übergrippen Denver':{website:'https://ugclimbing.com/denver/',calendar:'https://ugclimbing.com/denver/youth-climbing-league/',calendarLabel:'Youth League',instagram:ig('ubergrippen')},
- 'ABC Kids Climbing':{website:'https://www.abckidsboulder.com/',instagram:ig('abckidsclimbing')},
- 'Eagle Climbing':{website:'https://eagleclimbing.com/',instagram:ig('eagleclimbing'),facebook:fb('eagleclimbing')},
+ 'ABC Kids Climbing':{website:'https://www.abckidsboulder.com/',calendar:'https://www.abckidsboulder.com/boulder-events',instagram:ig('abckidsclimbing')},
+ 'Eagle Climbing':{website:'https://eagleclimbing.com/',calendar:'https://eagleclimbing.com/competitions/',instagram:ig('eagleclimbing'),facebook:fb('eagleclimbing')},
  'Threshold':{website:'https://www.thresholdclimbing.com/',instagram:ig('thresholdclimbinggym'),facebook:fb('ThresholdClimbing'),social:'https://linktr.ee/thresholdclimbing'},
  'Climb Tulsa':{website:'https://climbtulsa.com/',instagram:ig('climbtulsa'),social:'https://linktr.ee/climbtulsa'},
  'Whetstone':{website:'https://whetstoneclimbing.com/',instagram:ig('climbwhetstone')},
@@ -35,12 +41,12 @@ const chains=[
 ];
 function branchName(name:string){
  if(name==='CityROCK')return 'Downtown';
- const c=chains.find(c=>name.includes(c.brand));if(!c)return '';
+ const c=chains.find(c=>name.includes(c.brand)&&!(c.brand==='Climbing Collective'&&name.startsWith('Steamboat')));if(!c)return '';
  return c.branches.find(b=>name===c.brand+' '+b||name===b+' '+c.brand)||'';
 }
-export function gymDisplayName(name:string){const c=chains.find(c=>name.includes(c.brand));const branch=branchName(name);return c&&branch?c.brand+' - '+branch:name}
+export function gymDisplayName(name:string){const c=chains.find(c=>name.includes(c.brand)&&!(c.brand==='Climbing Collective'&&name.startsWith('Steamboat')));const branch=branchName(name);return c&&branch?c.brand+' - '+branch:name}
 export function ChainInfo({name}:{name:string}){
- const c=chains.find(c=>name.includes(c.brand));const branch=branchName(name);
+ const c=chains.find(c=>name.includes(c.brand)&&!(c.brand==='Climbing Collective'&&name.startsWith('Steamboat')));const branch=branchName(name);
  if(!c)return <p className="chain-info">{/School|Academy/i.test(name)?'School venue':'Independent gym'}</p>;
  if(!branch)return <p className="chain-info">Chain · {c.branches.length} locations{c.scope?' in '+c.scope:''} · <a href={c.url} target="_blank" rel="noreferrer">View all locations</a></p>;
  const others=c.branches.filter(b=>b!==branch);
@@ -51,7 +57,7 @@ export function ChainInfo({name}:{name:string}){
 }
 // Host-owned calendars are deliberately independent of competition organizer sources.
 function organizerLink(url:string){
- if(url.includes('climbtheleague.org/'))return {label:'ASCL · '+(url.includes('denver-southeast')?'Denver Southeast':url.includes('denver-northwest')?'Denver Northwest':url.includes('northern-colorado')?'Northern Colorado':url.includes('southern-colorado')?'Southern Colorado':'League Schedule'),type:'ascl'};
+ if(url.includes('climbtheleague.org/'))return {label:'ASCL · '+(url.includes('denver-southeast')?'Denver Southeast':url.includes('denver-northwest')?'Denver Northwest':url.includes('northern-colorado')?'Northern Colorado':url.includes('southern-colorado')?'Southern Colorado':url.includes('western-slope')?'Western Slope':'League Schedule'),type:'ascl'};
  if(url.includes('usaclimbing.org/')||url.includes('8a.nu/competitions/'))return {label:url.includes('region-41')?'USA Climbing · Region 41':url.includes('region-42')?'USA Climbing · Region 42':url.includes('8a.nu')?'USA Climbing · Event Listing':'USA Climbing · Schedule',type:'usac'};
  if(url.includes('usaiceclimbing.org/'))return {label:'USA Ice Climbing · Event Listing',type:'ice'};
  return null;

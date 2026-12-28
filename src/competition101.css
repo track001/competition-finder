@@ -200,3 +200,27 @@
 .age-calc-source{grid-column:1/-1;display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5;color:#3c5a69}.age-calc-source svg{flex:none;vertical-align:middle}.age-calc-source strong{color:#264c5b}.age-calc-source p{margin:4px 0}.age-calc-source a{color:#194f69;font-weight:700;text-decoration:underline}
 @media(max-width:640px){.youth-age-calculator{grid-template-columns:minmax(0,1fr);padding:13px}.age-calc-heading h3{font-size:17px}.age-calc-table{grid-template-columns:repeat(2,minmax(0,1fr))}.age-calc-row:last-child{grid-column:1/-1}.age-input-line input{min-height:48px}}
 .judge-decision{padding:8px 10px;background:#ffffff80;border-radius:5px;margin:8px 0}.diagram-tools button[aria-pressed=true]{background:#d1e6f7;border-color:#4983b9;color:#153e64}.rule-diagram canvas{image-rendering:auto}
+
+/* Keep the wall, playback, and decision together in the practice viewport. */
+.rule-challenges .rule-activity{scroll-margin-top:8px}
+.rule-practice-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(235px,1fr);align-items:start;gap:14px}
+.rule-visual,.rule-answer-panel{min-width:0}
+.rule-challenges .rule-diagram:not(.zoomed){display:flex;justify-content:center;max-height:min(42svh,390px)}
+.rule-challenges .rule-diagram:not(.zoomed) canvas{width:auto;max-width:100%;height:auto;max-height:min(42svh,390px);object-fit:contain}
+.rule-challenges .rule-diagram.zoomed{max-height:48svh}
+.rule-challenges .frame-controls{justify-content:center;gap:5px;margin:6px 0 0}
+.rule-challenges .frame-controls button{min-height:40px;padding:6px 9px}
+.rule-challenges .frame-controls .reset-frame{margin-left:0}
+.rule-challenges .frame-caption{margin:0 0 8px;font-size:13px;padding:8px 10px}
+.rule-challenges .rule-question{padding-top:8px}
+.rule-challenges .judge-heading{margin-bottom:6px}
+.rule-challenges .judge-heading .hint-button{min-height:39px;background:#d6e8fb;border:1px solid #a8c3e4;border-radius:6px;padding:6px 9px}
+.rule-challenges .judge-buttons button{min-height:44px;padding:7px 8px}
+.rule-challenges .frame-hint{margin:5px 0}
+.rule-challenges .challenge-navigation{margin-top:8px;gap:7px}
+.rule-diagram-details{margin-top:8px;border-top:1px solid #b7cce4;padding-top:6px;font-size:13px}
+.rule-diagram-details summary{color:#28547e;font-weight:700;cursor:pointer;padding:5px 0}
+.rule-diagram-details .diagram-tools{margin-top:6px}
+@media(max-width:1100px){.rule-challenges .rule-layout{grid-template-columns:minmax(0,1fr)}.rule-sidebar{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.rule-sidebar h4{margin:0}.rule-sidebar>p{flex:1 1 260px}.rule-sidebar .challenge-pips{margin:0;flex:1 1 100%}.rule-browse,.rule-reference{margin:0;padding-top:0;border:0}.rule-practice-grid{grid-template-columns:minmax(0,1.4fr) minmax(225px,1fr)}}
+@media(max-width:660px){.rule-practice-grid{grid-template-columns:minmax(0,1fr);gap:7px}.rule-challenges .rule-diagram:not(.zoomed),.rule-challenges .rule-diagram:not(.zoomed) canvas{max-height:clamp(135px,32svh,260px)}.rule-challenges .rule-diagram-head{flex-wrap:nowrap;margin-bottom:6px}.rule-challenges .rule-diagram-head h4{margin-top:2px}.rule-challenges .frame-controls button{min-height:42px}.rule-challenges .frame-caption{font-size:12px;line-height:1.35;padding:6px 8px;margin:0 0 5px}.rule-challenges .judge-heading{gap:4px}.rule-challenges .judge-heading .hint-button{min-height:36px;font-size:12px}.rule-challenges .judge-buttons{gap:6px}.rule-challenges .judge-buttons button{min-height:44px}.rule-challenges .challenge-hint{margin-top:3px}.rule-challenges .challenge-navigation button{min-height:44px}.rule-challenges .rule-activity{padding:9px}}
+@media(max-width:660px) and (max-height:680px){.rule-challenges .rule-diagram:not(.zoomed),.rule-challenges .rule-diagram:not(.zoomed) canvas{max-height:clamp(112px,25svh,168px)}.rule-challenges .frame-controls button{min-height:38px}.rule-challenges .rule-diagram-head h4{font-size:15px}.rule-challenges .rule-question{padding-top:4px}}

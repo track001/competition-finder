@@ -8,7 +8,6 @@ import {DisciplineGuide} from './DisciplineGuide';
 import {FormatLab} from './Learning';
 import {MultiZoneScoring} from './MultiZoneScoring';
 import {asclRules} from './events';
-import {YouthAgeCalculator} from './YouthAgeCalculator';
 
 const formatQuestions:QuickQuestion[]=[
  {id:'free',title:'Pick Your Next Boulder',scenario:'The host says this is a classic redpoint round. You have finished one climb and there are several available boulders. What can you do?',choices:['Wait for the judge to assign the next boulder.','Choose another boulder within the event rules.','Keep climbing the same boulder to collect its points again.'],correct:1,feedback:['Classic redpoint usually allows you to choose which climbs to attempt. Check which boulders count for your category.','Yes. In a free-choice session, compare the available climbs and their scoring value.','A completed climb generally counts once in a classic redpoint scorecard. Check the host scoring rules.'],hint:'In this example, you choose where to climb.'},
@@ -61,7 +60,7 @@ function CompetitionLearning(){
  return <section id="learn" className="learning-section learning-quest"><div className="wrap section">
  <div className="section-title"><div><h2>Competition 101</h2><p>Try a few challenges before your next competition. There is no timer or grade here, and you can revisit any lesson whenever you need to.</p></div><BookOpen size={32}/></div>
  <div className="learning-overview"><div className="learning-overview-copy"><span className="learning-mark"><Lightbulb size={22}/></span><div><h3>Choose Something to Practice</h3><p>Start with the wall rules or try managing a round. Ask your coach about anything that still feels unclear.</p></div></div><div className="learning-overview-progress"><LessonMeter done={done} total={total} label="Challenges completed"/><small>{unitDone} of {units.length} lessons completed · {stored?'Progress saved in this browser':'Progress lasts for this visit'}</small></div>{done>0&&<div className="learning-reset">{confirmReset?<><span>Clear all learning progress?</span><button onClick={()=>{reset();setConfirmReset(false)}}>Clear</button><button onClick={()=>setConfirmReset(false)}>Cancel</button></>:<button onClick={()=>setConfirmReset(true)}><RotateCcw size={14}/> Reset progress</button>}</div>}</div>
- <YouthAgeCalculator/>
+ <a className="outline" href="#youth-age-calculator">USA Climbing Youth Age Group Calculator</a>
  <div className="learning-unit-grid">{units.map(u=><button className={'learning-unit lesson-color-'+u.color} key={u.id} onClick={()=>launch(u.id)}><span className="unit-symbol"><u.icon size={23}/></span><span className="unit-copy"><strong>{u.name}</strong><small>{u.description}</small><span className="unit-status">{(progress[u.id]?.length||0)>=u.total?<><CheckCircle2 size={13}/> Completed</>:<>{progress[u.id]?.length||0} of {u.total} complete</>}</span></span><ArrowRight size={18}/></button>)}</div>
  {units.map(u=><details className={'learn-panel lesson-color-'+u.color} id={'lesson-'+u.id} key={u.id} open={u.id==='rules'?true:undefined}><summary><span className="lesson-panel-icon"><u.icon size={22}/></span><span><strong>{u.heading}</strong><small>{u.sub}</small></span><span className="lesson-panel-status">{progress[u.id]?.length||0}/{u.total}</span><ChevronDown/></summary><ModuleContent id={u.id}/></details>)}
  </div></section>
