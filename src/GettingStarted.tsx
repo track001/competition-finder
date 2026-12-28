@@ -4,6 +4,7 @@ import {BrandLogo} from './GymDirectory';
 import {events, type EventKind} from './events';
 import {dateFormat} from './EventDates';
 import './getting-started.css';
+import {TrainingBoards} from './TrainingBoards';
 
 const usac = 'https://usaclimbing.org';
 const youthGuide = 'https://docs.google.com/document/d/e/2PACX-1vQFEFR932pYcE6EusjoHUjlMKCxerAKICOnmK-Eh8uWMGUbgOhfYpMdlbcD4jBwmjUKlgE2B6OoXYnt/pub';
@@ -54,6 +55,9 @@ export function GettingStarted({today,onChoose}:{today:string;onChoose:(kind:Eve
     <div className="rope-eligibility"><article><h3>Middle School · Grades 6–8</h3><p><strong>Top rope only.</strong> ASCL does not allow middle school competitors to lead during its competitions, even if the gym has certified them to lead.</p></article><article><h3>High School · Grades 9–12</h3><p><strong>Top rope or lead where permitted.</strong> The host gym must approve lead climbers and all belayers. A lead-only route cannot be climbed on a neighboring or temporary top rope.</p></article></div>
     <p>Top rope means the rope is already anchored above the climber. Lead means the athlete is trained to clip the rope into protection while climbing. Ask the host in advance about belayers, equipment, and tests. Do not assume auto belay is accepted. A lead bonus is not a reason to attempt a route without training and authorization.</p>
     <div className="start-link-row"><ResourceLink href={ascl+'/rules/'}>ASCL Rules: Safety and Ropes</ResourceLink><ResourceLink href={ascl+'/scoring/'}>ASCL Scoring Examples</ResourceLink><a href="#learn">Learn More About Climbing Disciplines</a></div>
+   </ResourceTopic>
+   <ResourceTopic id="start-training" theme="training-topic" title="Training Boards and Where to Find Them" description="Find training boards, download their apps, and learn about the Tension Board 2." icon={Mountain}>
+    <TrainingBoards/>
    </ResourceTopic>
    <ResourceTopic id="start-beyond" theme="beyond-topic" title="Climbing Competitions Beyond Colorado" description="Explore major Open competitions, gym chains, and specialty events at your own pace." icon={Globe2}>
     <p>Colorado is just one part of the climbing community. Large gym chains often host local competitions at several locations across different states. Some also host national finals or events that attract professional climbers. A citizens round and Open round can take place at the same event, but have different categories and expectations.</p>

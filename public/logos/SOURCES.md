@@ -40,3 +40,6 @@ The images below are hosted locally to keep venue and organization marks reliabl
 ## Western Slope and campus additions (December 28, 2026)
 
 Official marks from [Rifle Climbing Center](https://www.rifleclimbingcenter.com/), [Fort Lewis College](https://www.fortlewis.edu/), [Aspen Recreation](https://www.aspenrecreation.com/), [Cortez Parks and Recreation](https://www.cortezco.gov/), [Snowmass Recreation](https://www.snowmassrecreation.com/), [UCCS Campus Recreation](https://campusrec.uccs.edu/), [Mines Athletics](https://minesathletics.com/), and [The Campus](https://www.thecampusclimbingandtraining.com/). Marks identify their respective facilities.
+
+- Colorado College: official campus page wordmark, https://www.coloradocollege.edu/_assets/images/2025/cc-logo-solid.png (reviewed Dec 28, 2026).
+- Kilter Board, Tension Board 2, Decoy Board, Grasshopper Board, ewalls (Quantum Board), and MoonBoard: official iOS app icons via Apple App Store metadata (reviewed Dec 28, 2026). Links to the respective listings are in `src/TrainingBoards.tsx`.

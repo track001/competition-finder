@@ -1,0 +1,29 @@
+.start-topic.training-topic{--topic:#41617f;--topic-bg:#e7eef6;--topic-ink:#284b6d}
+.training-boards{min-width:0}
+.training-boards h3{display:flex;gap:7px;align-items:center}
+.training-boards h3 svg{flex:none}
+.board-recommendation{display:flex;gap:10px;padding:14px;border:1px solid #d6bc84;background:linear-gradient(120deg,#fff4d7,#f9ead0);border-radius:10px;margin:13px 0 16px}
+.board-recommendation>svg{flex:none;color:#9b7025;margin-top:3px}
+.board-recommendation>div{min-width:0}
+.board-recommendation h3{color:#74501c}
+.board-recommendation a,.board-locator-note a{display:inline-flex;align-items:center;gap:5px;text-decoration:underline;font-weight:700;color:#3b5777}
+.board-app-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.board-app-card{display:flex;flex-direction:column;min-width:0;background:#f9fbfe;border:1px solid #c3d2e1;border-radius:9px;padding:12px;gap:8px}
+.board-app-card.board-favorite{background:#fffaee;border-color:#d8bd84;border-top:4px solid #c49647}
+.board-app-heading{display:flex;gap:9px;align-items:center;min-width:0}
+.board-app-heading img{width:44px;height:44px;object-fit:contain;border-radius:10px;background:#fff;flex:none}
+.board-app-heading h4{font-size:15px;line-height:1.3;overflow-wrap:anywhere;color:#223e5b}
+.board-app-heading small{font-size:11px;color:#536a80}
+.training-boards .board-app-card p{margin:0;font-size:13px;line-height:1.45}
+.board-app-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;align-items:center}
+.board-app-actions>a{display:inline-flex;align-items:center;justify-content:center;min-height:40px}
+.board-app-actions img{width:100px;height:30px;object-fit:contain}
+.board-info-link{gap:5px;line-height:1.3;text-decoration:underline;color:#315d85;font-weight:700;font-size:12px}
+.board-locator-note{display:flex;gap:8px;align-items:flex-start;background:#edf3f8;border:1px solid #c2d1df;border-radius:8px;padding:10px 12px;margin-top:12px}
+.board-locator-note>svg{flex:none;color:#41617f;margin-top:3px}
+.board-locator-note p{font-size:13px;margin:0 0 6px}
+.gym-training-link{margin:10px 0 14px}
+.gym-training-link a{display:block;padding:10px 13px;color:#284f73;background:#e2edf7;border:1px solid #bbcfe2;border-radius:8px;font-size:13px;line-height:1.5}
+.gym-training-link svg{vertical-align:middle}
+@media(max-width:780px){.board-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.board-app-grid{grid-template-columns:1fr}.board-app-card{padding:10px}.board-recommendation{padding:11px;gap:8px}}

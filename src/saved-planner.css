@@ -190,3 +190,32 @@ div.saved-planner{background:linear-gradient(145deg,#e2edf8 0%,#f2eef8 55%,#f1e7
  .saved-planner .planner-cover{display:block;background:#fff!important;border:0;padding:0 0 8px}
  .saved-planner .planner-count,.planner-empty-actions{display:none!important}
 }
+
+/* Registration cutoff reminders remain separate from competition-day entries. */
+.planner-registration{margin:9px 0 0;padding:9px 10px;background:#fff9e9;border:1px solid #e3c994;border-radius:8px;color:#604717}
+.planner-registration h4{display:flex;align-items:center;gap:6px;font-size:13px;color:#765019;margin:0 0 6px}
+.planner-registration h4 svg,.planner-registration-source svg,.planner-registration-unknown svg{flex:none}
+.planner-registration-unknown{font-size:12px;line-height:1.4;color:#645a45}
+.planner-registration-unknown a,.planner-registration-source{color:#77501c;text-decoration:underline;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;font-weight:600}
+.planner-registration-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;border-top:1px solid #ead9ba;padding:8px 0}
+.planner-registration-row:last-child{padding-bottom:0}
+.planner-registration-details{min-width:0;line-height:1.45}
+.planner-registration-label{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;font-size:13px}
+.planner-registration-countdown{background:#f1dfb6;border:1px solid #e2c58c;color:#714d14;border-radius:5px;padding:2px 6px;font-size:11px;font-weight:700}
+.planner-registration-date{font-size:12px;margin:2px 0;color:#514a3e}
+.planner-registration-source{font-size:11px}
+.planner-registration-row.is-elapsed .planner-registration-countdown{background:#edeae4;border-color:#d8d1c5;color:#6c6254}
+.planner-registration-row.is-other .planner-registration-countdown{background:#e9e8f5;border-color:#d3cce8;color:#59467c}
+.saved-planner a.planner-google-deadline{border:1px solid #d6b878;background:#fff;color:#6e4b1a;font-size:12px;font-weight:700;line-height:1.2;min-height:42px;display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border-radius:7px;text-decoration:none;max-width:100%}
+.saved-planner a.planner-google-deadline:hover{background:#f7e8c9}
+.planner-google-deadline img{width:21px;height:21px;object-fit:contain;flex:none}
+.planner-google-deadline small{display:block;font-size:10px;font-weight:600;color:#4c6178;margin-top:3px}
+@media(max-width:560px){
+ .planner-registration{padding:9px}
+ .planner-registration-row{grid-template-columns:1fr;gap:6px}
+ .saved-planner a.planner-google-deadline{justify-self:start;min-height:44px}
+}
+@media print{
+ .saved-planner a.planner-google-deadline{display:none!important}
+ .planner-registration{background:white;border-color:#aaa;color:#111}
+}

@@ -7,6 +7,7 @@ import {sources} from './events';
 export type GymSource={name:string;city:string;url:string;kind:'calendar'|'website'|'competition'|'planned';chain?:string;note?:string};
 const gym=(name:string,city:string,url:string,kind:GymSource['kind']='website',chain?:string,note?:string):GymSource=>({name,city,url,kind,chain,note});
 export const gyms:GymSource[]=[
+ gym("Ritt Kellogg Climbing Gym (Colorado College)","Colorado Springs","https://www.coloradocollege.edu/offices/outdooreducation/facilities/ritt-kellogg-climbing-gym/","website",undefined,"Restricted campus facility in the El Pomar Sports Center, middle floor. Free for active Colorado College students, faculty, and staff. Not a public day-pass gym or a verified public youth competition venue."),
  gym("Rifle Climbing Center","Rifle","https://www.rifleclimbingcenter.com/calendar","calendar",undefined,"Commercial bouldering gym with youth programs. Check its calendar for new events."),
  gym("Ouray Adventure Center","Ouray","https://www.ourayadventurecenter.com/","website",undefined,"Indoor climbing and youth programming."),
  gym("Fort Lewis College Student Life Center","Durango","https://www.fortlewis.edu/life-at-flc/sports-recreation/outdoor-pursuits/gear-facilities/climbing-wall","website",undefined,"Campus recreation members and eligible guests of members. Roped climbing is not available during summer."),

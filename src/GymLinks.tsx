@@ -15,6 +15,7 @@ const locations:Record<string,Site>={
  "Aspen Recreation Center":{"website": "https://www.aspenrecreation.com/aspen-recreation-center/climbing-tower", "facebook": "https://www.facebook.com/AspenParksandRec/"},
  "Snowmass Village Recreation Center":{"website": "https://www.snowmassrecreation.com/facilities/facility/details/Climbing-Wall-9"},
  "The Campus":{"website": "https://www.thecampusclimbingandtraining.com/", "instagram": "https://www.instagram.com/the_campus_boulder/"},
+ "Ritt Kellogg Climbing Gym":{website:"https://www.coloradocollege.edu/offices/outdooreducation/facilities/ritt-kellogg-climbing-gym/"},
  "UCCS SOLE Climbing Wall":{"website": "https://campusrec.uccs.edu/sole/climbing-wall"},
  "Colorado School of Mines Student Recreation Center":{"website": "https://minesathletics.com/sports/2016/7/10/outdoor-recreation-climbing-wall", "instagram": "https://www.instagram.com/minesrecsports/"},
 

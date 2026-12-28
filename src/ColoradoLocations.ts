@@ -7,6 +7,7 @@
 export type CoordinateSource='colorado-address'|'census-street'|'venue-map';
 export type GymPoint={address:string;lat:number;lon:number;coordinateSource:CoordinateSource};
 export const gymPoints:Record<string,GymPoint>= {
+  "Ritt Kellogg Climbing Gym (Colorado College)": {"address":"44 W Cache La Poudre St, Colorado Springs, CO 80903","lat":38.84715649800006,"lon":-104.82719245199996,"coordinateSource":"colorado-address"},
   "The Campus": {"address": "4699 Nautilus Ct S Unit 404, Boulder, CO 80301", "lat": 40.059621785, "lon": -105.205756075, "coordinateSource": "colorado-address"},
   "UCCS SOLE Climbing Wall": {"address": "1420 Austin Bluffs Pkwy, Colorado Springs, CO 80918", "lat": 38.892326033, "lon": -104.800062709, "coordinateSource": "colorado-address"},
   "Colorado School of Mines Student Recreation Center": {"address": "1651 Elm St, Golden, CO 80401", "lat": 39.749096238, "lon": -105.222799206, "coordinateSource": "colorado-address"},

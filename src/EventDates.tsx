@@ -19,7 +19,7 @@ export function eventCountdown(e:Event,today:string){const d=daysUntil(e.date,to
 export type RegistrationDate={label:string;date:string;time?:string;type:'opening'|'deadline'|'price';source:string;estimated?:boolean};
 export function registrationDates(e:Event):RegistrationDate[]{
  const dates=[...(e.registration||[])];
- if(e.kind==='USA Climbing'){
+ if(e.kind==='USA Climbing'&&!dates.some(r=>r.type==='deadline'&&!r.estimated)){
   const add=(label:string,offset:number,time:string)=>dates.push({label,date:offsetDate(e.date,offset),time,type:'deadline',source:registrationPolicy,estimated:true});
   if(/Regional Championship/.test(e.title)){add('Phase 1 deadline',-8,'11:59 PM MT');add('Phase 2 deadline (if available)',-5,'Noon MT')}
   else if(/Divisional Championship/.test(e.title)){add('Normal registration deadline',-8,'11:59 PM MT');add('Late registration deadline (if available)',-5,'Noon MT')}
