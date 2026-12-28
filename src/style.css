@@ -763,3 +763,47 @@ body .source-logo.dark-logo[data-brand="Springs Climbing Center"] img{background
 
 /* Keep the calculator heading below the fixed navigation when linked. */
 #youth-age-calculator{scroll-margin-top:96px}
+
+/* Comp Finder identity: angular wall-inspired CF mark, flat color and clear wordmark. */
+.brand .brand-wordmark{font-weight:760;font-size:21px;letter-spacing:-.65px;line-height:1.07;color:#f5f4ee}
+.brand .brand-wordmark small{font-weight:500;letter-spacing:.1px;text-transform:none;font-size:10px;color:#b9c9d9;margin-top:4px}
+.brand img,.planner-header .brand img{filter:none;width:43px;height:43px}
+.brand{gap:8px}
+@media(max-width:740px){.brand .brand-wordmark{font-size:18px;letter-spacing:-.45px}.brand .brand-wordmark small{font-size:9px}.brand img,.planner-header .brand img{width:38px;height:38px}}
+@media(max-width:360px){.brand .brand-wordmark{font-size:16px}.brand .brand-wordmark small{font-size:8px}.brand img,.planner-header .brand img{width:34px;height:34px}}
+
+/* Colorado gym explorer */
+#colorado-gym-map{scroll-margin-top:96px}
+.address-gym-map .co-map-heading{align-items:center;flex-wrap:wrap}
+.address-gym-map .co-map-heading>div{flex:1 1 250px;min-width:0}
+.address-gym-map .co-map-mode button,.address-gym-map .co-map-legend button{min-height:44px}
+.address-gym-map .map-search-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin:15px 0 14px}
+.map-search-label,.map-facility-filter{display:flex;flex-direction:column;gap:5px;min-width:0;font-weight:700;font-size:13px}
+.address-gym-map .map-search-row .search-field{min-height:46px;box-sizing:border-box;flex:none}
+.address-gym-map .map-facility-filter select{height:46px;box-sizing:border-box;border:1.5px solid #879eb9;border-radius:8px;padding:8px 10px;color:#173451;background:#fff;font:inherit}
+.address-gym-map .map-event-filter{min-height:46px;box-sizing:border-box;padding:8px 10px;border:1px solid #b0c1d5;background:#f5f8fc;border-radius:8px;font-size:12px;line-height:1.3}
+.address-gym-map .map-event-filter input{flex-shrink:0}
+.address-gym-map .map-address-layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px;align-items:start}
+.address-gym-map .map-address-layout.map-layout-expanded{grid-template-columns:minmax(0,1fr)}
+.map-control-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;min-width:0}
+.map-control-bar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:9px 10px;border:1px solid #a6bcd3;border-radius:7px;background:#f7faff;color:#25496f;font-weight:700;font-size:12px;cursor:pointer;line-height:1.2}
+.map-control-bar button:hover{background:#e0ecfa;border-color:#6587ac}
+.map-control-bar button[aria-pressed=true]{background:#dbe9f8;border-color:#8baac9;color:#153b61}
+.map-control-bar button:disabled{opacity:.45;cursor:not-allowed}
+.map-zoom-group{display:flex;gap:4px}
+.address-gym-map .gym-address-map{height:clamp(460px,40vw,570px);box-sizing:border-box}
+.address-gym-map .map-layout-expanded .gym-address-map{height:clamp(480px,70vh,790px)}
+.gym-address-marker .gym-pin-dot{width:28px;height:28px;box-sizing:border-box}
+.gym-address-marker.comp-marker .gym-pin-dot{width:32px;height:32px}
+.gym-address-marker.selected-gym-marker .gym-pin-dot{outline:3px solid #163d61;outline-offset:2px}
+.gym-location-cluster{display:grid!important;place-items:center}
+.gym-cluster-ring{box-sizing:border-box;width:40px;height:40px}
+.gym-cluster-ring b{box-sizing:border-box;width:27px;height:27px}
+.gym-address-marker:focus-visible,.gym-location-cluster:focus-visible,.map-control-bar button:focus-visible{outline:3px solid #1b5488;outline-offset:3px}
+.gym-leaflet-popup .leaflet-popup-content{margin:12px;min-width:190px;max-width:260px}
+.gym-pin-actions button,.gym-pin-actions a{min-height:40px}
+@media(max-width:950px){.address-gym-map .map-search-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.address-gym-map .map-event-filter{grid-column:1/-1}.address-gym-map .map-address-layout{grid-template-columns:minmax(0,1fr)}.address-gym-map .gym-address-map{height:470px}}
+@media(max-width:600px){.address-gym-map .map-search-row{grid-template-columns:minmax(0,1fr);gap:8px}.address-gym-map .map-event-filter{grid-column:auto}.address-gym-map .gym-address-map{height:400px}.address-gym-map .map-layout-expanded .gym-address-map{height:clamp(440px,70vh,650px)}.map-control-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.map-control-bar button{min-width:0;width:100%;white-space:normal;text-align:center}.map-zoom-group{grid-column:1/-1}.map-zoom-group button{flex:1}.address-gym-map .co-map-heading>div{flex-basis:100%}.address-gym-map .gym-leaflet-popup .leaflet-popup-content{max-width:215px}.address-gym-map .map-visual-caption{margin:8px 0}}
+.nav .brand img{filter:none;width:43px;height:43px}
+@media(max-width:740px){.nav .brand img{width:38px;height:38px}}
+@media(max-width:360px){.nav .brand img{width:34px;height:34px}}
