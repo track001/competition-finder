@@ -1,4 +1,4 @@
-import React,{useState,useMemo,useEffect} from 'react';
+import React,{useState,useMemo,useEffect,useLayoutEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import {CalendarDays,MapPin,Search,ChevronDown,ExternalLink,Bookmark,Menu,X,Clock,Compass,BookOpen,ArrowRight,Filter,Check,Mountain,Info,ChevronRight,Smartphone,BookMarked,ClipboardCheck,FileCheck2,Trophy,Globe,ScanEye,PlayCircle,BrainCircuit} from 'lucide-react';
 import {events,checked,asclRules,usacRules,Event,disciplineLabel,announced} from './events';
@@ -107,5 +107,21 @@ function App(){
 const cleanUrl=new URL(window.location.href);
 for(const key of [...cleanUrl.searchParams.keys()])if(/^utm_/i.test(key))cleanUrl.searchParams.delete(key);
 if(cleanUrl.href!==window.location.href)window.history.replaceState(window.history.state,'',cleanUrl.pathname+cleanUrl.search+cleanUrl.hash);
-createRoot(document.getElementById('root')!).render(<React.StrictMode>{window.location.hash==='#saved'?<SavedPlanner/>:<App/>}</React.StrictMode>);
+function Root(){
+ const [savedView,setSavedView]=useState(()=>window.location.hash==='#saved');
+ useEffect(()=>{
+  const sync=()=>setSavedView(window.location.hash==='#saved');
+  window.addEventListener('hashchange',sync); sync();
+  return ()=>window.removeEventListener('hashchange',sync);
+ },[]);
+ useLayoutEffect(()=>{
+  if(savedView){window.scrollTo({top:0,behavior:'instant'});return}
+  document.title='Comp Finder | Find a Competition That Fits You';
+  const target=document.getElementById(window.location.hash.slice(1));
+  if(target)target.scrollIntoView({block:'start',behavior:'instant'});
+  else window.scrollTo({top:0,behavior:'instant'});
+ },[savedView]);
+ return savedView?<SavedPlanner/>:<App/>;
+}
+createRoot(document.getElementById('root')!).render(<React.StrictMode><Root/></React.StrictMode>);
 
