@@ -107,3 +107,12 @@
 }
 @media(prefers-reduced-motion:reduce){.type-path .type-icon,.type-grid .type-browse,.hero-challenge svg,.event-row,.venue-quick-links .typed-link,.lesson-launch{transition:none}.verdict{animation:none}.type-path:hover .type-icon,.type-grid .type-browse:hover,.hero-challenge:hover svg:last-child,.lesson-launch:hover{transform:none}}
 .type-path .citizens-membership strong{color:var(--type-ink)}
+
+/* Consistent full-logo presentation. No zooming or clipping marks. */
+.source-logo.mini-logo{width:52px;height:35px;padding:3px}
+.source-logo img{object-fit:contain;transform:none}
+.logo-fallback{font-size:9px;line-height:1.13;text-align:center;color:inherit;overflow-wrap:anywhere;max-width:100%}
+.source-logo.dark-logo .logo-fallback{color:white}
+.hero h1{font-size:clamp(40px,4.7vw,65px)}
+@media(max-width:740px){.hero h1{font-size:clamp(31px,5.6vw,48px)}}
+@media(max-width:480px){.hero h1{font-size:clamp(32px,8vw,44px)}.hero h1 br{display:inline}.hero h1 em:before{content:none}.source-logo.mini-logo{width:48px;height:34px}}

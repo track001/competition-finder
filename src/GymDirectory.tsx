@@ -15,28 +15,28 @@ export function regionFor(city:string):Region{
 }
 export const regionColor=(city:string)=>['cos','denver','north','mountain','away'][regions.indexOf(regionFor(city))];
 const brands:Record<string,{logo:string;dark?:boolean}> = {
- 'USA Climbing':{logo:'https://usaclimbing.org/wp-content/uploads/2021/05/usa-climbing-logo.svg',dark:true},
- 'ASCL':{logo:'https://i0.wp.com/climbtheleague.org/wp-content/uploads/2024/06/ASCLCrest-V2-715x850-2.png?fit=715%2C850&ssl=1'},
- 'Climbing Collective':{logo:'https://images.squarespace-cdn.com/content/v1/6439be47decc65220d21ac84/884e9914-d1ee-43e1-a8dc-5b3f21be8e47/Wide_Wite_SM.png?format=1500w',dark:true},
- 'The Spot':{logo:'https://www.thespotgym.com/wp-content/uploads/2024/11/The-Spot-logo-small.png'},
+ 'USA Climbing':{logo:'./logos/usa-climbing.svg',dark:true},
+ 'ASCL':{logo:'./logos/ascl.webp'},
+ 'Climbing Collective':{logo:'./logos/climbing-collective.webp',dark:true},
+ 'The Spot':{logo:'./logos/the-spot.webp'},
  'Springs Climbing Center':{logo:'./logos/scc-red.jpg'},
- 'CityROCK':{logo:'https://framerusercontent.com/images/347qzRYxktr2UAhJtuPAEnFDLjQ.png?height=4571&scale-down-to=4096&width=7559'},
- 'Gripstone':{logo:'https://climbingbusinessjournal.com/wp-content/uploads/2024/12/az-gripstone.png'},
- 'Movement':{logo:'https://climbingbusinessjournal.com/wp-content/uploads/2024/10/movement-1.png'},
- 'Fountain Valley School':{logo:'https://resources.finalsite.net/images/f_auto%2Cq_auto/v1720466907/fvsedu/nrrfsksq189dsx92rgx7/NoPhoto.jpg'},
- 'ABC Kids Climbing':{logo:'https://images.squarespace-cdn.com/content/v1/6866ddeacd63676ae0fb4767/c83888ce-8f99-4587-8ae0-6bf12771ad27/ABC+Kids+logo.png?format=1500w'},
- 'Eagle Climbing':{logo:'https://eagleclimbing.com/wp-content/uploads/2018/04/EAGLE_3_8-e1522619402304.jpg'},
- 'Threshold':{logo:'https://images.squarespace-cdn.com/content/v1/62d1a0b1ddfaf56e9e4380f3/112b17b1-976d-4ba1-be9e-79523e9208b0/Threshold-logo_2023_white.png?format=1500w',dark:true},
- 'USA Ice Climbing':{logo:'https://www.usaiceclimbing.org/logos/svg/USAIceClimbing_FullColor.svg'},
- 'Climb Tulsa':{logo:'https://ugc.production.linktr.ee/a7a87d7f-909a-4973-8788-a48bc8e864e8_18160805-278024075990437-2586129873416224768-a.jpeg?io=true&size=avatar-v3_0',dark:true},
- 'Colorado Academy':{logo:'https://www.acischools.org/_cache/files/f/6/f69d10d0-a097-4acf-b431-12daaec0bba2/FE77BA31F894B6BE89C9E61333E5F33A.colorado-academy.png'},
- 'Whetstone':{logo:'https://climbingbusinessjournal.com/wp-content/uploads/2024/10/co-whetstone.png'},
- 'Ascent Studio':{logo:'https://climbingbusinessjournal.com/wp-content/uploads/2024/10/co-ascent-studio.png'},
- 'G1 Climbing':{logo:'https://climbingbusinessjournal.com/wp-content/uploads/2024/12/co-g1.png'},
- 'Stone Age':{logo:'https://assets.simpleviewinc.com/simpleview/image/upload/c_limit%2Cq_75%2Cw_1200/v1/crm/albuquerque/Stone-Age-1010_be0d0114-5056-a36a-0970bfcde2a5858b.jpg'},
- 'Übergrippen':{logo:'https://ugclimbing.com/denver/wp-content/uploads/sites/2/2021/03/Ubergrippen-logo-x1-denver.png'}
+ 'CityROCK':{logo:'./logos/cityrock.webp'},
+ 'Gripstone':{logo:'./logos/gripstone.webp'},
+ 'Movement':{logo:'./logos/movement.webp'},
+ 'Fountain Valley School':{logo:'./logos/fountain-valley-school.webp'},
+ 'ABC Kids Climbing':{logo:'./logos/abc-kids-climbing.webp'},
+ 'Eagle Climbing':{logo:'./logos/eagle-climbing.webp'},
+ 'Threshold':{logo:'./logos/threshold.webp',dark:true},
+ 'USA Ice Climbing':{logo:'./logos/usa-ice-climbing.svg'},
+ 'Climb Tulsa':{logo:'./logos/climb-tulsa.webp'},
+ 'Colorado Academy':{logo:'./logos/colorado-academy.webp'},
+ 'Whetstone':{logo:'./logos/whetstone.webp'},
+ 'Ascent Studio':{logo:'./logos/ascent-studio.webp'},
+ 'G1 Climbing':{logo:'./logos/g1-climbing.webp'},
+ 'Stone Age':{logo:'./logos/stone-age.webp'},
+ 'Übergrippen':{logo:'./logos/ubergrippen.webp'}
 };
-export function BrandLogo({name,small=false}:{name:string;small?:boolean}){const key=Object.keys(brands).find(k=>name.includes(k));const [failed,setFailed]=useState(false);if(!key||failed)return null;const b=brands[key];return <span className={'source-logo '+(b.dark?'dark-logo ':'')+(small?'mini-logo':'')}><img src={b.logo} alt={key+' logo'} loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/></span>}
+export function BrandLogo({name,small=false}:{name:string;small?:boolean}){const key=Object.keys(brands).find(k=>name.includes(k));const [failed,setFailed]=useState(false);if(!key)return null;const b=brands[key];return <span className={'source-logo '+(b.dark?'dark-logo ':'')+(small?'mini-logo':'')} data-brand={key} data-logo-status={failed?'fallback':'image'}>{failed?<span className="logo-fallback" role="img" aria-label={key+' logo unavailable'}>{key}</span>:<img src={b.logo} alt={key+' logo'} decoding="async" onError={()=>setFailed(true)}/>}</span>}
 type Gym={name:string;displayName?:string;address:string;city:string;url:string;minutes:number;drive:string;brand?:string;disciplines?:string;note?:string;pending?:boolean};
 const spot='https://www.thespotgym.com/events/competitions/';
 const tracked:Gym[]=[
