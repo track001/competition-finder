@@ -2,11 +2,11 @@
 // manufacturer's CAD or installation files. Cached so animation stays smooth.
 export type HoldKind='jug'|'pinch'|'crimp'|'sloper'|'pocket'|'rail'|'foot'|'macro';
 const paths:Record<HoldKind,string>={
- jug:'M-46 27C-53 7-45-38-18-44C9-51 39-34 44-13C53 7 36 41 12 44C-14 47-39 39-46 27Z',
- pinch:'M-45 24C-51 0-33-45-8-45L14-39C29-45 48-22 46 4L31 28Q20 46-5 43L-33 35Q-44 34-45 24Z',
- crimp:'M-48 9L-37-24Q-5-37 25-28L48-10L34 17Q7 29-27 26Z',
- sloper:'M-48 23C-58-11-27-48-3-45C25-51 48-29 48-5C53 24 22 46-8 44C-31 48-45 37-48 23Z',
- pocket:'M-46 27C-58-4-30-40-7-45C23-56 52-28 45 1L33 23Q22 47-10 42Z',
+ jug:'M-48 22C-54 9-49-24-31-35C-19-46 8-48 31-31C47-20 52-3 45 20Q35 40 12 43C-13 47-39 39-48 22Z',
+ pinch:'M-47 24Q-48 7-37-11Q-31-24-35-33Q-26-46-8-45L17-39Q37-39 43-26Q37-10 41 5Q44 22 28 34Q12 46-8 42L-33 35Q-44 32-47 24Z',
+ crimp:'M-49 5L-36-21Q-6-32 22-25L48-11L38 10Q16 8 5 19Q-18 27-38 22Z',
+ sloper:'M-48 20C-55-5-36-37-11-44C14-50 43-32 49-9C56 13 32 41 5 46C-18 50-43 38-48 20Z',
+ pocket:'M-46 27C-58-4-35-42-7-46C21-52 49-31 47-5L37 22Q22 47-10 42Z',
  rail:'M-49 18Q-54-9-32-30L22-43Q44-43 48-18L42 13Q12 30-19 40L-45 32Z',
  foot:'M-46 25L-38-14L-8-39Q28-31 46-4L39 21L10 38L-25 33Z',
  macro:'M-50 14Q-51-31-26-43Q4-54 19-40L43-28Q57-7 40 9L15 27Q1 48-26 40Q-43 35-50 14Z'
@@ -35,15 +35,15 @@ function sprite(kind:HoldKind,color:string){
  for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;if(!pixels[i*4+3])continue;const xx=(x-80)/1.42,yy=(y-80)/1.42;
  const dx=(H[i+1]-H[i-1])*.5,dy=(H[i+N]-H[i-N])*.5,normal=Math.hypot(dx,dy,1);
  const diffuse=clamp((dx*.51+dy*.64+.76)/normal,0,1);
- const random=(Math.sin((x*127.1+y*311.7)*.77)*43758.5453)%1,noise=(random-Math.trunc(random))*9;
+ const random=(Math.sin((x*127.1+y*311.7)*.77)*43758.5453)%1,noise=(random-Math.trunc(random))*13;
  const chalk=kind==='jug'||kind==='rail'||kind==='crimp'?gaussian(xx,yy,-5,-11,29,9)*.15:gaussian(xx,yy,-12,-20,21,10)*.09;
  const dual=kind==='macro'&&yy>Math.sin(xx*.06)*8-5?.62:1;
- const cavity=kind==='pocket'?1-.75*gaussian(xx,yy,-12,-10,13,10):kind==='jug'?1-.45*gaussian(xx,yy,-2,-12,22,9):1;
+ const cavity=kind==='pocket'?1-.86*gaussian(xx,yy,-12,-10,15,13):kind==='jug'?1-.60*gaussian(xx,yy,-2,-12,23,11):1;
  const strength=(.45+diffuse*.88)*cavity*dual;
  for(let k=0;k<3;k++)pixels[i*4+k]=clamp(rgb[k]*strength+chalk*190+noise);
  }
  ctx.putImageData(image,0,0);
- const bolt=(x:number,y:number)=>{ctx.beginPath();ctx.arc(x,y,4.1,0,Math.PI*2);ctx.fillStyle='#171d24';ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle='#bfc6ca85';ctx.stroke();ctx.beginPath();ctx.arc(x-.4,y-.4,1.9,0,Math.PI*2);ctx.fillStyle='#565c65';ctx.fill()};
+ const bolt=(x:number,y:number)=>{ctx.beginPath();ctx.arc(x,y,4.1,0,Math.PI*2);ctx.fillStyle='#171d24';ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle='#bfc6ca85';ctx.stroke();ctx.beginPath();ctx.arc(x-.4,y-.4,1.9,0,Math.PI*2);ctx.fillStyle='#565c65';ctx.fill();ctx.strokeStyle='#171d24';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-1.1,y);ctx.lineTo(x+1.1,y);ctx.stroke()};
  bolt(84,kind==='foot'?85:kind==='crimp'?91:105);
  if(kind==='macro'){ctx.beginPath();ctx.arc(49,80,1.9,0,Math.PI*2);ctx.fillStyle='#20262d';ctx.fill()}
  cache.set(key,canvas);return canvas;

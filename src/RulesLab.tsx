@@ -81,12 +81,19 @@ function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
  }
  // Tape starts under objects, with equal-length visible, parallel flashes. Example green start/top, magenta zone.
  const startInk='#8cd638',zoneInk='#d348b9';
- function tape(x:number,y:number,color:string,angle=0,length=57){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle=color;ctx.fillRect(-5,-6,10,length);ctx.strokeStyle='#263f4c88';ctx.lineWidth=.7;ctx.strokeRect(-5,-6,10,length);ctx.restore()}
+ function tape(x:number,y:number,color:string,angle=0,length=50){
+  ctx.save();ctx.beginPath();ctx.rect(0,0,580,378);ctx.clip();ctx.translate(x,y);ctx.rotate(angle);
+  // A cloth flash is tucked behind the hold, not painted across it.
+  ctx.fillStyle='#26333e19';ctx.fillRect(-4,-4,10,length);
+  const tapeShade=ctx.createLinearGradient(-4,0,4,0);tapeShade.addColorStop(0,color);tapeShade.addColorStop(.5,color);tapeShade.addColorStop(1,color+'d9');
+  ctx.fillStyle=tapeShade;ctx.beginPath();ctx.moveTo(-4,-5);ctx.lineTo(4,-5);ctx.lineTo(4,length-4);ctx.lineTo(1,length-5);ctx.lineTo(-1,length-3);ctx.lineTo(-4,length-4);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#263f4c40';ctx.lineWidth=.55;ctx.stroke();ctx.restore()
+ }
  const sharedHands=s.start==='match'||s.start==='single'||s.start==='holdonvolume';
  if(s.start==='volumeall') {
   // Mark the outer edges of the volume itself, not an attached hold.
   tape(178,203,startInk,Math.PI/2);tape(312,203,startInk,-Math.PI/2);
-  tape(191,310,startInk,0,62);tape(299,310,startInk,0,62);
+  tape(191,320,startInk,0,49);tape(299,320,startInk,0,49);
   ctx.fillStyle='#32678b';ctx.beginPath();ctx.moveTo(173,188);ctx.lineTo(315,188);ctx.lineTo(335,328);ctx.lineTo(158,328);ctx.closePath();ctx.fill();
   ctx.fillStyle='#5289a6';ctx.beginPath();ctx.moveTo(173,188);ctx.lineTo(315,188);ctx.lineTo(246,259);ctx.closePath();ctx.fill();
   ctx.fillStyle='#28546c';ctx.beginPath();ctx.moveTo(315,188);ctx.lineTo(335,328);ctx.lineTo(246,259);ctx.closePath();ctx.fill();
@@ -100,11 +107,11 @@ function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
    if(s.start==='single')tape(239,205,startInk);else {tape(221,205,startInk);tape(259,205,startInk);}
   } else {tape(p.a[0],p.a[1],startInk);tape(p.b[0],p.b[1],startInk);}
   if(s.start!=='single'&&s.start!=='two'){
-   if(s.start==='sharedfeet'){tape(220,329,startInk);tape(270,329,startInk);}
-   else {tape(p.c[0],p.c[1],startInk);tape(p.d[0],p.d[1],startInk);}
+   if(s.start==='sharedfeet'){tape(220,329,startInk,0,42);tape(270,329,startInk,0,42);}
+   else {tape(p.c[0],p.c[1],startInk,0,39);tape(p.d[0],p.d[1],startInk,0,39);}
   }
  }
- tape(p.t[0]-16,p.t[1],startInk,Math.PI/2,68);if(!s.noZone)tape(p.z[0]-8,p.z[1],zoneInk,Math.PI/2,64);
+ tape(p.t[0]-14,p.t[1],startInk,Math.PI/2,68);if(!s.noZone)tape(p.z[0]-8,p.z[1],zoneInk,Math.PI/2,66);
  const shapes:[Point,number,number,number,HoldKind][]=[[p.e,53,25,-.35,'crimp'],[p.f,75,45,.45,'sloper'],[p.z,70,42,-.22,'pocket'],[p.t,90,39,-.08,'rail']];
  if(s.start!=='volumeall'){
   if(s.start==='sharedfeet')shapes.push([[245,329],108,29,0,'rail']);else shapes.push([p.c,34,20,-.08,'foot'],[p.d,35,17,.12,'foot']);
@@ -180,22 +187,25 @@ const linkFor=(s:Scene)=>s.source==='ascl'?ascl:s.source==='setting'?setting:s.s
 const sourceName=(s:Scene)=>s.source==='ascl'?'ASCL official rules':s.source==='setting'?'USAC setting guidance (2023)':s.source==='host'?'Example event listing (confirm host rules)':'USA Climbing 2026–27';
 export const RULE_CHALLENGE_COUNT=topics.reduce((n,x)=>n+x.scenes.length,0);
 export function RulesLab(){
- const [zoom,setZoom]=useState(false);const [topic,setTopic]=useState(0);const [scene,setScene]=useState(0);const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [guess,setGuess]=useState<boolean|null>(null);const [hint,setHint]=useState(false);const {progress,mark}=useLearningProgress();const completed=progress.rules||[];const header=useRef<HTMLDivElement>(null);
+ const [zoom,setZoom]=useState(false);const [wallOnly,setWallOnly]=useState(false);const [topic,setTopic]=useState(0);const [scene,setScene]=useState(0);const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [guess,setGuess]=useState<boolean|null>(null);const [hint,setHint]=useState(false);const {progress,mark}=useLearningProgress();const completed=progress.rules||[];const header=useRef<HTMLDivElement>(null);
  const t=topics[topic],s=t.scenes[scene],f=s.frames[step];const canvas=useRef<HTMLCanvasElement>(null);
- const cache=useRef<{scene:string;wall:HTMLCanvasElement}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
+ const cache=useRef<{scene:string;wall:HTMLCanvasElement;scale:number}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
  useEffect(()=>{const el=canvas.current;if(!el)return;const ctx=el.getContext('2d');if(!ctx)return;
-  if(cache.current?.scene!==s.id){const wall=document.createElement('canvas');wall.width=1200;wall.height=820;const bg=wall.getContext('2d');if(!bg)return;bg.setTransform(2,0,0,2,0,0);drawWall(bg,s);cache.current={scene:s.id,wall}}
-  const wall=cache.current.wall;const paint=(frame:Frame,stable=true)=>{ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,1200,820);ctx.drawImage(wall,0,0);ctx.setTransform(2,0,0,2,0,0);drawClimber(ctx,frame,stable)};
+  const scale=window.matchMedia('(max-width: 740px)').matches&&!zoom?1.5:2;
+  const w=600*scale,h=410*scale;
+  if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+  if(cache.current?.scene!==s.id||cache.current.scale!==scale){const wall=document.createElement('canvas');wall.width=w;wall.height=h;const bg=wall.getContext('2d');if(!bg)return;bg.setTransform(scale,0,0,scale,0,0);drawWall(bg,s);cache.current={scene:s.id,wall,scale}}
+  const wall=cache.current.wall;const paint=(frame:Frame,stable=true)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wall,0,0);ctx.setTransform(scale,0,0,scale,0,0);if(!wallOnly)drawClimber(ctx,frame,stable)};
   const prior=previous.current;previous.current={scene:s.id,frame:f};let id=0;
-  if(!playing||!prior||prior.scene!==s.id||prior.frame===f||window.matchMedia('(prefers-reduced-motion: reduce)').matches){paint(f);return}
+  if(wallOnly||!playing||!prior||prior.scene!==s.id||prior.frame===f||window.matchMedia('(prefers-reduced-motion: reduce)').matches){paint(f);return}
   let start=0;const tick=(now:number)=>{if(!start)start=now;const t=Math.min(1,(now-start)/380),v=t*t*(3-2*t);
    if(t>=1){paint(f);return}
    const contacts=f.contacts.map((end)=>{const from=prior.frame.contacts.find(x=>x.limb===end.limb)!.at;const delta=Math.hypot(end.at[0]-from[0],end.at[1]-from[1]);return {...end,at:[from[0]+(end.at[0]-from[0])*v,from[1]+(end.at[1]-from[1])*v-Math.sin(Math.PI*v)*Math.min(15,delta*.13)] as Point}});
    paint({...f,contacts},false);id=requestAnimationFrame(tick)};
   id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id)
- },[s,f,playing]);
+ },[s,f,playing,wallOnly,zoom]);
  useEffect(()=>{if(!playing)return;const timer=window.setTimeout(()=>{if(step<s.frames.length-1)setStep(step+1);else setPlaying(false)},1250);return()=>window.clearTimeout(timer)},[playing,step,s]);
- function choose(i:number,j=0){setTopic(i);setScene(j);setStep(0);setPlaying(false);setGuess(null);setHint(false)}
+ function choose(i:number,j=0){setTopic(i);setScene(j);setStep(0);setPlaying(false);setWallOnly(false);setGuess(null);setHint(false)}
  function answer(a:boolean){setGuess(a);if(a===s.answer)mark('rules',s.id)}
  function advance(dir:number){
   let i=topic,j=scene+dir;
@@ -215,15 +225,15 @@ export function RulesLab(){
    </div>
    <div className="rule-activity" ref={header}>
     <div className="rule-diagram-head"><div><span className="challenge-label">Challenge {index+1} of {total}</span><h4>{s.question}</h4></div><span className="frame-counter">{step+1}/{s.frames.length} frames</span></div>
-    <div className="diagram-tools"><button className="outline" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?"Fit diagram":"Enlarge diagram"}</button>{zoom&&<span>Scroll across the diagram to see the details.</span>}</div><div className={"rule-diagram "+(zoom?"zoomed":"")}><canvas ref={canvas} width={1200} height={820} role="img" aria-label={f.description}/></div>
+    <div className="diagram-tools"><button className="outline" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?"Fit diagram":"Enlarge diagram"}</button><button className="outline" aria-pressed={wallOnly} onClick={()=>{setPlaying(false);setWallOnly(!wallOnly)}}>{wallOnly?"Show climber":"Inspect holds & tape"}</button>{zoom&&<span>Scroll across the diagram to see the details.</span>}</div><div className={"rule-diagram "+(zoom?"zoomed":"")}><canvas ref={canvas} width={1200} height={820} role="img" aria-label={wallOnly?'Wall without climber, showing holds and tape markings':f.description}/></div>
     <div className="rule-key"><span><i className="hold-key blue"/>Your climb</span><span><i className="hold-key orange"/>Other climb</span><span><i className="tape-key start-tape"/>Start / top tape</span>{!s.noZone&&<span><i className="tape-key zone-tape"/>Zone tape</span>}<span><i className="contact-key"/>Contact</span>{s.boundary&&<span><i className="tape-key" style={{background:s.boundary==='black'?'#202a35':'#bc343c'}}/>{s.boundary==='black'?'Black: no wall or holds past line':'Red: no holds or marked features past line'}</span>}</div>
-    <div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===s.frames.length-1)setStep(0);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===s.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next frame"><ChevronRight size={17}/></button><button className="outline reset-frame" onClick={()=>{setStep(0);setPlaying(false);setGuess(null)}} aria-label="Reset example"><RotateCcw size={16}/></button></div>
+    <div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===s.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===s.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next frame"><ChevronRight size={17}/></button><button className="outline reset-frame" onClick={()=>{setStep(0);setPlaying(false);setGuess(null)}} aria-label="Reset example"><RotateCcw size={16}/></button></div>
     <div className="frame-dots">{s.frames.map((x,i)=><button key={x.title} className={i===step?'current':''} onClick={()=>{setPlaying(false);setStep(i)}} aria-pressed={i===step}>{i+1}. {x.title}</button>)}</div>
     <p className="frame-caption">{f.description}</p>
     <div className="rule-question"><div className="judge-heading"><h4>Your Call</h4>{step!==s.frames.length-1&&<button className="hint-button" onClick={()=>{setPlaying(false);setStep(s.frames.length-1)}}>Inspect Final Position <ArrowRight size={15}/></button>}</div>
     <div className="judge-buttons"><button disabled={step!==s.frames.length-1} onClick={()=>answer(true)} aria-pressed={guess===true} className={'judge-yes '+(guess===true?'chosen':'')}><CheckCircle2 size={23}/> Yes, Allowed</button><button disabled={step!==s.frames.length-1} onClick={()=>answer(false)} aria-pressed={guess===false} className={'judge-no '+(guess===false?'chosen':'')}><XCircle size={23}/> No, Not Allowed</button></div>{step!==s.frames.length-1&&<p className="frame-hint">View the final frame before deciding.</p>}
     <div className="challenge-hint"><button className="hint-button" onClick={()=>setHint(!hint)} aria-expanded={hint}><Lightbulb size={16}/> {hint?'Hide hint':'Need a hint?'}</button>{hint&&<p>{t.intro} Look at the last frame and the specific rule in the reference. Do not assume all event markings mean the same thing.</p>}</div>
-    {guess!==null&&<div className={'verdict challenge-feedback '+(guess===s.answer?'correct':'tryagain')} role="status"><strong>{guess===s.answer?'Correct.':'Not quite.'} {s.answer?'This is permitted in the stated example.':'This is not permitted in the stated example.'}</strong><p>{s.explanation}</p><a href={linkFor(s)} target="_blank" rel="noreferrer">{sourceName(s)} · {s.section} <ExternalLink size={13}/></a></div>}</div>
+    {guess!==null&&<div className={'verdict challenge-feedback '+(guess===s.answer?'correct':'tryagain')} role="status"><strong>{guess===s.answer?'Correct call.':'Why your call is not correct'}</strong><p className="judge-decision"><b>Judge's decision:</b> {s.answer?'Allowed.':'Not allowed.'} {guess!==s.answer?(guess?'You marked this attempt as allowed, but the indicated action breaks the stated rule.':'You marked this attempt as invalid, but the indicated action meets the stated rule.'):''}</p><p><b>What to look for:</b> {s.explanation}</p><a href={linkFor(s)} target="_blank" rel="noreferrer">{sourceName(s)} · {s.section} <ExternalLink size={13}/></a></div>}</div>
     <div className="challenge-navigation"><button className="outline" onClick={()=>advance(-1)} disabled={index===0}><ChevronLeft size={17}/> Previous</button><button className="challenge-next" onClick={()=>advance(1)}>{index===total-1?'Review challenges':'Next challenge'} <ArrowRight size={18}/></button></div>
    </div>
   </div>

@@ -5,7 +5,7 @@ type Site={website:string;calendar?:string;calendarLabel?:string;instagram?:stri
 const ig=(handle:string)=>'https://www.instagram.com/'+handle+'/';
 const fb=(handle:string)=>'https://www.facebook.com/'+handle+'/';
 const locations:Record<string,Site>={
- 'Springs Climbing Center':{website:'https://springsclimbingcenter.com/',instagram:ig('springsclimbingcenter'),facebook:fb('springsclimbingcenter'),social:'https://linktr.ee/SpringsClimbingCenter'},
+ 'Springs Climbing Center':{website:'https://springsclimbingcenter.com/',calendar:'https://springsclimbingcenter.com/battleofbrawn',calendarLabel:'Battle of Brawn',instagram:ig('springsclimbingcenter'),facebook:fb('springsclimbingcenter'),social:'https://linktr.ee/SpringsClimbingCenter'},
  'Gripstone':{website:'https://gripstonecs.com/',instagram:ig('gripstonecs')},
  'CityROCK':{website:'https://climbcityrock.com/',calendar:'https://climbcityrock.com/events',instagram:ig('climbcityrock'),facebook:fb('climbcityrock'),shared:true},
  'Fountain Valley School':{website:'https://www.fvs.edu/',instagram:ig('fountainvalleyschool'),facebook:fb('fountainvalleyschool')},
