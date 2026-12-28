@@ -704,3 +704,62 @@ body .source-logo.dark-logo[data-brand="Springs Climbing Center"] img{background
  .age-input-line{gap:8px}
  .age-input-line button{padding-inline:12px}
 }
+
+/* Athlete switcher: shared schedule filters, separate athlete details. */
+.athlete-switcher{border:1px solid #a6bfdb;background:#f1f6ff;border-radius:12px;padding:14px;margin:0 0 14px;color:#244b72;min-width:0;box-sizing:border-box}
+.athlete-switch-header{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.athlete-switch-header>svg{flex-shrink:0;margin-top:2px}
+.athlete-switch-header>div{flex:1;min-width:0}
+.athlete-switch-header strong{font-size:1.02rem;color:#1c426e;display:block}
+.athlete-switch-header p{font-size:.86rem;line-height:1.4;margin:3px 0 0}
+.athlete-count{border-radius:20px;padding:5px 10px;background:#dbe8fb;font-size:.75rem;white-space:nowrap;font-weight:700}
+.athlete-switch-actions{display:flex;gap:10px;align-items:end;margin:12px 0}
+.athlete-switcher label,.calculator-grade{font-size:.85rem;font-weight:700;min-width:0;display:flex;flex-direction:column;gap:5px}
+.athlete-select-label{flex:1}
+.athlete-switcher select,.athlete-switcher input:not([type=checkbox]),.calculator-grade select{width:100%;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid #9cb5d1;background:#fff;color:#173451;border-radius:8px;padding:9px;font:inherit}
+.athlete-add,.athlete-remove,.athlete-manage-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;min-height:44px;padding:9px 12px;box-sizing:border-box;font-size:.88rem;font-weight:700;line-height:1.25;white-space:nowrap}
+.athlete-add{background:#234e7d;color:white;border:1px solid #234e7d;cursor:pointer}
+.athlete-add:hover{background:#183a60}
+.athlete-remove{background:#fff4f3;color:#963e47;border:1px solid #d3a2a5;cursor:pointer}
+.athlete-manage-link{background:white;color:#234e7d;border:1px solid #9cb5d1;text-decoration:none}
+.athlete-name-row{display:flex;gap:10px;align-items:end}
+.athlete-name-row label{flex:1;position:relative}
+.athlete-name-row label>svg{display:none}
+.athlete-privacy{margin-top:13px;padding-top:11px;border-top:1px solid #c9d9e9}
+.athlete-privacy label{display:flex;flex-direction:row;align-items:center;gap:7px;min-height:30px}
+.athlete-privacy input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:#24537d}
+.athlete-privacy p{font-size:.78rem;margin:4px 0;color:#49627b;line-height:1.45}
+.athlete-privacy p svg{display:inline;vertical-align:middle}
+.athlete-forget{border:0;background:transparent;color:#933a49;font-size:.8rem;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px 0}
+.athlete-switcher-compact{margin:12px 0;padding:12px}
+.athlete-switcher-compact .athlete-switch-actions{margin:6px 0 0}
+.calculator-grade{margin:0 0 12px;color:#244b62}
+.calculator-grade select{max-width:360px}
+.calculator-grade small{font-size:.78rem;font-weight:400}
+.active-athlete-label{font-weight:700;overflow-wrap:anywhere}
+@media(max-width:500px){
+ .athlete-switcher{padding:11px}
+ .athlete-switch-actions,.athlete-name-row{gap:7px}
+ .athlete-add,.athlete-remove,.athlete-manage-link{padding:9px;white-space:normal}
+ .athlete-add{max-width:126px}
+ .athlete-manage-link{max-width:116px;text-align:center}
+ .calculator-grade select{max-width:100%}
+ .athlete-count{padding:5px 7px}
+}
+@media(max-width:345px){
+ .athlete-switch-actions,.athlete-name-row{display:grid;grid-template-columns:1fr}
+ .athlete-add,.athlete-remove,.athlete-manage-link{max-width:none;width:100%}
+}
+.youth-age-calculator>.athlete-switcher{grid-column:1/-1;margin:0}
+.youth-age-calculator>.calculator-grade{margin:0}
+.youth-age-calculator>.age-filter-status{min-width:0;margin:0}
+@media(min-width:761px){
+ .youth-age-calculator>.athlete-switcher{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;row-gap:10px}
+ .youth-age-calculator>.athlete-switcher .athlete-switch-header,.youth-age-calculator>.athlete-switcher .athlete-privacy{grid-column:1/-1}
+ .youth-age-calculator>.athlete-switcher .athlete-switch-actions,.youth-age-calculator>.athlete-switcher .athlete-name-row,.youth-age-calculator>.athlete-switcher .athlete-privacy{margin:0}
+ .youth-age-calculator>.age-filter-status{flex-wrap:wrap}
+ .youth-age-calculator>.age-filter-status .age-filter-link{width:100%}
+}
+
+/* Keep the calculator heading below the fixed navigation when linked. */
+#youth-age-calculator{scroll-margin-top:96px}
