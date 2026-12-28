@@ -6,12 +6,15 @@ const ig=(handle:string)=>'https://www.instagram.com/'+handle+'/';
 const fb=(handle:string)=>'https://www.facebook.com/'+handle+'/';
 const locations:Record<string,Site>={
  'Springs Climbing Center':{website:'https://springsclimbingcenter.com/',calendar:'https://springsclimbingcenter.com/battleofbrawn',calendarLabel:'Battle of Brawn',instagram:ig('springsclimbingcenter'),facebook:fb('springsclimbingcenter'),social:'https://linktr.ee/SpringsClimbingCenter'},
+ 'Grand Valley Climbing Gym':{website:'https://www.grandvalleyclimbing.com/'},
+ 'Gravity Lab':{website:'https://www.gravitylabclimbing.com/'},
+ 'Estes Park Mountain Shop':{website:'https://www.estesparkmountainshop.com/indoor-climbing-gym'},
  'Grip Bouldering':{website:'https://www.gripbouldering.com/',calendar:'https://www.gripbouldering.com/triple-crown-1',calendarLabel:'Triple Crown'},
  'Steamboat Climbing Collective':{website:'https://steamboatclimbingcollective.com/'},
  'Boulder Rock Club':{website:'https://boulderrockclub.com/',calendar:'https://boulderrockclub.com/brc-competitions/'},
  'Montrose High School':{website:'https://mhs.mcsd.org/'},
  'Ridgway Secondary School':{website:'https://www.ridgway.k12.co.us/'},
- 'Western Colorado University':{website:'https://western.edu/'},
+ 'Western Colorado University':{website:'https://western.edu/campus-life/campus-recreation/mountaineer-field-house/'},
  'Gripstone':{website:'https://gripstonecs.com/',instagram:ig('gripstonecs')},
  'CityROCK':{website:'https://climbcityrock.com/',calendar:'https://climbcityrock.com/events',instagram:ig('climbcityrock'),facebook:fb('climbcityrock'),shared:true},
  'Fountain Valley School':{website:'https://www.fvs.edu/',instagram:ig('fountainvalleyschool'),facebook:fb('fountainvalleyschool')},

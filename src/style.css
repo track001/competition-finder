@@ -510,3 +510,11 @@ body{background:#e8eef5}
 .co-source-kind{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#2b557c;margin-top:5px}
 .colorado-source-grid .source-copy{flex:1;min-width:0;overflow-wrap:anywhere}
 @media(max-width:740px){.co-gym-map{padding:10px}.co-map-heading{flex-wrap:wrap}.co-map-layout{grid-template-columns:1fr}.co-map-surface{margin:10px 4px;aspect-ratio:1.34}.co-map-surface.front-zoom{aspect-ratio:1/1.25}.co-source-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.co-source-filters .search-field{grid-column:1/-1}.co-map-marker{min-height:27px;min-width:27px}.co-map-legend button{min-height:40px;padding:6px 8px}.co-map-heading h3{font-size:19px}}
+.co-map-cluster{border-color:#d5e1ec;min-width:37px;min-height:30px;box-shadow:0 0 0 4px #385c7827,0 2px 7px #17324e55}
+.co-marker-name{position:absolute;top:50%;left:calc(100% + 4px);transform:translateY(-50%);white-space:nowrap;font-size:10px;line-height:1.1;color:#243b36;font-weight:800;background:#f5f6e7e6;padding:2px 4px;border-radius:3px;pointer-events:none}
+.co-marker-name.label-left{left:auto;right:calc(100% + 4px)}
+.co-map-marker.active .co-marker-name{background:#183d65;color:white}
+@media(max-width:740px){.co-map-marker .co-marker-name{font-size:9px;padding:2px 3px}.co-map-surface:not(.front-zoom) .co-marker-name{top:calc(100% + 2px);left:50%;right:auto;transform:translateX(-50%)}.co-map-surface.front-zoom .co-marker-name{max-width:95px;white-space:normal}}
+/* The red SCC artwork has a true black backdrop. Match it in every logo tile. */
+body .source-logo.dark-logo[data-brand="Springs Climbing Center"]{background:#000!important;border-color:#000!important;padding:0;box-shadow:none}
+body .source-logo.dark-logo[data-brand="Springs Climbing Center"] img{background:#000;object-fit:contain}
