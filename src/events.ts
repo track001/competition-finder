@@ -2,6 +2,9 @@ export type EventKind = 'Citizen' | 'ASCL' | 'USA Climbing' | 'Youth league' | '
 import type {RegistrationDate} from "./EventDates";
 export type EventLink = {label:string;url:string;type:"register"|"waiver"|"results"|"info"};
 export type Event = { id:string; date:string; endDate?:string; title:string; venue:string; address:string; city:string; area:'local'|'front'|'region'|'state'; drive:string; minutes:number; discipline:'Bouldering'|'Mixed'|'Lead'|'Top rope'|'Lead/TR'|'Speed'|'Drytooling'|'TBD'; kind:EventKind; fee:string; time:string; eligibility:string; source:string; extraSource?:string; note:string; qualification?:boolean; minAge?:number; maxAge?:number; grades?:[number,number]; birthYears?:[number,number]; unconfirmedAge?:boolean; registration?:RegistrationDate[]; links?:EventLink[]; phone?:string; leagueRegion?:string; closed?:boolean };
+// Keep schedule data unchanged; spell out abbreviated event information for readers.
+export const disciplineLabel=(value:Event['discipline'])=>value==='Mixed'?'Bouldering + ropes':value==='Lead/TR'?'Lead / Top Rope':value==='TBD'?'Not announced':value;
+export const announced=(value:string)=>value==='TBD'?'Not announced':value;
 const south='https://climbtheleague.org/southern-colorado-region-competitions/';
 const north='https://climbtheleague.org/northern-colorado-region-competitions/';
 const nw='https://climbtheleague.org/denver-northwest-region-competitions/';
