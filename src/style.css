@@ -428,3 +428,7 @@ body{background:#e8eef5}
 .speed-view-label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;text-align:left;margin-bottom:8px;color:#203d5c}
 .speed-view-label select{width:100%;max-width:100%;min-height:38px;font-size:12px}
 @media(max-width:740px){.speed-route{grid-template-columns:minmax(0,1fr)}.speed-wall-graphic svg{max-height:630px}}
+
+.first-comp{margin-top:20px}
+.first-comp .lesson-text ul{margin:12px 0 14px;padding-left:22px;line-height:1.6}
+.first-comp .lesson-text li+li{margin-top:9px}
