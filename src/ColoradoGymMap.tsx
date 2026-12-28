@@ -57,12 +57,15 @@ export function ColoradoGymMap({events,origin,onGym}:{events:Event[];origin:Orig
   const init=()=>{
    if(!node||mapRef.current)return;
    mounted.current=true;
-   const map=L.map(node,{scrollWheelZoom:false,zoomControl:false,dragging:true,touchZoom:true,minZoom:4,maxZoom:19,zoomSnap:.25,zoomDelta:1,keyboard:true,preferCanvas:true});
+   const map=L.map(node,{scrollWheelZoom:false,zoomControl:false,dragging:true,touchZoom:true,minZoom:4,maxZoom:19,zoomSnap:.25,zoomDelta:1,keyboard:true,preferCanvas:true,zoomAnimation:false,markerZoomAnimation:false,fadeAnimation:false});
    mapRef.current=map;
    map.setMaxBounds([[32,-116],[45,-96]]);
    const wheelOn=()=>{if(map.dragging.enabled())map.scrollWheelZoom.enable()};
    const wheelOff=()=>map.scrollWheelZoom.disable();
    node.addEventListener('pointerdown',wheelOn);node.addEventListener('pointerleave',wheelOff);
+   // Keep popups and their logos out of the moving map layer whenever the view changes.
+   // The selected gym's fixed details panel remains available.
+   map.on('zoomstart dragstart',()=>{map.closePopup();markersRef.current.forEach(marker=>marker.closeTooltip())});
    map.on('zoomend',()=>{if(mounted.current)setZoom(map.getZoom())});
    map.on('unload',()=>{node.removeEventListener('pointerdown',wheelOn);node.removeEventListener('pointerleave',wheelOff)});
    // A locally hosted county layer keeps the address map useful if street tiles are blocked.
@@ -79,7 +82,7 @@ export function ColoradoGymMap({events,origin,onGym}:{events:Event[];origin:Orig
    tiles.addTo(map);
    tileTimer=window.setTimeout(()=>{if(mounted.current&&tileStats.current.loaded===0)setTilesFailed(true)},8500);
    L.polygon([[37,-109.05],[41,-109.05],[41,-102.05],[37,-102.05]],{color:'#526d82',weight:1.3,dashArray:'5 4',fill:false,interactive:false}).addTo(map);
-   const cluster=L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoom:true,maxClusterRadius:(z:number)=>z<=8?47:z<=12?39:29,disableClusteringAtZoom:18,chunkedLoading:false,zoomToBoundsOnClick:true,iconCreateFunction:c=>{
+   const cluster=L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoom:true,animate:false,animateAddingMarkers:false,maxClusterRadius:(z:number)=>z<=8?47:z<=12?39:29,disableClusteringAtZoom:18,chunkedLoading:false,zoomToBoundsOnClick:true,iconCreateFunction:c=>{
     const children=c.getAllChildMarkers() as (L.Marker & {gymChainColor?:string})[];
     const counts=new Map<string,number>();children.forEach(m=>{const color=m.gymChainColor||'#53687f';counts.set(color,(counts.get(color)||0)+1)});
     let pos=0;const segments=[...counts].map(([c,n])=>{const start=pos;pos+=n/children.length*100;return c+' '+start+'% '+pos+'%'});
