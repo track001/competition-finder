@@ -7,6 +7,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 import {CalendarDays,ExternalLink,MapPin,Navigation,Search,LocateFixed} from 'lucide-react';
 import {gyms,colors,type GymSource} from './ColoradoSources';
 import {VenueBadge,venueType,venueTypes,venueLabel} from './VenueTypes';
+import {EligibilityBadges} from './Eligibility';
 import {gymPoints,type GymPoint} from './ColoradoLocations';
 import {BrandLogo} from './GymDirectory';
 import {GymMapLinks} from './GymLinks';
@@ -35,7 +36,7 @@ const gymColor=(g:Location)=>colors[g.chain||'Independent / other'];
 const mapAttribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>';
 
 function PinContent({g,comps,origin,onDetails}:{g:Location;comps:Event[];origin:Origin|null;onDetails:()=>void}){
- return <div className="gym-pin-preview"><div className="gym-pin-header"><BrandLogo key={g.name} name={g.name} small fallback/><div><strong>{g.name}</strong><span>{g.kind==='planned'?'Planned location':g.city+', CO'}</span><VenueBadge name={g.name}/></div></div><p><MapPin size={13}/>{g.address}</p><div className="gym-pin-count"><CalendarDays size={15}/><strong>{g.kind==='planned'?'Not open yet':comps.length?comps.length+' upcoming '+(comps.length===1?'competition':'competitions'):'No upcoming competition confirmed'}</strong></div>{comps[0]&&<a className="gym-pin-next" href={comps[0].source} target="_blank" rel="noreferrer">{comps[0].title}<small>{eventDate(comps[0])}</small>{comps[0].audience&&<small className="audience-flag">{comps[0].audience}</small>}</a>}
+ return <div className="gym-pin-preview"><div className="gym-pin-header"><BrandLogo key={g.name} name={g.name} small fallback/><div><strong>{g.name}</strong><span>{g.kind==='planned'?'Planned location':g.city+', CO'}</span><VenueBadge name={g.name}/></div></div><p><MapPin size={13}/>{g.address}</p><div className="gym-pin-count"><CalendarDays size={15}/><strong>{g.kind==='planned'?'Not open yet':comps.length?comps.length+' upcoming '+(comps.length===1?'competition':'competitions'):'No upcoming competition confirmed'}</strong></div>{comps[0]&&<a className="gym-pin-next" href={comps[0].source} target="_blank" rel="noreferrer">{comps[0].title}<small>{eventDate(comps[0])}</small><EligibilityBadges event={comps[0]}/></a>}
  {g.note&&venueType(g.name)!=='commercial'&&<small className="map-card-note">{g.note}</small>}<GymMapLinks name={venName(g.name)} sourceUrl={g.url} kind={g.kind} compact/>
  <div className="gym-pin-actions"><button type="button" onClick={onDetails}>Full gym details</button><a href={directions(g.address,origin)} target="_blank" rel="noreferrer"><Navigation size={13}/> Directions</a></div></div>;
 }
@@ -148,7 +149,7 @@ export function ColoradoGymMap({events,origin,onGym}:{events:Event[];origin:Orig
      <GymMapLinks name={venName(active.name)} sourceUrl={active.url} kind={active.kind}/>
      {active.note&&<p className="map-card-note">{active.note}</p>}
      <div className="map-upcoming"><h5><CalendarDays size={18}/> Upcoming competitions <span>{comps.length}</span></h5>
-      {comps.length? <><div className="map-comp-list">{comps.map(e=><a key={e.id} href={e.source} target="_blank" rel="noreferrer" className="map-comp-item"><div><strong>{e.title}</strong><span>{eventDate(e)}</span><small>{e.kind} · {disciplineLabel(e.discipline)} · {e.fee}</small>{e.audience&&<small className="audience-flag">{e.audience}</small>}<small className="map-comp-countdown">{eventCountdown(e,today)}{e.qualification?' · Qualification required':''}</small></div><ExternalLink size={15}/></a>)}</div><button type="button" className="map-all-comps" onClick={()=>onGym(venName(active.name))}>View all in Competition Finder <ExternalLink size={14}/></button></>:<p>{active.kind==='planned'?'Competitions have not been announced.':active.name==='Springs Climbing Center'?'Battle of Brawn is generally held in the fall. 2027 dates have not been announced.':'No upcoming competition confirmed in the directory. Check the gym website or its event calendar for updates.'}</p>}
+      {comps.length? <><div className="map-comp-list">{comps.map(e=><a key={e.id} href={e.source} target="_blank" rel="noreferrer" className="map-comp-item"><div><strong>{e.title}</strong><span>{eventDate(e)}</span><small>{e.kind} · {disciplineLabel(e.discipline)} · {e.fee}</small><EligibilityBadges event={e}/><small className="map-comp-countdown">{eventCountdown(e,today)}{e.qualification?' · Qualification required':''}</small></div><ExternalLink size={15}/></a>)}</div><button type="button" className="map-all-comps" onClick={()=>onGym(venName(active.name))}>View all in Competition Finder <ExternalLink size={14}/></button></>:<p>{active.kind==='planned'?'Competitions have not been announced.':active.name==='Springs Climbing Center'?'Battle of Brawn is generally held in the fall. 2027 dates have not been announced.':'No upcoming competition confirmed in the directory. Check the gym website or its event calendar for updates.'}</p>}
      </div>
     </div>:<p>No gyms match your filters. Try a different search or clear the chain filter.</p>}
    </aside>

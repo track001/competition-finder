@@ -629,3 +629,51 @@ body .source-logo.dark-logo[data-brand="Springs Climbing Center"] img{background
 .audience-flag{display:block!important;background:#f6e8fa;color:#67356f!important;font-size:12px;line-height:1.45;padding:8px 10px;border:1px solid #d6b4de;border-radius:7px;margin:6px 0;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:900px){.gym-controls,.co-source-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.gym-controls .search-field,.co-source-search{grid-column:1/-1}.gym-controls .gym-check{grid-column:1/-1}}
 @media(max-width:440px){.venue-type-guide{padding:12px}.map-search-row .map-facility-filter{flex-basis:100%}.co-source-filters{grid-template-columns:minmax(0,1fr)}.co-source-filters .co-source-search{grid-column:1/-1}}
+
+/* Youth eligibility is a separate filter from location and competition type. */
+.finder-filters .search-controls{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
+.eligibility-filter{padding:15px 17px 16px;margin:10px 12px 12px;background:#f4f7fc;border:1px solid #a8bfd8;border-radius:10px;color:#223e60}
+.eligibility-filter-head h3{display:flex;align-items:center;gap:8px;font-size:20px;margin:0;color:#1b3d66}
+.eligibility-filter-head p{margin:6px 0 12px;font-size:14px;line-height:1.45;color:#52677d}
+.eligibility-mode-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.eligibility-mode{display:flex;align-items:center;justify-content:center;gap:6px;min-height:45px;padding:9px 8px;font-weight:800;font-size:12px;line-height:1.25;border:1px solid #c0cbd9;border-radius:8px;background:#fff;color:#384d67;cursor:pointer;text-align:center;transition:background .17s,border-color .17s,box-shadow .17s}
+.eligibility-mode svg{flex:none}
+.eligibility-mode:hover{border-color:#7996b4;background:#e8f0fa}
+.eligibility-mode.selected{background:#dce8f8;border:2px solid #355e91;box-shadow:0 1px 3px #1a477326;color:#254b7b}
+.eligibility-mode.mode-youth.selected{background:#def3e8;border-color:#27835f;color:#165e41}
+.eligibility-mode.mode-adult.selected{background:#f9e3e4;border-color:#ac3d51;color:#8a2941}
+.eligibility-mode.mode-community.selected{background:#f3e6fa;border-color:#9360a7;color:#6c387c}
+.eligibility-mode.mode-unknown.selected{background:#fff0cd;border-color:#b8872d;color:#715214}
+.eligibility-mode-description{font-size:13px;line-height:1.4;margin:9px 0 15px;color:#425a75}
+.athlete-filter-head{display:flex;flex-wrap:wrap;gap:7px;align-items:center;border-top:1px solid #c9d5e3;padding-top:12px;margin-bottom:8px;font-size:14px}
+.athlete-filter-head span{color:#627892;font-size:11px;font-weight:700}
+.athlete-filter-head button{margin-left:auto;border:0;background:transparent;color:#28598a;text-decoration:underline;padding:3px 0;font-size:12px;font-weight:700}
+.athlete-filter-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.finder-filters .eligibility-filter label{display:flex;flex-direction:column;gap:5px;color:#36516f;font-size:12px;font-weight:700;min-width:0}
+.finder-filters .athlete-filter-fields input,.finder-filters .athlete-filter-fields select{width:100%;min-width:0;min-height:42px;background:#fff;border:1px solid #a9bacd;padding:9px 10px;font-size:14px;border-radius:6px}
+.athlete-filter-bottom{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+.finder-filters .eligibility-checkbox{display:flex!important;flex-direction:row!important;align-items:center;gap:8px!important;cursor:pointer;min-height:32px}
+.eligibility-checkbox input{width:18px;height:18px;flex:none;accent-color:#265d88}
+.athlete-filter-bottom p{font-size:12px;line-height:1.45;margin:0;color:#52677d;flex:1 1 300px}
+.eligibility-summary{padding:9px 10px;border:1px solid #b8d9cb;background:#edf8f1;border-radius:8px;margin:8px 0 10px;max-width:100%;color:#274d3e;line-height:1.45}
+.eligibility-red{background:#fff0f0;border-color:#e6b7bc;color:#742b3d}
+.eligibility-amber{background:#fff5dc;border-color:#e4c68b;color:#775416}
+.eligibility-purple{background:#f5eefa;border-color:#d8bfdf;color:#613b72}
+.eligibility-badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 5px}
+.eligible-badge{display:inline-flex!important;align-items:center;gap:5px;font-size:11.5px;font-weight:800;line-height:1.3;border:1px solid;border-radius:5px;padding:5px 7px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.eligible-badge svg{flex:none}
+.eligible-green{background:#d9f0e2;color:#19583e;border-color:#afd3be}
+.eligible-red{background:#f8dce0;color:#932b42;border-color:#dfa3ae}
+.eligible-amber{background:#ffebbc;color:#7c5517;border-color:#e0c078}
+.eligible-purple{background:#efdcf7;color:#73378a;border-color:#d4b1df}
+.eligible-blue{background:#e0e9f9;color:#355985;border-color:#b8cbe4}
+.eligibility-summary p.eligibility-description{font-size:13px;margin:3px 0!important;font-weight:600;color:inherit;line-height:1.4}
+.eligibility-summary p.eligibility-requirement{font-size:12px;margin:4px 0 0!important;line-height:1.4;color:inherit}
+.eligibility-summary p.audience-flag{margin:7px 0!important}
+.athlete-fit{font-size:12px!important;line-height:1.45;padding:7px 9px;margin:6px 0!important;border-radius:5px;background:#f8faf9;border:1px solid #b6d4c2;color:#17573b!important}
+.athlete-fit.fit-check{background:#fff1cb;border-color:#e5c67b;color:#735117!important}
+.athlete-fit.fit-no{background:#fbe5e6;border-color:#ddaab2;color:#8a2d3d!important}
+.map-comp-item .eligibility-badges,.gym-pin-next .eligibility-badges{margin:5px 0}
+.map-comp-item .eligible-badge,.gym-pin-next .eligible-badge{font-size:10px;padding:3px 5px}
+@media(max-width:1000px){.finder-filters .search-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.finder-filters .search-controls .search-field{grid-column:1/-1}.eligibility-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.eligibility-filter{padding:11px;margin:9px 8px}.eligibility-filter-head h3{font-size:18px}.eligibility-filter-head p{font-size:12.5px}.eligibility-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.eligibility-mode.mode-youth{grid-column:1/-1}.eligibility-mode{min-height:43px;font-size:12px}.athlete-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.athlete-filter-fields label:last-child{grid-column:1/-1}.athlete-filter-bottom p{font-size:11.5px}.eligibility-summary{padding:8px;margin:6px 0 8px}.eligibility-summary p.eligibility-description{font-size:12.5px}.eligible-badge{font-size:11px}.athlete-filter-head button{margin-left:0}}
