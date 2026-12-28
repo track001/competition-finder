@@ -677,3 +677,30 @@ body .source-logo.dark-logo[data-brand="Springs Climbing Center"] img{background
 .map-comp-item .eligible-badge,.gym-pin-next .eligible-badge{font-size:10px;padding:3px 5px}
 @media(max-width:1000px){.finder-filters .search-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.finder-filters .search-controls .search-field{grid-column:1/-1}.eligibility-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.eligibility-filter{padding:11px;margin:9px 8px}.eligibility-filter-head h3{font-size:18px}.eligibility-filter-head p{font-size:12.5px}.eligibility-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.eligibility-mode.mode-youth{grid-column:1/-1}.eligibility-mode{min-height:43px;font-size:12px}.athlete-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.athlete-filter-fields label:last-child{grid-column:1/-1}.athlete-filter-bottom p{font-size:11.5px}.eligibility-summary{padding:8px;margin:6px 0 8px}.eligibility-summary p.eligibility-description{font-size:12.5px}.eligible-badge{font-size:11px}.athlete-filter-head button{margin-left:0}}
+
+/* Shared, visit-only athlete profile. */
+.age-filter-status{display:flex;align-items:center;gap:14px;background:#e4f3ed;border:1px solid #a2cdb9;border-radius:12px;color:#174f42;padding:16px;margin:14px 0}
+.age-filter-status>svg,.shared-athlete-profile>svg{flex-shrink:0}
+.age-filter-status>div,.shared-athlete-profile>div{min-width:0;flex:1}
+.age-filter-status strong,.shared-athlete-profile strong{display:block;font-size:1rem}
+.age-filter-status p,.shared-athlete-profile p{margin:4px 0;font-size:.88rem;line-height:1.5}
+.age-filter-status span{font-size:.85rem;font-weight:700}
+.age-filter-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;flex-shrink:0;border-radius:8px;padding:10px 14px;background:#195d50;color:white!important;font-weight:700;text-decoration:none}
+.age-filter-link:hover{background:#104b3e}
+.shared-athlete-profile{display:flex;align-items:flex-start;gap:10px;background:#e4f3ed;border:1px solid #a2cdb9;color:#174f42;border-radius:10px;padding:13px;margin:12px 0}
+.shared-athlete-profile a,.use-calculator-link{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.athlete-filter-fields.athlete-fields-shared{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:end}
+.grade-help{font-size:.85rem;color:#45596b;margin:0 0 10px;line-height:1.5}
+.use-calculator-link{grid-column:1/-1;font-size:.88rem}
+.event-athlete-age{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:650;color:#245f53;margin:6px 0}
+.event-athlete-age svg{flex-shrink:0}
+.age-input-line input[type=date]{min-width:0;max-width:100%}
+.age-input-line button{white-space:nowrap;min-height:44px}
+@media(max-width:600px){
+ .age-filter-status{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:12px;align-items:start}
+ .age-filter-link{grid-column:1/-1;width:100%;box-sizing:border-box}
+ .athlete-filter-fields.athlete-fields-shared{grid-template-columns:1fr;align-items:start;gap:8px}
+ .grade-help{margin:0}
+ .age-input-line{gap:8px}
+ .age-input-line button{padding-inline:12px}
+}

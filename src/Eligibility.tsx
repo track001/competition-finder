@@ -3,7 +3,7 @@ import type {Event} from './events';
 
 export type EligibilityMode='youth'|'all'|'adult'|'community'|'unknown';
 export type AgePolicy='all-ages'|'school'|'youth-series'|'youth-adult'|'adults'|'unknown';
-export type Athlete={age:number|null;grade:number|null;birthYear:number|null};
+export type Athlete={age:number|null;grade:number|null;birthYear:number|null;birthDate?:string};
 export const emptyAthlete:Athlete={age:null,grade:null,birthYear:null};
 export const eligibilityModes:{id:EligibilityMode;label:string;description:string}[]=[
  {id:'youth',label:'Youth Opportunities',description:'Verified opportunities accepting some athletes under 18. Individual age, grade, membership, and qualification rules still apply.'},
@@ -30,8 +30,17 @@ export function matchesEligibilityMode(e:Event,mode:EligibilityMode){
  return policy!=='adults'&&policy!=='unknown';
 }
 export const readNumber=(s:string,min:number,max:number):number|null=>s.trim()!==''&&Number.isInteger(Number(s))&&Number(s)>=min&&Number(s)<=max?Number(s):null;
-export function profileActive(p:Athlete){return p.age!==null||p.grade!==null||p.birthYear!==null}
+export function validBirthDate(value:string,today:string){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<'1900-01-01'||value>today)return false;
+ const date=new Date(value+'T00:00:00Z');
+ return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value;
+}
+export function ageOnDate(birthDate:string,date:string){
+ return Number(date.slice(0,4))-Number(birthDate.slice(0,4))-(date.slice(5)<birthDate.slice(5)?1:0);
+}
+export function profileActive(p:Athlete){return !!p.birthDate||p.age!==null||p.grade!==null||p.birthYear!==null}
 function ageRange(e:Event,p:Athlete):[number,number]|null{
+ if(p.birthDate)return [ageOnDate(p.birthDate,e.date),ageOnDate(p.birthDate,e.endDate??e.date)];
  if(p.age!==null)return [p.age,p.age];
  if(p.birthYear!==null){
   const seasonYear=Number(e.date.slice(0,4)),age=seasonYear-p.birthYear;
@@ -61,7 +70,7 @@ export function athleteFit(e:Event,p:Athlete):AthleteFit{
  if(range){
   if(lower!==undefined&&range[1]<lower)return {state:'no',detail:'The athlete is younger than the published minimum age.'};
   if(upper!==undefined&&range[0]>upper)return {state:'no',detail:'The athlete is older than the published maximum age.'};
-  if((lower!==undefined&&range[0]<lower)||(upper!==undefined&&range[1]>upper))questions.push('Confirm the athlete’s exact age on competition day.');
+  if((lower!==undefined&&range[0]<lower)||(upper!==undefined&&range[1]>upper))questions.push(p.birthDate?'The athlete has a birthday during this event. Confirm the session date and organizer’s age cutoff.':'Confirm the athlete’s exact age on competition day.');
   if(e.kind==='ASCL'&&p.grade===null&&range[1]>15)questions.push('Middle school and high school have different age limits.');
  }else if(lower!==undefined||upper!==undefined)questions.push('Confirm the athlete’s age on competition day.');
  if(policy==='unknown')questions.push('Age eligibility has not been confirmed by the host.');
@@ -91,17 +100,18 @@ export function EligibilityBadges({event}:{event:Event}){
  return <div className="eligibility-badges"><span className={'eligible-badge eligible-'+tone}><Icon size={14}/>{label}</span>{event.audience&&<span className="eligible-badge eligible-purple"><Users size={14}/> Community-Specific</span>}{event.qualification&&<span className="eligible-badge eligible-amber"><ShieldCheck size={14}/> Qualification Required</span>}{event.sessionEligibility&&<span className="eligible-badge eligible-blue">{event.sessionEligibility}</span>}{event.entryNote&&<span className="eligible-badge eligible-amber">{event.entryNote}</span>}</div>
 }
 export function EligibilitySummary({event,athlete=emptyAthlete,compact=false}:{event:Event;athlete?:Athlete;compact?:boolean}){
- const policy=agePolicy(event),active=profileActive(athlete),fit=athleteFit(event,athlete);
+ const policy=agePolicy(event),active=profileActive(athlete),fit=athleteFit(event,athlete),ages=athlete.birthDate?ageRange(event,athlete):null;
  const membership=event.kind==='USA Climbing'?'Check USA Climbing membership, region, and registration rules.':event.kind==='ASCL'&&event.id!=='ascl-national'?'ASCL season membership and event registration required.':event.kind==='Youth league'?'Gym league registration required.':null;
- return <div className={'eligibility-summary eligibility-'+(policy==='adults'?'red':policy==='unknown'?'amber':event.audience?'purple':'green')}><EligibilityBadges event={event}/>{!compact&&<>{event.audience?<p className="eligibility-description"><strong>Who can compete:</strong> {event.audience}. Check the organizer’s eligibility rules before buying a competitor ticket.</p>:<p className="eligibility-description">{event.eligibility}</p>}{active&&<p className={'athlete-fit fit-'+fit.state}><strong>{fit.state==='match'?'Age / grade match':fit.state==='no'?'Does not match athlete':'Check before registering'}:</strong> {fit.detail}</p>}{event.qualification&&<p className="eligibility-requirement">You must earn a place before registering.</p>}{membership&&<p className="eligibility-requirement">{membership}</p>}</>}</div>;
+ return <div className={'eligibility-summary eligibility-'+(policy==='adults'?'red':policy==='unknown'?'amber':event.audience?'purple':'green')}><EligibilityBadges event={event}/>{!compact&&<>{event.audience?<p className="eligibility-description"><strong>Who can compete:</strong> {event.audience}. Check the organizer’s eligibility rules before buying a competitor ticket.</p>:<p className="eligibility-description">{event.eligibility}</p>}{ages&&<p className="event-athlete-age"><CalendarDays size={14}/> {ages[0]===ages[1]?'Age on competition day: '+ages[0]:'Age during event: '+ages[0]+'–'+ages[1]}</p>}{active&&<p className={'athlete-fit fit-'+fit.state}><strong>{fit.state==='match'?'Age / grade match':fit.state==='no'?'Does not match athlete':'Check before registering'}:</strong> {fit.detail}</p>}{event.qualification&&<p className="eligibility-requirement">You must earn a place before registering.</p>}{membership&&<p className="eligibility-requirement">{membership}</p>}</>}</div>;
 }
-export function EligibilityFilters({mode,onMode,age,setAge,grade,setGrade,birth,setBirth,onlyOpen,setOnlyOpen,onClear,athlete}:{mode:EligibilityMode;onMode:(v:EligibilityMode)=>void;age:string;setAge:(v:string)=>void;grade:string;setGrade:(v:string)=>void;birth:string;setBirth:(v:string)=>void;onlyOpen:boolean;setOnlyOpen:(v:boolean)=>void;onClear:()=>void;athlete:Athlete}){
+export function EligibilityFilters({mode,onMode,age,setAge,grade,setGrade,birth,setBirth,onlyOpen,setOnlyOpen,onClear,athlete,today}:{mode:EligibilityMode;onMode:(v:EligibilityMode)=>void;age:string;setAge:(v:string)=>void;grade:string;setGrade:(v:string)=>void;birth:string;setBirth:(v:string)=>void;onlyOpen:boolean;setOnlyOpen:(v:boolean)=>void;onClear:()=>void;athlete:Athlete;today:string}){
  return <section className="eligibility-filter" aria-labelledby="eligibility-filter-title">
  <div className="eligibility-filter-head"><div><h3 id="eligibility-filter-title"><ShieldCheck size={21}/> Who Can Compete?</h3><p>Find events that accept youth athletes, or explore specific entry requirements.</p></div></div>
  <div className="eligibility-mode-grid" role="group" aria-label="Competition eligibility">{eligibilityModes.map(m=><button key={m.id} type="button" aria-pressed={mode===m.id} data-eligibility-mode={m.id} onClick={()=>onMode(m.id)} className={'eligibility-mode mode-'+m.id+(mode===m.id?' selected':'')}>{m.id==='youth'?<GraduationCap size={17}/>:m.id==='adult'?<AlertCircle size={17}/>:m.id==='community'?<Users size={17}/>:m.id==='unknown'?<Info size={17}/>:<CalendarDays size={17}/>}<span>{m.label}</span></button>)}</div>
  <p className="eligibility-mode-description" aria-live="polite">{eligibilityModes.find(m=>m.id===mode)?.description}</p>
- <div className="athlete-filter-head"><strong>Check your athlete's eligibility</strong><span>Optional</span>{(age||grade||birth)&&<button type="button" onClick={onClear}>Clear athlete details</button>}</div>
- <div className="athlete-filter-fields"><label>Athlete age at event<input aria-label="Athlete age at event" type="number" inputMode="numeric" min="1" max="99" placeholder="e.g. 15" value={age} onChange={e=>setAge(e.target.value)}/></label><label>School grade<select value={grade} aria-label="Athlete school grade" onChange={e=>setGrade(e.target.value)}><option value="">Any grade</option>{Array.from({length:13},(_,i)=><option key={i} value={i}>{i===0?'Kindergarten':'Grade '+i}</option>)}</select></label><label>Birth year (USA Climbing)<input aria-label="Athlete birth year" type="number" inputMode="numeric" min="1900" max={new Date().getFullYear()} placeholder="e.g. 2011" value={birth} onChange={e=>setBirth(e.target.value)}/></label></div>
- <div className="athlete-filter-bottom"><label className="eligibility-checkbox"><input type="checkbox" checked={onlyOpen} onChange={e=>setOnlyOpen(e.target.checked)}/> Hide competitions that require qualifying first</label><p>{profileActive(athlete)?'Events with a known mismatch are hidden. Yellow notices identify details that still need confirmation.':'Enter age, grade, or birth year to narrow the list. Youth opportunities are not a guarantee that every youth athlete can enter.'} Age, grade, and birth year stay in this session. Check the organizer’s community eligibility yourself; identity information is not requested.</p></div>
+ <div className="athlete-filter-head"><strong>Check your athlete's eligibility</strong><span>Optional</span>{(age||grade||birth||athlete.birthDate)&&<button type="button" onClick={onClear}>Clear athlete details</button>}</div>
+ {athlete.birthDate&&<div className="shared-athlete-profile"><CheckCircle2 size={21}/><div><strong>Date of birth applied</strong><p>Age today: {ageOnDate(athlete.birthDate,today)} · Birth year: {athlete.birthYear}. Age is calculated on each competition date.</p><a href="#youth-age-calculator">Change date of birth</a>{mode==='youth'&&ageOnDate(athlete.birthDate,today)>=18&&<p>To also see adult-only events, choose All Events or 18+ Only above.</p>}</div></div>}
+ <div className={'athlete-filter-fields'+(athlete.birthDate?' athlete-fields-shared':'')}>{!athlete.birthDate&&<label>Athlete age at event<input aria-label="Athlete age at event" type="number" inputMode="numeric" min="1" max="99" placeholder="e.g. 15" value={age} onChange={e=>setAge(e.target.value)}/></label>}<label>School grade<select value={grade} aria-label="Athlete school grade" onChange={e=>setGrade(e.target.value)}><option value="">Any grade</option>{Array.from({length:13},(_,i)=><option key={i} value={i}>{i===0?'Kindergarten':'Grade '+i}</option>)}</select></label>{!athlete.birthDate&&<label>Birth year (USA Climbing)<input aria-label="Athlete birth year" type="number" inputMode="numeric" min="1900" max={Number(today.slice(0,4))} placeholder="e.g. 2011" value={birth} onChange={e=>setBirth(e.target.value)}/></label>}{athlete.birthDate?<p className="grade-help">School grade is optional and helps check school league eligibility.</p>:<a className="use-calculator-link" href="#youth-age-calculator">Use the date-of-birth calculator instead</a>}</div>
+ <div className="athlete-filter-bottom"><label className="eligibility-checkbox"><input type="checkbox" checked={onlyOpen} onChange={e=>setOnlyOpen(e.target.checked)}/> Hide competitions that require qualifying first</label><p>{profileActive(athlete)?'Events with a known mismatch are hidden. Yellow notices identify details that still need confirmation.':'Enter age, grade, or birth year to narrow the list. Youth opportunities are not a guarantee that every youth athlete can enter.'} Date of birth, age, grade, and birth year stay in this visit. Check the organizer’s community eligibility yourself; identity information is not requested.</p></div>
  </section>;
 }
