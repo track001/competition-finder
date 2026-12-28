@@ -7,9 +7,9 @@ const fb=(handle:string)=>'https://www.facebook.com/'+handle+'/';
 const locations:Record<string,Site>={
  'Springs Climbing Center':{website:'https://springsclimbingcenter.com/',instagram:ig('springsclimbingcenter'),facebook:fb('springsclimbingcenter'),social:'https://linktr.ee/SpringsClimbingCenter'},
  'Gripstone':{website:'https://gripstonecs.com/',instagram:ig('gripstonecs')},
- 'CityROCK':{website:'https://climbcityrock.com/',calendar:'https://climbcityrock.com/events',instagram:ig('climbcityrock'),shared:true},
+ 'CityROCK':{website:'https://climbcityrock.com/',calendar:'https://climbcityrock.com/events',instagram:ig('climbcityrock'),facebook:fb('climbcityrock'),shared:true},
  'Fountain Valley School':{website:'https://www.fvs.edu/',instagram:ig('fountainvalleyschool'),facebook:fb('fountainvalleyschool')},
- 'Colorado Academy':{website:'https://www.coloradoacademy.org/',social:'https://www.coloradoacademy.org/media-publications'},
+ 'Colorado Academy':{website:'https://www.coloradoacademy.org/',instagram:ig('coloradoacademy'),facebook:fb('colorado.academy'),social:'https://www.coloradoacademy.org/media-publications'},
  'The Spot':{website:'https://www.thespotgym.com/',calendar:'https://www.thespotgym.com/events/competitions/',instagram:ig('thespotgym'),social:'https://linktr.ee/thespotgym',shared:true},
  'Climbing Collective':{website:'https://climbingcollective.co/',instagram:ig('climbingcollective'),social:'https://linktr.biz/climbingcollective',shared:true},
  'Movement':{website:'https://movementgyms.com/colorado/',instagram:ig('movementgymscolorado'),social:'https://linktr.ee/movementgymscolorado',shared:true},
@@ -56,12 +56,27 @@ function organizerLink(url:string){
  if(url.includes('usaiceclimbing.org/'))return {label:'USA Ice Climbing · Event Listing',type:'ice'};
  return null;
 }
-export function GymWebLinks({name,eventUrl,pending=false,events=[]}:{name:string;eventUrl:string;pending?:boolean;events?:Event[]}){
+function resolveSite(name:string){
  const key=Object.keys(locations).find(k=>name.includes(k));
  const site:Site=key?locations[key]:{website:''};
  const branch=branchName(name);
  const website=key==='Movement'&&branch?'https://movementgyms.com/'+branch.toLowerCase()+'/':key==='Climbing Collective'&&branch?'https://climbingcollective.co/'+branch.toLowerCase():site.website;
- const calendar=pending?undefined:key==='Movement'&&branch?website+'calendar/events/':key==='Climbing Collective'&&branch?'https://climbingcollective.co/'+branch.toLowerCase()+'-events':site.calendar;
+ const calendar=key==='Movement'&&branch?website+'calendar/events/':key==='Climbing Collective'&&branch?'https://climbingcollective.co/'+branch.toLowerCase()+'-events':site.calendar;
+ return {site,website,calendar};
+}
+export function VenueQuickLinks({name,eventUrl}:{name:string;eventUrl:string}){
+ const {site,website}=resolveSite(name);
+ return <div className="venue-quick-links" aria-label={'Links for '+gymDisplayName(name)}>
+ {website&&<a className="typed-link website-link" href={website} target="_blank" rel="noreferrer"><Globe size={15}/> { /School|Academy/i.test(name)?'School Website':'Gym Website'}</a>}
+ {site.instagram&&<a className="typed-link instagram-link" href={site.instagram} target="_blank" rel="noreferrer" title={site.shared?'Chain Instagram':'Instagram'}><Instagram size={15}/> Instagram</a>}
+ {site.facebook&&<a className="typed-link facebook-link" href={site.facebook} target="_blank" rel="noreferrer"><Facebook size={15}/> Facebook</a>}
+ {site.social&&<a className="typed-link social-link" href={site.social} target="_blank" rel="noreferrer"><Link2 size={15}/> Social Links</a>}
+ <a className="typed-link schedule-link" href={eventUrl} target="_blank" rel="noreferrer"><CalendarDays size={15}/> Event Details</a>
+ </div>;
+}
+export function GymWebLinks({name,eventUrl,pending=false,events=[]}:{name:string;eventUrl:string;pending?:boolean;events?:Event[]}){
+ const {site,website,calendar:hostCalendar}=resolveSite(name);
+ const calendar=pending?undefined:hostCalendar;
  const external=[...new Set([eventUrl,...events.flatMap(e=>[e.source,e.extraSource||''])])].map(url=>({url,organizer:organizerLink(url)})).filter(x=>x.organizer);
  // Keep separate listings when a venue hosts events for more than one organizer.
  const refs=external.filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i);
