@@ -1,0 +1,192 @@
+/* Learning workspace: color identifies chapters and feedback, without relying on color alone. */
+.learning-quest{background:linear-gradient(150deg,#d6e6fa 0%,#e6dcf4 48%,#f4dfd5 100%)}
+.learning-quest .section-title{margin-bottom:17px}
+.learning-quest .section-title h2{font-size:clamp(29px,3.2vw,43px);letter-spacing:-1px}
+.learning-quest .section-title p{max-width:760px;line-height:1.5}
+.lesson-color-blue{--quest-ink:#154e89;--quest-bg:#d4e7fb;--quest-edge:#a5c3e8;--quest-light:#edf5ff;--quest-accent:#306ca8}
+.lesson-color-plum{--quest-ink:#633389;--quest-bg:#e6d5f8;--quest-edge:#c6a8e5;--quest-light:#f5edf9;--quest-accent:#8f57b4}
+.lesson-color-orange{--quest-ink:#8a3b20;--quest-bg:#f9dfcd;--quest-edge:#e1b39a;--quest-light:#fff1e6;--quest-accent:#b35b30}
+.lesson-color-pink{--quest-ink:#8b3453;--quest-bg:#f7daea;--quest-edge:#dfaec8;--quest-light:#fff0f6;--quest-accent:#b45076}
+.lesson-color-indigo{--quest-ink:#364b8a;--quest-bg:#dce2fc;--quest-edge:#b3bce6;--quest-light:#edf0ff;--quest-accent:#6076b8}
+.lesson-color-gold{--quest-ink:#795015;--quest-bg:#f8e3b6;--quest-edge:#dfc08a;--quest-light:#fff3dd;--quest-accent:#a6762a}
+.lesson-color-teal{--quest-ink:#155f6c;--quest-bg:#cce9ed;--quest-edge:#a2cdd6;--quest-light:#e9f7f8;--quest-accent:#398b9a}
+.learning-overview{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(210px,.7fr);align-items:center;gap:20px;background:linear-gradient(110deg,#163e6a,#304a8b);color:#fff;border:1px solid #1b4576;border-radius:14px;padding:19px 22px;margin-bottom:14px;box-shadow:0 7px 18px #173b6220}
+.learning-overview-copy{display:flex;align-items:center;gap:14px;min-width:0}
+.learning-mark{width:47px;height:47px;border-radius:12px;background:#f9d99a;color:#6c4615;display:grid;place-items:center;flex:none}
+.learning-overview h3{font-size:19px;color:white;margin:0 0 6px}
+.learning-overview p{color:#e1eaff;line-height:1.45;font-size:14px}
+.learning-overview-progress{min-width:0}
+.learning-overview-progress small{color:#dae7ff;font-size:11px;display:block;margin:6px 0 0}
+.lesson-meter{min-width:0}
+.lesson-meter-label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:12px;font-weight:700;color:inherit}
+.lesson-meter-track{height:8px;background:#1b426322;border-radius:99px;margin-top:6px;overflow:hidden}
+.lesson-meter-track>span{display:block;height:100%;background:var(--quest-accent,#3979b9);border-radius:99px;transition:width .28s ease}
+.learning-overview .lesson-meter-track{background:#ffffff25}
+.learning-overview .lesson-meter-track>span{background:#f5d090}
+.learning-reset{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:12px}
+.learning-reset button{color:#e6efff;background:#ffffff13;border:1px solid #ffffff45;border-radius:6px;padding:6px 9px;display:inline-flex;align-items:center;gap:5px;min-height:30px}
+.learning-unit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:25px}
+.learning-unit{display:flex;align-items:center;gap:12px;min-width:0;text-align:left;border:1px solid var(--quest-edge);border-left:4px solid var(--quest-ink);border-radius:12px;padding:13px 12px;background:var(--quest-bg);color:var(--quest-ink);box-shadow:0 2px 7px #23334b09;min-height:104px;transition:transform .18s ease,box-shadow .18s ease}
+.learning-unit:first-child,.learning-unit:nth-child(2){min-height:110px}
+.learning-unit:hover{transform:translateY(-2px);box-shadow:0 6px 14px #26345418}
+.unit-symbol{display:grid;place-items:center;width:40px;height:40px;background:var(--quest-ink);color:white;border-radius:10px;flex:none}
+.unit-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.unit-copy strong{font-size:15px;line-height:1.24}
+.unit-copy small{font-size:12px;line-height:1.38;color:#344358}
+.unit-status{font-size:11px;display:inline-flex;align-items:center;gap:4px;font-weight:bold;color:var(--quest-ink)}
+.learning-unit>svg{flex:none}
+.learning-quest .learn-panel{--lesson-ink:var(--quest-ink);--lesson-bg:var(--quest-bg);background:var(--quest-bg);border-color:var(--quest-edge);border-radius:12px;overflow:hidden}
+.learning-quest .learn-panel>summary{display:flex;gap:12px;align-items:center;background:var(--quest-ink);padding:16px 18px;cursor:pointer}
+.learning-quest .learn-panel>summary>span:nth-child(2){flex:1;min-width:0}
+.lesson-panel-icon{width:35px;height:35px;border-radius:9px;display:grid!important;place-items:center;background:#ffffff20;flex:none;color:white}
+.learning-quest .lesson-panel-status{font-size:12px;font-weight:bold;color:#fff;background:#ffffff25;border-radius:7px;padding:6px 8px;white-space:nowrap}
+.learning-quest .learn-panel>summary>svg{flex:none}
+.learning-quest .learn-panel .rules-lab,.learning-quest .learn-panel .strategy-lab{background:var(--quest-bg)}
+.learning-quest .learn-panel>summary strong{font-size:17px;color:white}
+.learning-quest .learn-panel>summary small{color:#f0f4ff;font-size:12px;line-height:1.35}
+.lesson-reference{margin:12px 16px 16px;background:var(--quest-light,#edf3fa);border:1px solid var(--quest-edge,#b5c9dd);border-radius:9px;overflow:hidden}
+.lesson-reference>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:14px 15px;font-weight:700;color:var(--quest-ink,#234f76);background:#ffffff45;font-size:14px;list-style:none}
+.lesson-reference>summary::-webkit-details-marker,.rule-reference>summary::-webkit-details-marker,.rule-browse>summary::-webkit-details-marker{display:none}
+.lesson-reference>summary>svg:last-child:not(:first-child){margin-left:auto;transition:transform .18s ease;flex:none}
+.lesson-reference[open]>summary>svg:last-child:not(:first-child){transform:rotate(180deg)}
+.lesson-reference>summary:before{content:'+';font-weight:800;margin-right:2px}
+.lesson-reference[open]>summary:before{content:'−'}
+.lesson-reference>summary:hover{background:#fff9}
+.challenge-deck{padding:18px;margin:16px;background:var(--quest-light,#edf3fa);border:1px solid var(--quest-edge,#b6cbe3);border-radius:12px;box-shadow:0 4px 10px #2534520b}
+.challenge-deck-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:14px}
+.challenge-deck h3,.strategy-head h3,.rules-intro h3,.budget-heading h3{color:var(--quest-ink);font-size:21px;line-height:1.2;margin:0 0 5px;display:flex;gap:8px;align-items:center}
+.challenge-deck-top p,.budget-heading p{font-size:14px;line-height:1.5;color:#38485f}
+.deck-meter,.rule-meter{min-width:150px;max-width:205px;flex:0 1 205px;color:var(--quest-ink)}
+.challenge-pips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.challenge-pips button{border:1px solid var(--quest-edge,#b5c9dd);min-width:39px;min-height:39px;padding:8px;background:var(--quest-bg,#e0ebfa);color:var(--quest-ink,#234f76);font-weight:bold;border-radius:8px;display:grid;place-items:center}
+.challenge-pips button.active{background:var(--quest-ink,#234f76);color:white;border-color:var(--quest-ink,#234f76)}
+.challenge-pips button.solved:not(.active){background:#d9f2e7;color:#205944;border-color:#a2cdbb}
+.challenge-situation{background:var(--quest-bg,#d8e9fb);border:1px solid var(--quest-edge,#b5c9dd);border-radius:10px;padding:17px;margin:12px 0;color:#23364e}
+.challenge-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.45px;color:var(--quest-ink,#244b78);display:block}
+.challenge-situation h4{font-size:21px;line-height:1.25;color:var(--quest-ink,#244b78);margin:7px 0}
+.challenge-situation p{font-size:15px;line-height:1.55;color:#24384f;margin:0}
+.challenge-options{display:grid;gap:8px;margin:14px 0}
+.challenge-options button{display:flex;align-items:center;gap:11px;min-height:53px;text-align:left;background:#ffffffd6;border:1px solid var(--quest-edge,#b5c9dd);border-radius:9px;padding:10px 13px;color:#21344c;transition:background .15s,transform .15s;font-size:14px;line-height:1.45}
+.challenge-options button>span:nth-child(2){flex:1;min-width:0}
+.challenge-options button:hover{background:var(--quest-bg);border-color:var(--quest-ink);transform:translateX(2px)}
+.challenge-options button>svg{flex:none;color:var(--quest-ink)}
+.option-letter{width:28px;height:28px;display:grid;place-items:center;background:var(--quest-bg);border:1px solid var(--quest-edge);color:var(--quest-ink);border-radius:7px;flex:none;font-weight:800;font-size:12px}
+.challenge-options button.answer-right{background:#d9f1e3;border-color:#68a68a;color:#174a37}
+.challenge-options button.answer-right .option-letter{background:#287653;border-color:#287653;color:white}
+.challenge-options button.answer-rethink{background:#fff0d3;border-color:#d5aa63;color:#624117}
+.challenge-options button.answer-rethink .option-letter{background:#a66a21;border-color:#a66a21;color:white}
+.challenge-feedback{margin:12px 0;padding:13px 14px;border-radius:8px;line-height:1.5}
+.challenge-feedback p{font-size:14px;margin:6px 0 0;line-height:1.5}
+.challenge-feedback.correct{background:#d9f1e3;border:1px solid #91c6ad;color:#184a36}
+.challenge-feedback.tryagain{background:#fae7c5;border:1px solid #d7b274;color:#65451e}
+.challenge-feedback a{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;color:inherit;text-decoration:underline;font-weight:700;font-size:12px;margin-top:6px}
+.challenge-hint{margin:8px 0}
+.hint-button{display:inline-flex;align-items:center;gap:6px;min-height:34px;background:#f8e9bb;border:1px solid #ddc18b;color:#6c4618;font-weight:700;padding:6px 9px;border-radius:6px;font-size:12px}
+.hint-button:hover{background:#fff1c9}
+.challenge-hint p{padding:10px 11px;background:#fcf0d6;border:1px solid #e5c994;border-radius:6px;color:#56401f;margin:7px 0 0;font-size:13px;line-height:1.5}
+.challenge-navigation{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.challenge-next{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:1px solid var(--quest-ink,#2b5681);background:var(--quest-ink,#2b5681);color:white;font-size:13px;font-weight:700;padding:9px 14px;border-radius:8px;transition:filter .15s,transform .15s}
+.challenge-next:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}
+.challenge-next:disabled{background:#d4dce4;color:#536273;border-color:#c0cbd6;cursor:not-allowed;opacity:1}
+.learning-quest .outline:disabled{opacity:.5;cursor:not-allowed}
+.rule-challenges{padding:19px}
+.rule-challenges .rules-intro{margin-bottom:13px}
+.rule-challenges .rule-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;border:0;padding:0;margin-bottom:14px}
+.rule-challenges .rule-topics button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:42px;border-radius:8px;padding:9px 11px;color:#294763;background:#e8f3ff;border-color:#afc9e3}
+.rule-challenges .rule-topics button small{background:#ffffff91;color:inherit;border-radius:5px;padding:4px 5px;font-size:11px;white-space:nowrap}
+.rule-challenges .rule-topics button[data-topic="1"]{background:#f9e3ce;border-color:#debda0;color:#75441d}
+.rule-challenges .rule-topics button[data-topic="2"]{background:#e4dcf6;border-color:#c7b7e1;color:#5c3980}
+.rule-challenges .rule-topics button[data-topic="3"]{background:#f5dae4;border-color:#d8b1c2;color:#8b3049}
+.rule-challenges .rule-topics button[data-topic="4"]{background:#e1e5f8;border-color:#b9c3df;color:#455989}
+.rule-challenges .rule-topics button[data-topic="5"]{background:#d4e9e9;border-color:#a9c9cd;color:#275f68}
+.rule-challenges .rule-topics button.selected{background:var(--quest-ink);border-color:var(--quest-ink);color:white;box-shadow:0 2px 6px #1c457c25}
+.rule-challenges .rule-topics button.selected small{background:#ffffff27;color:white}
+.rule-challenges .rule-layout{grid-template-columns:minmax(175px,230px) minmax(0,1fr);gap:14px}
+.rule-sidebar{background:#e9f3ff;border:1px solid #aec8e5;border-radius:10px;padding:14px;min-width:0}
+.rule-sidebar h4{font-size:16px;color:var(--quest-ink);margin-bottom:6px}
+.rule-sidebar p{font-size:13px;line-height:1.5;color:#34475f}
+.rule-sidebar .challenge-pips{gap:5px}
+.rule-sidebar .challenge-pips button{min-width:36px;min-height:36px;border-radius:7px;padding:6px}
+.rule-browse,.rule-reference{margin-top:9px;border-top:1px solid #b8cde5;padding-top:9px}
+.rule-browse summary,.rule-reference summary{color:#265b8e;font-weight:700;cursor:pointer;font-size:13px;list-style:none;display:flex;align-items:center;gap:5px}
+.rule-browse summary:before,.rule-reference summary:before{content:'+';font-weight:bold}
+.rule-browse[open] summary:before,.rule-reference[open] summary:before{content:'−'}
+.rule-browse .rule-scenes{margin-top:8px}
+.rule-browse .rule-scenes button{font-size:12px;padding:9px;min-height:38px;background:#d9e8f9}
+.rule-reference p{margin-top:8px}
+.rule-challenges .rule-activity{background:#edf5ff;border-color:#a5c3e8;max-width:unset;border-radius:11px;min-width:0;padding:15px}
+.rule-challenges .rule-diagram-head{align-items:flex-start;gap:10px}
+.rule-diagram-head h4{font-size:20px;line-height:1.28;margin:5px 0 0;color:var(--quest-ink)}
+.rule-diagram-head .frame-counter{background:#d1e2f7;color:#24517e;padding:6px 8px;border-radius:6px}
+.rule-challenges .rule-diagram{border-radius:10px;border-color:#9db7cd}
+.rule-challenges .frame-caption{background:#dceaf9;color:#29455f;border-radius:6px;padding:9px 11px;margin:10px 0;font-size:14px}
+.rule-challenges .judge-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.rule-challenges .judge-heading h4{margin:0}
+.rule-challenges .judge-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.rule-challenges .judge-buttons button{min-height:48px;font-size:14px;line-height:1.3;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:8px}
+.rule-challenges .judge-buttons .judge-yes{background:#d1ebdf;border-color:#87bc9f;color:#205e40}
+.rule-challenges .judge-buttons .judge-no{background:#f5d9df;border-color:#d4a2ae;color:#8a344a}
+.rule-challenges .judge-buttons button.chosen.judge-yes{background:#277654;color:#fff;border-color:#277654}
+.rule-challenges .judge-buttons button.chosen.judge-no{background:#a44356;color:#fff;border-color:#a44356}
+.rule-challenges .judge-buttons button:disabled{opacity:.52;cursor:not-allowed}
+.strategy-challenges{padding:19px}
+.strategy-challenges .strategy-drill{background:var(--quest-light);border-color:var(--quest-edge);border-radius:12px;padding:17px}
+.strategy-challenges .strategy-tabs{display:flex;gap:6px;flex-wrap:wrap;border:0;margin:0;padding:0}
+.strategy-challenges .strategy-tabs button{background:var(--quest-bg);border-color:var(--quest-edge);color:var(--quest-ink);border-radius:8px;min-height:40px;padding:8px 10px;display:flex;align-items:center;gap:4px}
+.strategy-challenges .strategy-tabs button.selected{background:var(--quest-ink);border-color:var(--quest-ink);color:white}
+.scenario-labels{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.strategy-challenges .strategy-time{background:#fff1d6;border:1px solid #dec392;color:#764c18;font-size:12px}
+.strategy-challenges .strategy-plan{margin-top:10px}
+.strategy-challenges .strategy-plan li{background:#d9c8f0;color:#493963;border:1px solid #c7b0e2;border-radius:8px}
+.strategy-challenges .strategy-plan li strong{color:#5a3480}
+.round-budget{background:#f1e7fb;border:1px solid #c7adde;border-radius:12px;margin-top:15px;padding:17px;min-width:0}
+.budget-heading{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.simulation-tag{color:#5f3c80;background:#e1d1f2;border:1px solid #cbb4e3;font-size:11px;font-weight:bold;border-radius:99px;padding:6px 9px;white-space:nowrap}
+.round-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+.round-stat{background:#2e2458;color:white;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;padding:12px;border-radius:9px}
+.round-stat>span{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#f2ebff}
+.round-stat strong{font-size:22px;color:white}
+.mini-time-track,.mini-scorecard{grid-column:1/-1}
+.mini-time-track{height:7px;background:#ffffff28;border-radius:99px;overflow:hidden}
+.mini-time-track i{display:block;height:100%;background:#f3cb8c;border-radius:99px;transition:width .2s}
+.mini-scorecard{display:flex;gap:6px;flex-wrap:wrap}
+.mini-scorecard span{color:#e1d8ef;border:1px dashed #b09fcd;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:bold}
+.mini-scorecard span.filled{border:1px solid #a899cf;background:#6c59a3;color:white}
+.round-climbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.round-climb{background:var(--quest-bg);border:1px solid var(--quest-edge);border-top:4px solid var(--quest-ink);border-radius:10px;padding:12px;display:flex;flex-direction:column;min-width:0}
+.round-climb-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.round-climb-top strong{font-size:17px;color:var(--quest-ink)}
+.round-climb h4{font-size:16px;margin:11px 0 4px;color:var(--quest-ink)}
+.round-climb small{font-size:12px;font-weight:bold;color:var(--quest-ink)}
+.round-climb p{font-size:13px;color:#354359;line-height:1.45;margin:8px 0 10px;flex:1}
+.climb-cost{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:var(--quest-ink);font-weight:bold;margin:0 0 10px}
+.climb-cost span{margin-left:auto}
+.round-climb .challenge-next{width:100%;min-height:44px;font-size:12px;padding:8px 6px}
+.round-log{margin-top:12px;padding:11px 13px;border:1px solid #c9b4e3;border-radius:8px;background:#e4d5f5;color:#473363;font-size:13px;line-height:1.5}
+.round-log p,.round-log ul{margin:5px 0 0}.round-log ul{padding-left:20px}
+.simulation-note{font-size:12px;line-height:1.45;margin:9px 0 0;color:#59466e}
+.strategy-reference{margin:14px 0 0}
+.strategy-reference .strategy-principles{padding:12px;margin:0}
+.strategy-reference .strategy-reflect{margin:0 12px 12px}
+@media(max-width:960px){.learning-unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rule-challenges .rule-layout{grid-template-columns:185px minmax(0,1fr)}}
+@media(max-width:740px){
+ .learning-overview{grid-template-columns:1fr;padding:14px;gap:13px}.learning-overview h3{font-size:17px}.learning-overview p{font-size:13px}.learning-mark{width:40px;height:40px}
+ .learning-unit-grid{gap:8px}.learning-unit{padding:10px 8px;min-height:106px;gap:7px;border-left-width:3px}.learning-unit:first-child,.learning-unit:nth-child(2){min-height:106px}.learning-unit .unit-symbol{width:31px;height:31px}.learning-unit .unit-symbol svg{width:19px;height:19px}.unit-copy strong{font-size:13px}.unit-copy small{font-size:11px}.unit-status{font-size:10px}.learning-unit>svg{width:14px}
+ .learning-quest .learn-panel>summary{padding:12px 10px;gap:8px}.learning-quest .learn-panel>summary strong{font-size:15px}.learning-quest .learn-panel>summary small{font-size:11px}.lesson-panel-icon{width:29px;height:29px}.lesson-panel-icon svg{width:18px}.learning-quest .lesson-panel-status{font-size:11px;padding:4px 5px}.learning-quest .learn-panel>summary>svg{width:17px}
+ .rule-challenges,.strategy-challenges{padding:10px}.rules-intro,.strategy-head,.challenge-deck-top{flex-direction:column;gap:10px}.rule-meter,.deck-meter{min-width:0;width:100%;max-width:none;flex:auto}
+ .rule-challenges .rule-topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.rule-challenges .rule-topics button{padding:7px;font-size:12px;min-height:44px}
+ .rule-challenges .rule-layout{grid-template-columns:1fr;gap:9px}.rule-sidebar{padding:10px}.rule-sidebar h4{font-size:15px}.rule-sidebar .challenge-pips button{min-width:39px;min-height:39px}
+ .rule-challenges .rule-activity{padding:10px}.rule-diagram-head h4{font-size:17px}.rule-diagram-head .frame-counter{font-size:10px}
+ .rule-challenges .judge-buttons button{font-size:12px;gap:4px;padding:8px 5px}.rule-challenges .judge-buttons button svg{width:18px;height:18px}
+ .challenge-deck{margin:10px;padding:12px}.challenge-deck h3,.strategy-head h3,.rules-intro h3,.budget-heading h3{font-size:18px}
+ .challenge-situation{padding:12px}.challenge-situation h4{font-size:18px}.challenge-situation p{font-size:14px}.challenge-options button{padding:9px;font-size:13px;gap:7px}
+ .challenge-navigation{gap:8px}.challenge-navigation button{min-height:44px;font-size:12px;padding:9px 10px}.hint-button{min-height:40px}
+ .lesson-reference{margin:10px}.lesson-reference>summary{padding:12px;font-size:13px}.strategy-reference{margin:10px 0 0}
+ .strategy-challenges .strategy-drill,.round-budget{padding:11px}.strategy-challenges .strategy-tabs button{min-height:43px;font-size:12px}.strategy-challenges .strategy-plan{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .budget-heading{flex-direction:column}.round-climbs{grid-template-columns:1fr}.round-stat{padding:10px}.mini-scorecard span{font-size:11px;padding:3px 5px}.round-climb .challenge-next{font-size:13px}
+}
+@media(max-width:380px){.learning-unit-grid{grid-template-columns:1fr}.learning-unit,.learning-unit:first-child,.learning-unit:nth-child(2){min-height:76px}.learning-unit .unit-symbol{width:36px;height:36px}.unit-copy strong{font-size:14px}.unit-copy small{font-size:12px}.learning-quest .lesson-panel-status{display:none}.rule-challenges .rule-topics{grid-template-columns:1fr 1fr}.rule-challenges .rule-diagram-head h4{font-size:16px}.round-stats{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.learning-unit,.lesson-meter-track>span,.challenge-options button,.challenge-next,.mini-time-track i,.lesson-reference>summary svg{transition:none}.learning-unit:hover,.challenge-options button:hover,.challenge-next:hover:not(:disabled){transform:none}}
+
+.rule-challenges .rule-activity{scroll-margin-top:96px}
+@media(max-width:480px){.learning-unit-grid{grid-template-columns:1fr;gap:7px}.learning-unit,.learning-unit:first-child,.learning-unit:nth-child(2){min-height:72px;padding:10px 12px;gap:11px}.learning-unit .unit-symbol{width:37px;height:37px}.unit-copy strong{font-size:14px}.unit-copy small{font-size:12px}.unit-status{font-size:11px}.learning-unit>svg{width:16px}}

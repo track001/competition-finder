@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {hold} from './HoldRender';
 import type {HoldKind} from './HoldRender';
-import {ChevronLeft,ChevronRight,CheckCircle2,XCircle,Play,Pause,RotateCcw,ExternalLink} from 'lucide-react';
+import {useLearningProgress,LessonMeter} from './LessonProgress';
+import {ChevronLeft,ChevronRight,CheckCircle2,XCircle,Play,Pause,RotateCcw,ExternalLink,ArrowRight,Lightbulb,BookOpen,ScanEye} from 'lucide-react';
 
 const rulebook='https://usaclimbing.org/wp-content/uploads/2026/09/USA_Climbing_Rulebook_2026-2027.20260901.pdf';
 const policies='https://usaclimbing.org/about/resources/policies/';
@@ -177,8 +178,9 @@ function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
 
 const linkFor=(s:Scene)=>s.source==='ascl'?ascl:s.source==='setting'?setting:s.source==='host'?'https://climbcityrock.com/events':rulebook;
 const sourceName=(s:Scene)=>s.source==='ascl'?'ASCL official rules':s.source==='setting'?'USAC setting guidance (2023)':s.source==='host'?'Example event listing (confirm host rules)':'USA Climbing 2026–27';
+export const RULE_CHALLENGE_COUNT=topics.reduce((n,x)=>n+x.scenes.length,0);
 export function RulesLab(){
- const [zoom,setZoom]=useState(false);const [topic,setTopic]=useState(0);const [scene,setScene]=useState(0);const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [guess,setGuess]=useState<boolean|null>(null);const [completed,setCompleted]=useState<string[]>([]);
+ const [zoom,setZoom]=useState(false);const [topic,setTopic]=useState(0);const [scene,setScene]=useState(0);const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [guess,setGuess]=useState<boolean|null>(null);const [hint,setHint]=useState(false);const {progress,mark}=useLearningProgress();const completed=progress.rules||[];const header=useRef<HTMLDivElement>(null);
  const t=topics[topic],s=t.scenes[scene],f=s.frames[step];const canvas=useRef<HTMLCanvasElement>(null);
  const cache=useRef<{scene:string;wall:HTMLCanvasElement}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
  useEffect(()=>{const el=canvas.current;if(!el)return;const ctx=el.getContext('2d');if(!ctx)return;
@@ -193,26 +195,38 @@ export function RulesLab(){
   id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id)
  },[s,f,playing]);
  useEffect(()=>{if(!playing)return;const timer=window.setTimeout(()=>{if(step<s.frames.length-1)setStep(step+1);else setPlaying(false)},1250);return()=>window.clearTimeout(timer)},[playing,step,s]);
- function choose(i:number,j=0){setTopic(i);setScene(j);setStep(0);setPlaying(false);setGuess(null)}
- function answer(a:boolean){setGuess(a);if(a===s.answer)setCompleted(old=>old.includes(s.id)?old:[...old,s.id])}
- const total=topics.reduce((n,x)=>n+x.scenes.length,0);
- return <div className="rules-lab">
-  <div className="rules-intro"><div><h3>Bouldering Rules and Judging</h3><p>Look at which holds the hands and feet use. Then decide whether the judge should count the attempt. Check the tape and hold color to see what is allowed.</p></div><span className="rules-progress">{completed.length} / {total} correct</span></div>
-  <div className="rule-topics" role="group" aria-label="Choose a lesson">{topics.map((x,i)=><button key={x.title} aria-pressed={topic===i} className={topic===i?'selected':''} onClick={()=>choose(i)}>{x.title}</button>)}</div>
-  <div className="rule-explainer"><h4>{t.title}</h4><p>{t.intro}</p><p>{t.rule}</p>{topic===0&&<p><strong>Before you pull on:</strong> find all starting tape strips. Check whether the tape marks a hold or the large volume underneath. Plan where to put your feet and hands while still on the mat. If in doubt, ask a judge. Get steady, then make the first move. Tapping a foot without getting steady is not enough.</p>}</div>
+ function choose(i:number,j=0){setTopic(i);setScene(j);setStep(0);setPlaying(false);setGuess(null);setHint(false)}
+ function answer(a:boolean){setGuess(a);if(a===s.answer)mark('rules',s.id)}
+ function advance(dir:number){
+  let i=topic,j=scene+dir;
+  if(j>=topics[i].scenes.length){i=(i+1)%topics.length;j=0}
+  if(j<0){i=(i+topics.length-1)%topics.length;j=topics[i].scenes.length-1}
+  choose(i,j);header.current?.scrollIntoView({block:'start',behavior:'auto'});
+ }
+ const total=RULE_CHALLENGE_COUNT;
+ const index=topics.slice(0,topic).reduce((n,x)=>n+x.scenes.length,0)+scene;
+ return <div className="rules-lab rule-challenges">
+  <div className="rules-intro"><div><h3><ScanEye size={22}/> Make a Judge's Call</h3><p>Look at the climber's contacts and the marked holds. Decide whether the attempt should count.</p></div><div className="rule-meter"><LessonMeter done={completed.length} total={total}/></div></div>
+  <div className="rule-topics" role="group" aria-label="Choose a rules topic">{topics.map((x,i)=>{const solved=x.scenes.filter(sc=>completed.includes(sc.id)).length;return <button key={x.title} data-topic={i} aria-pressed={topic===i} className={topic===i?'selected':''} onClick={()=>choose(i)}><span>{x.title}</span><small>{solved}/{x.scenes.length}</small></button>})}</div>
   <div className="rule-layout">
-   <div className="rule-scenes" aria-label="Practice examples">{t.scenes.map((x,i)=><button key={x.id} className={scene===i?'selected':''} aria-pressed={scene===i} onClick={()=>choose(topic,i)}><span>{x.label}</span>{completed.includes(x.id)?<CheckCircle2 size={16}/>:<ChevronRight size={16}/>}</button>)}</div>
-   <div className="rule-activity">
-    <div className="rule-diagram-head"><strong>{s.label}</strong><span>{step+1} of {s.frames.length} frames</span></div>
+   <div className="rule-sidebar"><h4>{t.title}</h4><p>{t.intro}</p><div className="rule-scene-pips challenge-pips" aria-label="Choose a practice example">{t.scenes.map((x,i)=><button key={x.id} className={(scene===i?'active ':'')+(completed.includes(x.id)?'solved':'')} aria-pressed={scene===i} aria-label={'Example '+(i+1)+(completed.includes(x.id)?', completed':'')} onClick={()=>choose(topic,i)}>{completed.includes(x.id)?<CheckCircle2 size={16}/>:i+1}</button>)}</div>
+   <details className="rule-browse"><summary>Browse Example Names</summary><div className="rule-scenes">{t.scenes.map((x,i)=><button key={x.id} className={scene===i?'selected':''} aria-pressed={scene===i} onClick={()=>choose(topic,i)}><span>{x.label}</span>{completed.includes(x.id)?<CheckCircle2 size={16}/>:<ChevronRight size={16}/>}</button>)}</div></details>
+   <details className="rule-reference"><summary><BookOpen size={16}/> Rule Reference</summary><p>{t.rule}</p>{topic===0&&<p><strong>Before you pull on:</strong> find all the start markings. Check whether they mark a hold or a volume. Get steady on the marked points before moving.</p>}</details>
+   </div>
+   <div className="rule-activity" ref={header}>
+    <div className="rule-diagram-head"><div><span className="challenge-label">Challenge {index+1} of {total}</span><h4>{s.question}</h4></div><span className="frame-counter">{step+1}/{s.frames.length} frames</span></div>
     <div className="diagram-tools"><button className="outline" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?"Fit diagram":"Enlarge diagram"}</button>{zoom&&<span>Scroll across the diagram to see the details.</span>}</div><div className={"rule-diagram "+(zoom?"zoomed":"")}><canvas ref={canvas} width={1200} height={820} role="img" aria-label={f.description}/></div>
-    <div className="rule-key"><span><i className="hold-key blue"/>Hold from your climb</span><span><i className="hold-key orange"/>Hold from a different climb</span><span><i className="tape-key start-tape"/>Example start / top tape</span>{!s.noZone&&<span><i className="tape-key zone-tape"/>Example zone tape</span>}<span><i className="contact-key"/>Hand / foot contact</span>{s.boundary&&<span><i className="tape-key" style={{background:s.boundary==='black'?'#202a35':'#bc343c'}}/>{s.boundary==='black'?'Black: no wall or holds past line':'Red: no holds or marked features past line'}</span>}</div>
-    <div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===s.frames.length-1)setStep(0);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play frames'}</button><button className="outline" disabled={step===s.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next frame"><ChevronRight size={17}/></button><button className="outline reset-frame" onClick={()=>{setStep(0);setPlaying(false);setGuess(null)}} aria-label="Reset example"><RotateCcw size={16}/></button></div>
+    <div className="rule-key"><span><i className="hold-key blue"/>Your climb</span><span><i className="hold-key orange"/>Other climb</span><span><i className="tape-key start-tape"/>Start / top tape</span>{!s.noZone&&<span><i className="tape-key zone-tape"/>Zone tape</span>}<span><i className="contact-key"/>Contact</span>{s.boundary&&<span><i className="tape-key" style={{background:s.boundary==='black'?'#202a35':'#bc343c'}}/>{s.boundary==='black'?'Black: no wall or holds past line':'Red: no holds or marked features past line'}</span>}</div>
+    <div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===s.frames.length-1)setStep(0);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===s.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next frame"><ChevronRight size={17}/></button><button className="outline reset-frame" onClick={()=>{setStep(0);setPlaying(false);setGuess(null)}} aria-label="Reset example"><RotateCcw size={16}/></button></div>
     <div className="frame-dots">{s.frames.map((x,i)=><button key={x.title} className={i===step?'current':''} onClick={()=>{setPlaying(false);setStep(i)}} aria-pressed={i===step}>{i+1}. {x.title}</button>)}</div>
     <p className="frame-caption">{f.description}</p>
-    <div className="rule-question"><h4>{s.question}</h4><div className="judge-buttons"><button disabled={step!==s.frames.length-1} onClick={()=>answer(true)} className={guess===true?'chosen':''}><CheckCircle2 size={17}/> Yes</button><button disabled={step!==s.frames.length-1} onClick={()=>answer(false)} className={guess===false?'chosen':''}><XCircle size={17}/> No</button></div>{step!==s.frames.length-1&&<p className="frame-hint">View the final frame to make your decision.</p>}
-    {guess!==null&&<div className={'verdict '+(guess===s.answer?'correct':'tryagain')} role="status"><strong>{guess===s.answer?'Correct.':'Not quite.'} {s.answer?'This is permitted in the stated example.':'This is not permitted in the stated example.'}</strong><p>{s.explanation}</p><a href={linkFor(s)} target="_blank" rel="noreferrer">{sourceName(s)} · {s.section} <ExternalLink size={13}/></a></div>}</div>
+    <div className="rule-question"><div className="judge-heading"><h4>Your Call</h4>{step!==s.frames.length-1&&<button className="hint-button" onClick={()=>{setPlaying(false);setStep(s.frames.length-1)}}>Inspect Final Position <ArrowRight size={15}/></button>}</div>
+    <div className="judge-buttons"><button disabled={step!==s.frames.length-1} onClick={()=>answer(true)} aria-pressed={guess===true} className={'judge-yes '+(guess===true?'chosen':'')}><CheckCircle2 size={23}/> Yes, Allowed</button><button disabled={step!==s.frames.length-1} onClick={()=>answer(false)} aria-pressed={guess===false} className={'judge-no '+(guess===false?'chosen':'')}><XCircle size={23}/> No, Not Allowed</button></div>{step!==s.frames.length-1&&<p className="frame-hint">View the final frame before deciding.</p>}
+    <div className="challenge-hint"><button className="hint-button" onClick={()=>setHint(!hint)} aria-expanded={hint}><Lightbulb size={16}/> {hint?'Hide hint':'Need a hint?'}</button>{hint&&<p>{t.intro} Look at the last frame and the specific rule in the reference. Do not assume all event markings mean the same thing.</p>}</div>
+    {guess!==null&&<div className={'verdict challenge-feedback '+(guess===s.answer?'correct':'tryagain')} role="status"><strong>{guess===s.answer?'Correct.':'Not quite.'} {s.answer?'This is permitted in the stated example.':'This is not permitted in the stated example.'}</strong><p>{s.explanation}</p><a href={linkFor(s)} target="_blank" rel="noreferrer">{sourceName(s)} · {s.section} <ExternalLink size={13}/></a></div>}</div>
+    <div className="challenge-navigation"><button className="outline" onClick={()=>advance(-1)} disabled={index===0}><ChevronLeft size={17}/> Previous</button><button className="challenge-next" onClick={()=>advance(1)}>{index===total-1?'Review challenges':'Next challenge'} <ArrowRight size={18}/></button></div>
    </div>
   </div>
-  <p className="smallprint">LH/RH = left/right hand; LF/RF = left/right foot. Use these examples to prepare for a competition. Always listen to the judge and review the event briefing, as rules may differ by organizer. <a href={policies} target="_blank" rel="noreferrer">Current rules and amendments</a> · <a href={ascl} target="_blank" rel="noreferrer">ASCL rules</a>.</p>
+  <p className="smallprint">LH/RH = left/right hand; LF/RF = left/right foot. Always listen to the judge and review the event briefing, as rules may differ by organizer. <a href={policies} target="_blank" rel="noreferrer">Current rules and amendments</a> · <a href={ascl} target="_blank" rel="noreferrer">ASCL rules</a>.</p>
  </div>
 }

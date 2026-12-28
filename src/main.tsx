@@ -4,17 +4,13 @@ import {CalendarDays,MapPin,Search,ChevronDown,ExternalLink,Bookmark,Menu,X,Cloc
 import {events,sources,checked,asclRules,usacRules,Event,disciplineLabel,announced} from './events';
 import {TravelOrigin,Origin,mileage,distanceLabel,directions} from './TravelOrigin';
 import {CompetitionTypes} from './CompetitionTypes';
-import {DisciplineGuide} from './DisciplineGuide';
-import {FormatLab} from './Learning';
-import {RulesLab} from './RulesLab';
-import {RoundStrategy,ChooseCategory} from './RoundStrategy';
 import {BrandLogo,GymDirectory,regions,regionFor,regionColor,gymDisplayName} from './GymDirectory';
 import {TeamSCC,AuthorFooter} from './TeamSCC';
 import {SavedPlanner} from './SavedPlanner';
-import {MultiZoneScoring} from './MultiZoneScoring';
-import {RoutesettingGuide} from './RoutesettingGuide';
 import './style.css';
 import './engagement.css';
+import './competition101.css';
+import {Competition101} from './Competition101';
 import {VenueQuickLinks} from './GymLinks';
 
 import {dateFormat,eventDate,useToday,CompetitionCountdown,RegistrationDates} from './EventDates';
@@ -66,7 +62,6 @@ function App(){
  function changeOrigin(o:Origin|null){setOrigin(o);setRadius('all');setCommute('all');if(o){setLimit(12);setSavedOnly(false)}}
  function denseSeason(){reset();setIncludePast(true);setArea('all');setDiscipline('all');setKind('ASCL');setQuery('Denver Southeast');setLimit(20)}
  function browseType(type:Event['kind']){reset();setKind(type);setArea('all');setDiscipline('all');document.getElementById('events')?.scrollIntoView()}
- function openLesson(id:string){const panel=document.getElementById(id) as HTMLDetailsElement|null;if(panel){panel.open=true;panel.querySelector("summary")?.focus({preventScroll:true});panel.scrollIntoView({block:"start"})}}
  function openSaved(){setMobileMenu(false);window.open(window.location.pathname+'#saved','_blank','noopener,noreferrer')}
  function openEvents(){setSavedOnly(false);setLimit(12);document.getElementById('events')?.scrollIntoView()}
  
@@ -89,20 +84,7 @@ function App(){
  </div></section>
   <GymDirectory events={sorted} origin={origin} onOrigin={changeOrigin} onGym={name=>{reset();setArea('all');setDiscipline('all');setQuery(name);document.getElementById('events')?.scrollIntoView()}}/>
  <TeamSCC/>
- <section id="learn" className="learning-section"><div className="wrap section"><div className="section-title"><div><h2>Competition 101</h2><p>You do not have to be the strongest climber to make good decisions on the wall. Try the activities below or explore the lessons at your own pace.</p></div><BookOpen size={32}/></div>
- <div className="lesson-launchers">
- <button className="lesson-launch judge-launch" onClick={()=>openLesson("lesson-rules")}><span className="lesson-launch-icon"><ScanEye size={25}/></span><span><strong>Make a Judge's Call</strong><small>Would this attempt count?</small></span><ArrowRight size={19}/></button>
- <button className="lesson-launch formats-launch" onClick={()=>openLesson("lesson-formats")}><span className="lesson-launch-icon"><PlayCircle size={25}/></span><span><strong>Preview a Round</strong><small>See how attempts and scoring work.</small></span><ArrowRight size={19}/></button>
- <button className="lesson-launch strategy-launch" onClick={()=>openLesson("lesson-strategy")}><span className="lesson-launch-icon"><BrainCircuit size={25}/></span><span><strong>Make a Round Decision</strong><small>Try a competition strategy scenario.</small></span><ArrowRight size={19}/></button>
- </div>
- <details id="lesson-rules" className="learn-panel" open><summary><span><strong>Rules of the Wall</strong><small>Starts, hold colors, volumes, tape, hardware, zones, and tops.</small></span><ChevronDown/></summary><RulesLab/></details>
- <details className="learn-panel"><summary><span><strong>Climbing Styles & Routesetting</strong><small>Gym climbing, competition climbing, and outdoor climbing; how climbs are designed.</small></span><ChevronDown/></summary><RoutesettingGuide/></details>
- <details id="lesson-formats" className="learn-panel"><summary><span><strong>Competition Formats</strong><small>Classic redpoint, modified redpoint, flash, onsight, and multi-zone scoring.</small></span><ChevronDown/></summary><FormatLab/><MultiZoneScoring/></details>
- <details id="lesson-strategy" className="learn-panel"><summary><span><strong>How to Approach a Round</strong><small>Make the most of your time, choose attempts wisely, and avoid getting stuck on one climb.</small></span><ChevronDown/></summary><RoundStrategy/></details>
- <details className="learn-panel"><summary><span><strong>Disciplines & Climbing Basics</strong><small>Wall heights, scoring, speed walls, and auto belay vs. top rope vs. lead.</small></span><ChevronDown/></summary><DisciplineGuide/></details>
- <details className="learn-panel"><summary><span><strong>Choosing a Competition Category</strong><small>How to choose a skill group when the event asks you to.</small></span><ChevronDown/></summary><ChooseCategory/></details>
- <details className="learn-panel"><summary><span><strong>Age Categories and Memberships</strong><small>2026–27 season overview.</small></span><ChevronDown/></summary><div className="lesson-text"><h3>USA Climbing Youth Birth Years</h3><p>USA Climbing sorts youth athletes by birth year for the whole season. U means under a particular age for the season, so use this table rather than just your age today. The plus sign in U19+ includes the listed older birth years.</p><div className="age-grid">{[['U11','2017+'],['U13','2015–16'],['U15','2013–14'],['U17','2011–12'],['U19+','2008–10']].map(([c,y])=><div key={c}><strong>{c}</strong><span>{y}</span></div>)}</div><p>Confirm season updates and membership type on the <a href="https://usaclimbing.org/memberships/" target="_blank" rel="noreferrer">USA Climbing membership page</a>.  <a href="#team-scc">See Team SCC’s Region 41 and Division 4 eligibility.</a></p><h3>American Scholastic Climbing League (ASCL)</h3><p>Grades 6–8 (age 10–15) and grades 9–12 (age 19 or younger). To advance to championships, check the rules for your home region. See <a href={asclRules} target="_blank" rel="noreferrer">league rules</a> for details.</p></div></details>
- </div></section>
+ <Competition101/>
  <section id="plan" className="wrap section"><div className="section-title"><div><h2>Competition Preparation</h2><p>Use competition results to identify what you want to work on at practice.</p></div><Compass size={30}/></div><div className="plan-grid"><article><h3>Before</h3><ul><li>Discuss goals and the right age or skill category with a coach.</li><li>Check registration, any required safety waiver, membership, cost, rules, and address.</li><li>Pack shoes, chalk, food, and water.</li></ul></article><article><h3>During</h3><ul><li>Look at the climb and plan your first few moves.</li><li>Listen to rules and judge instructions.</li><li>Watch the clock, rest between tries, and follow your assigned turn.</li></ul></article><article><h3>After</h3><ul><li>What went well and what felt difficult?</li><li>How did I change my climbing plan when something did not work?</li><li>What should I practice at the next session?</li></ul></article></div><p className="coach-note">Private post-competition reflections and coach sharing are planned for a future update.</p></section>
  <section id="sources" className="sources-section"><div className="wrap section"><div className="section-title"><div><h2>Competition Sources</h2><p>Official calendars and event pages. Listings are checked by hand, so always verify details with the organizer.</p></div></div><div className="source-grid">{sources.map(s=><a key={s.name} href={s.url} target="_blank" rel="noreferrer"><BrandLogo name={s.name}/><div className="source-copy"><strong>{s.name}</strong><p>{s.desc}</p></div><ExternalLink size={17}/></a>)}</div></div></section>
  </main><div className={'save-toast '+(saveMessage?'visible':'')} role="status" aria-live="polite">{saveMessage&&<><Check size={19}/><span>{saveMessage}</span><button onClick={()=>{setSaveMessage('');openSaved()}}>View saved</button><button className="toast-close" aria-label="Dismiss" onClick={()=>setSaveMessage('')}><X size={17}/></button></>}</div><AuthorFooter photoCredit={photoCredit}/></>
