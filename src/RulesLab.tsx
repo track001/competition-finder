@@ -114,7 +114,14 @@ function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
   } else {
    // The hand strips extend UP from the holds, not into the arms or torso.
    // Two matching strips always remain visible even while the climber establishes.
-   tape(p.a[0],p.a[1],startInk,Math.PI,76);tape(p.b[0],p.b[1],startInk,Math.PI,76);
+   // Later poses can put the torso over the vertical hand markings. Set
+   // these flashes at a fixed angle on that boulder, away from the motion,
+   // rather than moving a tape mark as the athlete climbs.
+   const laterStart=s.frames[0]===fromHigh;
+   const angle=s.id==='topSlap'||s.id==='zone'||s.id==='nozone'?Math.PI/3:
+    s.id==='zoneSlap'?Math.PI/3:laterStart?Math.PI/12:Math.PI;
+   const len=76;
+   tape(p.a[0],p.a[1],startInk,Math.PI,76);tape(p.b[0],p.b[1],startInk,angle,len);
   }
   if(s.start!=='single'&&s.start!=='two'){
    if(s.start==='sharedfeet'){tape(238,329,startInk,0,44);tape(252,329,startInk,0,44);}
