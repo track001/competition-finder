@@ -39,20 +39,39 @@ export function wallTerrain(ctx:CanvasRenderingContext2D,theme=0){
  const mat=ctx.createLinearGradient(0,378,0,410);mat.addColorStop(0,'#8d9ca4');mat.addColorStop(1,'#677a87');ctx.fillStyle=mat;ctx.fillRect(0,378,600,32);
  ctx.strokeStyle='#62727c';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,378);ctx.lineTo(600,378);ctx.moveTo(165,378);ctx.lineTo(152,410);ctx.moveTo(424,378);ctx.lineTo(439,410);ctx.stroke();
 }
-export function volume(ctx:CanvasRenderingContext2D,corners:WallPoint[],peak:WallPoint,colors:string[]){
- ctx.save();ctx.shadowColor='#1d2d3b46';ctx.shadowBlur=5;ctx.shadowOffsetX=2;ctx.shadowOffsetY=5;polygon(ctx,corners,colors[1]);ctx.restore();
- for(let i=0;i<corners.length;i++)polygon(ctx,[corners[i],corners[(i+1)%corners.length],peak],colors[i%colors.length]);
- // Recessed mounting screws along each face and a few unused attachment points.
+export type VolumeProfile='pyramid'|'truncated'|'ridge';
+/** Faceted plywood shapes with a bevel, textured faces, recessed screws and
+ * mounting points. The footprint stays on the wall; the raised inner contour
+ * represents the visible upper surface in the same front-view projection. */
+export function volume(ctx:CanvasRenderingContext2D,corners:WallPoint[],peak:WallPoint,colors:string[],profile:VolumeProfile='pyramid'){
+ const center:WallPoint=[corners.reduce((n,p)=>n+p[0],0)/corners.length,corners.reduce((n,p)=>n+p[1],0)/corners.length];
+ const inset=profile==='truncated'?.45:profile==='ridge'?.27:0;
+ const inner=corners.map(([x,y]):WallPoint=>[peak[0]+(x-center[0])*inset,peak[1]+(y-center[1])*(profile==='ridge'?.10:inset)]);
+ const face=(points:WallPoint[],color:string,idx:number)=>{
+  const minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
+  ctx.save();ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.clip();
+  ctx.fillStyle=color;ctx.fillRect(minX,minY,maxX-minX,maxY-minY);
+  const light=ctx.createLinearGradient(minX,minY,maxX,maxY);light.addColorStop(0,'#ffffff27');light.addColorStop(.43,'#ffffff00');light.addColorStop(1,'#0b17213f');ctx.fillStyle=light;ctx.fillRect(minX,minY,maxX-minX,maxY-minY);
+  const count=Math.min(420,Math.round((maxX-minX)*(maxY-minY)/7));
+  for(let j=0;j<count;j++){const k=idx*1000+j;const x=minX+seedNoise(k*3+33)*(maxX-minX),y=minY+seedNoise(k*3+34)*(maxY-minY);ctx.fillStyle=j%3===0?'#ffffff23':'#1018201d';ctx.fillRect(x,y,.6+seedNoise(k)*.65,.65)}
+  ctx.restore();ctx.strokeStyle='#ffffff25';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.stroke();
+ };
+ ctx.save();ctx.shadowColor='#14212e66';ctx.shadowBlur=6;ctx.shadowOffsetX=3;ctx.shadowOffsetY=6;polygon(ctx,corners,colors[2]);ctx.restore();
  for(let i=0;i<corners.length;i++){
-  const a=corners[i],b=corners[(i+1)%corners.length];
-  const x=a[0]*.59+b[0]*.24+peak[0]*.17,y=a[1]*.59+b[1]*.24+peak[1]*.17;fastener(ctx,x,y,1.35);
-  const u=a[0]*.27+b[0]*.37+peak[0]*.36,v=a[1]*.27+b[1]*.37+peak[1]*.36;fastener(ctx,u,v,.85);
+  const j=(i+1)%corners.length,a=corners[i],b=corners[j];const points=inset?[a,b,inner[j],inner[i]]:[a,b,peak];
+  face(points,colors[i%colors.length],i);
+  const middle:WallPoint=inset?[(inner[i][0]+inner[j][0])/2,(inner[i][1]+inner[j][1])/2]:peak;
+  fastener(ctx,a[0]*.46+b[0]*.37+middle[0]*.17,a[1]*.46+b[1]*.37+middle[1]*.17,1.25);
+  if(Math.hypot(b[0]-a[0],b[1]-a[1])>58)fastener(ctx,a[0]*.22+b[0]*.25+middle[0]*.53,a[1]*.22+b[1]*.25+middle[1]*.53,1.05);
  }
- const highlight=ctx.createRadialGradient(peak[0],peak[1],0,peak[0],peak[1],22);highlight.addColorStop(0,'#ffffff28');highlight.addColorStop(1,'#ffffff00');ctx.fillStyle=highlight;ctx.beginPath();ctx.moveTo(...corners[0]);corners.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fill();
+ if(inset){face(inner,colors[0],corners.length);for(let i=0;i<inner.length;i++){const a=inner[i];fastener(ctx,(a[0]+peak[0])*.5,(a[1]+peak[1])*.5,1.05)}}
+ ctx.beginPath();corners.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.strokeStyle='#22303a75';ctx.lineWidth=1.1;ctx.stroke();
 }
 export const blueVolume=['#6ea9b7','#397e94','#2a6479','#4f91a8'];
 export const grayVolume=['#a8b9be','#768d98','#4b6570','#8b9da4'];
 export const tealVolume=['#56c5d1','#269daf','#12758d','#3bb1be'];
+export const orangeVolume=['#dc9551','#b66e39','#8c4928','#cf8244'];
+export const pinkVolume=['#d66492','#ba3b72','#8d3059','#c94a7f'];
 export const START_INK='#a7e23b',ZONE_INK='#ef3d96';
 // Every route marking follows the same diagonal axis (upper-left to lower-right).
 // Hand flashes extend toward the upper-left; low foot flashes extend toward the
