@@ -110,11 +110,11 @@ function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
    ctx.fillStyle='#a4b7bf';ctx.beginPath();ctx.moveTo(163,132);ctx.lineTo(314,136);ctx.lineTo(246,220);ctx.closePath();ctx.fill();
    tape(232,205,startInk,Math.PI,62);tape(246,205,startInk,Math.PI,62);
   } else if(sharedHands){
-   if(s.start==='single')tape(239,205,startInk,Math.PI,62);else {tape(232,205,startInk,Math.PI,62);tape(246,205,startInk,Math.PI,62);}
+   if(s.start==='single')tape(239,205,startInk,Math.PI,84);else {tape(232,205,startInk,Math.PI,84);tape(246,205,startInk,Math.PI,84);}
   } else {
    // The hand strips extend UP from the holds, not into the arms or torso.
    // Two matching strips always remain visible even while the climber establishes.
-   tape(p.a[0],p.a[1],startInk,Math.PI,62);tape(p.b[0],p.b[1],startInk,Math.PI,62);
+   tape(p.a[0],p.a[1],startInk,Math.PI,76);tape(p.b[0],p.b[1],startInk,Math.PI,76);
   }
   if(s.start!=='single'&&s.start!=='two'){
    if(s.start==='sharedfeet'){tape(238,329,startInk,0,44);tape(252,329,startInk,0,44);}
@@ -151,7 +151,24 @@ function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
  if(s.start==='holdonvolume')tag('BASE VOLUME',[310,254],344,263,'#617b89');
 
 }
-function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
+// Cache a translucent guide from the exposed start tape only. The actual tape
+// is still painted behind each hold/volume. In an instructional diagram, the
+// guide lets a learner follow the marked starts through a passing limb without
+// covering the climber's contact markers or changing the placement of any tape.
+function makeStartTapeGuide(wall:HTMLCanvasElement,scale:number){
+ const guide=document.createElement('canvas');guide.width=wall.width;guide.height=wall.height;
+ const source=wall.getContext('2d'),target=guide.getContext('2d');if(!source||!target)return guide;
+ const data=source.getImageData(0,0,wall.width,wall.height),pixels=data.data;
+ for(let i=0;i<pixels.length;i+=4){
+  const y=Math.floor(i/4/wall.width)/scale;
+  const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+  // The top is in a separate part of the wall. Exclude it, the magenta
+  // zone, other labels, and the holds themselves from the visibility guide.
+  pixels[i+3]=y>=112&&y<378&&g>170&&g>r+25&&b<105&&r>95&&r<205?224:0;
+ }
+ target.putImageData(data,0,0);return guide;
+}
+function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true,showTape?:()=>void){
  const get=(n:Contact['limb'])=>f.contacts.find(c=>c.limb===n)!.at;
  const lh=get('LH'),rh=get('RH'),lf=get('LF'),rf=get('RF');
  const avg=(a:Point,b:Point):Point=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -230,6 +247,7 @@ function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
  stroke([off(head,11,-6),off(head,5,-9),off(head,-4,-7)],'#62505a',1);
  stroke([off(head,10,5),off(head,2,7),off(head,-6,3)],'#50404b',.9);
  ctx.restore();
+ showTape?.();
  if(!stable)return;
  // Compact labels sit outside the grip rather than covering hold and hand contact.
  for(const item of f.contacts){const [x,y]=item.at,side=item.limb.startsWith('L')?-1:1,tx=Math.max(16,Math.min(584,x+side*22)),ty=Math.max(15,Math.min(395,y-14));
@@ -248,13 +266,13 @@ export const RULE_CHALLENGE_COUNT=topics.reduce((n,x)=>n+x.scenes.length,0);
 export function RulesLab(){
  const [zoom,setZoom]=useState(false);const [wallOnly,setWallOnly]=useState(false);const [topic,setTopic]=useState(0);const [scene,setScene]=useState(0);const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [guess,setGuess]=useState<boolean|null>(null);const [hint,setHint]=useState(false);const {progress,mark}=useLearningProgress();const completed=progress.rules||[];const header=useRef<HTMLDivElement>(null);
  const t=topics[topic],s=t.scenes[scene],f=s.frames[step];const canvas=useRef<HTMLCanvasElement>(null);
- const cache=useRef<{scene:string;wall:HTMLCanvasElement;scale:number}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
+ const cache=useRef<{scene:string;wall:HTMLCanvasElement;guide:HTMLCanvasElement;scale:number}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
  useEffect(()=>{const el=canvas.current;if(!el)return;const ctx=el.getContext('2d');if(!ctx)return;
   const scale=window.matchMedia('(max-width: 740px)').matches&&!zoom?1.5:2;
   const w=600*scale,h=410*scale;
   if(el.width!==w||el.height!==h){el.width=w;el.height=h}
-  if(cache.current?.scene!==s.id||cache.current.scale!==scale){const wall=document.createElement('canvas');wall.width=w;wall.height=h;const bg=wall.getContext('2d');if(!bg)return;bg.setTransform(scale,0,0,scale,0,0);drawWall(bg,s);cache.current={scene:s.id,wall,scale}}
-  const wall=cache.current.wall;const paint=(frame:Frame,stable=true)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wall,0,0);ctx.setTransform(scale,0,0,scale,0,0);if(!wallOnly)drawClimber(ctx,frame,stable)};
+  if(cache.current?.scene!==s.id||cache.current.scale!==scale){const wall=document.createElement('canvas');wall.width=w;wall.height=h;const bg=wall.getContext('2d');if(!bg)return;bg.setTransform(scale,0,0,scale,0,0);drawWall(bg,s);cache.current={scene:s.id,wall,guide:makeStartTapeGuide(wall,scale),scale}}
+  const {wall,guide}=cache.current;const paint=(frame:Frame,stable=true)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wall,0,0);ctx.setTransform(scale,0,0,scale,0,0);if(!wallOnly)drawClimber(ctx,frame,stable,()=>{ctx.drawImage(guide,0,0,600,410)})};
   const prior=previous.current;previous.current={scene:s.id,frame:f};let id=0;
   if(wallOnly||!playing||!prior||prior.scene!==s.id||prior.frame===f||window.matchMedia('(prefers-reduced-motion: reduce)').matches){paint(f);return}
   let start=0;const tick=(now:number)=>{if(!start)start=now;const t=Math.min(1,(now-start)/380),v=t*t*(3-2*t);
@@ -287,8 +305,8 @@ export function RulesLab(){
     <div className="rule-practice-grid">
      <div className="rule-visual">
       <div className="start-mark-toolbar"><span><i className="tape-key start-tape"/><strong>{startMarkDescription(s)}</strong></span><button type="button" className="outline" aria-pressed={wallOnly} onClick={()=>{setPlaying(false);setWallOnly(!wallOnly)}}>{wallOnly?"Show Climber":"Inspect Tape"}</button></div>
-      <div className={"rule-diagram "+(zoom?"zoomed":"")}><canvas ref={canvas} width={1200} height={820} role="img" aria-label={`${wallOnly?'Wall without climber.':f.description} ${startMarkDescription(s)} in green; the top is also green${s.noZone?'.':', and zone tape is magenta.'}`}/></div>
-    <div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===s.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===s.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next frame"><ChevronRight size={17}/></button><button className="outline reset-frame" onClick={()=>{setStep(0);setPlaying(false);setGuess(null)}} aria-label="Reset example"><RotateCcw size={16}/></button></div>
+      <div className={"rule-diagram "+(zoom?"zoomed":"")}><canvas ref={canvas} width={1200} height={820} role="img" aria-label={`${wallOnly?'Wall without climber.':f.description} ${startMarkDescription(s)} in green; the top is also green${s.noZone?'.':', and zone tape is magenta.'} Start tape remains highlighted through the climber for visibility.`}/></div>
+    <p className="start-tape-note">Start tape stays highlighted when behind the climber.</p><div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===s.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===s.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next frame"><ChevronRight size={17}/></button><button className="outline reset-frame" onClick={()=>{setStep(0);setPlaying(false);setGuess(null)}} aria-label="Reset example"><RotateCcw size={16}/></button></div>
      </div>
      <div className="rule-answer-panel">
     <p className="frame-caption">{f.description}</p>
