@@ -9,16 +9,16 @@ function ScoringWall({mode,active}:{mode:'host'|'usac';active:number}){
  useEffect(()=>{const el=canvas.current,ctx=el?.getContext('2d');if(!el||!ctx)return;
   ctx.setTransform(2,0,0,2,0,0);wallTerrain(ctx,1);
   const yellow='#e9bd23',up=FLASH_AXIS+Math.PI,down=FLASH_AXIS;
-  const entries:[number,number,number,number,number,HoldKind][]=[[5,262,291,25,17,'foot'],[10,365,197,47,29,'pinch'],[15,318,235,68,32,'blade'],[20,426,133,73,40,'scoop'],[25,511,52,90,54,'dual']];
+  const entries:[number,number,number,number,number,HoldKind][]=[[5,262,291,25,17,'foot'],[10,365,197,47,29,'pinchRail'],[15,318,235,68,32,'comma'],[20,426,133,73,40,'leaf'],[25,511,52,90,54,'wave']];
   // Start tape marks the two hands on the yellow hold, and both feet on the cyan volume.
   const hands=pairFlash(145,283,up,65),feet=pairFlash(147,342,down,35);hands.forEach(f=>flash(ctx,f));feet.forEach(f=>flash(ctx,f));
-  volume(ctx,[[110,356],[147,319],[174,354]],[147,342],tealVolume);
-  volume(ctx,[[208,356],[253,311],[280,357]],[238,334],tealVolume);
+  volume(ctx,[[110,356],[147,319],[174,354]],[147,342],tealVolume,'ridge');
+  volume(ctx,[[208,356],[253,311],[280,357]],[238,334],tealVolume,'truncated');
   volume(ctx,[[332,215],[363,158],[403,218]],[366,196],tealVolume);
-  volume(ctx,[[390,150],[411,89],[459,145]],[429,129],tealVolume);
-  volume(ctx,[[465,88],[521,19],[556,94]],[513,61],tealVolume);
-  volume(ctx,[[457,279],[493,231],[536,301]],[503,270],tealVolume);
-  hold(ctx,145,283,72,38,yellow,.45,'scoop');hold(ctx,208,319,39,20,yellow,-.3,'wedge');
+  volume(ctx,[[390,150],[411,89],[459,145]],[429,129],tealVolume,'ridge');
+  volume(ctx,[[465,88],[521,19],[556,94]],[513,61],tealVolume,'truncated');
+  volume(ctx,[[457,279],[493,231],[536,301]],[503,270],tealVolume,'ridge');
+  hold(ctx,145,283,72,38,yellow,.45,'pinchRail');hold(ctx,208,319,39,20,yellow,-.3,'wedge');
   hold(ctx,402,84,65,25,yellow,.85,'blade');hold(ctx,487,111,36,21,yellow,.5,'pinch');
   const startEnd=hands.map(f=>flashEnd(f));wallDisk(ctx,'START',[(startEnd[0][0]+startEnd[1][0])/2-4,(startEnd[0][1]+startEnd[1][1])/2-5],17);
   for(const [v,x,y,w,h,kind] of entries){
