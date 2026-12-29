@@ -1,5 +1,7 @@
 # Comp Finder
 
+**Live website:** [Comp Finder](https://track001.github.io/competition-finder/)
+
 A searchable hub for climbing competitions, helping athletes, families, and coaches find events, understand formats and eligibility, and plan by location and experience.
 
 ## Purpose
