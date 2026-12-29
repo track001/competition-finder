@@ -1,6 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {hold} from './HoldRender';
 import type {HoldKind} from './HoldRender';
+import {wallTerrain, volume, blueVolume, grayVolume, tealVolume, flash, flashEnd, pairFlash, wallDisk, FLASH_AXIS, ZONE_INK} from './CompetitionWall';
+import type {Flash} from './CompetitionWall';
 import {useLearningProgress,LessonMeter} from './LessonProgress';
 import {ChevronLeft,ChevronRight,CheckCircle2,XCircle,Play,Pause,RotateCcw,ExternalLink,ArrowRight,Lightbulb,BookOpen,ScanEye} from 'lucide-react';
 
@@ -11,7 +13,7 @@ const setting='https://usaclimbing.org/wp-content/uploads/2023/02/Bouldering-QE-
 type Point=[number,number];
 type Contact={limb:'LH'|'RH'|'LF'|'RF';at:Point;note?:string;free?:boolean};
 type Frame={title:string;description:string;contacts:Contact[];focus?:Point;motion?:'fall'|'reach'};
-type Scene={id:string;label:string;question:string;answer:boolean;explanation:string;source:'usac'|'ascl'|'setting'|'host';section:string;frames:Frame[];start?:'four'|'two'|'match'|'single'|'sharedfeet'|'volumeall'|'holdonvolume';noZone?:boolean;boundary?:'black'|'red';volume?:'open'|'matching'|'excluded'|'offcolor';scoring?:boolean};
+type Scene={id:string;label:string;question:string;answer:boolean;explanation:string;source:'usac'|'ascl'|'setting'|'host';section:string;frames:Frame[];start?:'four'|'two'|'match'|'single'|'sharedfeet'|'volumeall'|'holdonvolume';noZone?:boolean;boundary?:'black'|'red';volume?:'open'|'matching'|'excluded'|'offcolor';scoring?:boolean;mixed?:'holds'|'volumes'};
 type Topic={title:string;intro:string;rule:string;scenes:Scene[]};
 const startMarkCount=(s:Scene)=>s.start==='single'?1:s.start==='two'?2:4;
 const startMarkDescription=(s:Scene)=>s.start==='single'?'1 hand-start mark (matched hands)':s.start==='two'?'2 hand-start marks (unmarked feet)':'4 start marks (2 hands, 2 feet)';
@@ -39,10 +41,13 @@ const topics:Topic[]=[
  {id:'two',label:'Two-point start',start:'two',question:'At an ASCL event with only two marked hand starts, is this starting position allowed?',answer:true,explanation:'If ASCL has no marked foot starts, your feet can use the allowed wall or holds of your climb. Both feet must be off the mat and your hands steady on the marked start. This rule does not replace USA Climbing’s four-point start.',source:'ascl',section:'Section C.9',frames:[frame('Hands first','Both marked handholds are gripped, but the right foot is still on the mat.',[c('LH',p.a),c('RH',p.b),c('LF',p.c),c('RF',p.ground,'On mat')]),frame('Settle off the mat','One foot smears on the allowed wall, the other uses a blue foothold; then progress can begin.',[c('LH',p.a),c('RH',p.b),c('LF',[130,320],'Smear'),c('RF',p.d)],[130,320])]},
  {id:'twoWrong',label:'Two-point: off-route foot',start:'two',question:'If only handholds are marked, may a climber stand on a different-colored hold?',answer:false,explanation:'No. Having no marked footholds does not mean you can use holds from another climb. Check which holds and wall features are allowed.',source:'ascl',section:'Sections C.9 & C.11',frames:[frame('Hands on start','Both marked handholds are controlled.',[c('LH',p.a),c('RH',p.b),c('LF',p.c),c('RF',p.d)]),frame('Off-route foothold','The right foot uses an orange hold outside the blue problem.',[c('LH',p.a),c('RH',p.b),c('LF',p.c),c('RF',p.other,'Weight')],p.other)]}
  ]},
- {title:'Hold Colors',intro:'A blue boulder stays blue, even when holds from other climbs are within reach.',rule:'Most climbs use one color of hold, but some events use tape, numbers, or a separate wall section. Follow what the judge explains at the rules meeting. Zone tape marks a scoring hold, not another allowed color. You may be able to press your shoes against the bare wall (called smearing) if the rules allow it.',scenes:[
+ {title:'Hold Colors',intro:'Read the allowed colors, even when holds from other climbs are within reach.',rule:'Most climbs use one color of hold, but some events use tape, numbers, or a separate wall section. Follow what the judge explains at the rules meeting. Zone tape marks a scoring hold, not another allowed color. You may be able to press your shoes against the bare wall (called smearing) if the rules allow it.',scenes:[
  {id:'color',label:'On-color movement',question:'The climber skips a blue hold and reaches another blue hold. Is that allowed?',answer:true,explanation:'On a single-color climb, you can use the allowed holds in any order unless the rules say otherwise. You do not have to climb it the way the routesetter planned.',source:'usac',section:'Rule 1.9',frames:[ready,frame('Choose your own beta','The right hand reaches a blue hold while the feet stay on blue.',moving,p.f)]},
  {id:'offcolor',label:'Off-color hold',question:'Can the climber stand on an orange hold simply because it is easier to reach?',answer:false,explanation:'No. Using a hold from another color climb to support your weight is not allowed. Judges consider an accidental brush differently from using the hold for support.',source:'usac',section:'Rules 1.9, 1.14 & 8.1',frames:later('Support off route','The climber transfers weight to the orange foothold.',[...boundaryContacts,c('RF',p.other,'Weight')],p.other)},
  {id:'smear',label:'Plain-wall smear',question:'Is pressing a shoe against unrestricted plain wall permitted?',answer:true,explanation:'A smear uses friction against the permitted climbing surface rather than another route’s hold. Always observe boundary markings and any event-specific restrictions.',source:'setting',section:'Other considerations',frames:later('Use the surface','Right foot smears against unmarked wall, not the orange hold.',[...boundaryContacts,c('RF',p.wall,'Smear')],p.wall)}
+,
+ {id:'mixedHolds',label:'Two permitted hold colors',mixed:'holds',question:'The briefing says blue and yellow holds are on. Can the climber reach a yellow hold?',answer:true,explanation:'Yes. The event specifically includes both colors in this example. The orange and pink holds are still off route. Do not assume every competition uses this convention.',source:'host',section:'Illustrative mixed-color rule',frames:[ready,frame('Use both colors','The right hand reaches a yellow hold, while the other contacts stay on permitted blue and yellow holds.',moving,p.f)]},
+ {id:'mixedVolumes',label:'Yellow holds and cyan volumes',mixed:'volumes',volume:'open',question:'The briefing allows yellow holds and cyan volumes. May the athlete stand on a cyan volume?',answer:true,explanation:'Yes. The color of the allowed volumes can differ from the holds. Here the organizer explicitly permits both. Other events can restrict volumes, so listen to the briefing.',source:'host',section:'Illustrative mixed-color rule',frames:[frame('Establish','The hands use yellow starts and the feet use the marked cyan volumes.',four),frame('Gain height','She uses the scoring hold and the permitted cyan feature.',[...boundaryContacts,c('RF',p.vol,'Weight')],p.vol)]}
  ]},
  {title:'Volumes & Features',intro:'Volumes are larger shapes attached to the wall. They can become part of the allowed climbing surface, depending on the event.',rule:'Ask whether you can use every volume, only volumes with a hold from your climb, or some other rule. You can grip or stand on an allowed volume, but holds of another color attached to it are still not allowed. Do not assume corners (arêtes), exposed wall edges, or taped-off volumes are available.',scenes:[
  {id:'volOpen',label:'Untaped volume: all on',volume:'open',question:'The briefing states all unmarked volumes are on. May the athlete stand on this bare volume?',answer:true,explanation:'Yes, when the event explicitly includes the volume and no other boundary excludes it. Use the allowed volume itself; attached, unrelated holds are a separate question.',source:'setting',section:'Structures/volumes',frames:later('Use the volume','The foot weights the top face of the permitted gray volume.',[...boundaryContacts,c('RF',p.vol,'Weight')],p.vol)},
@@ -70,112 +75,72 @@ const topics:Topic[]=[
  ]}
 ];
 
-const palette={blue:'#2276a7',orange:'#c27632',navy:'#20394c',skin:'#bc845d',gray:'#607787'};
+const palette={blue:'#1688ba',yellow:'#e9b72a',orange:'#d67a31',navy:'#20394c'};
+const upper=FLASH_AXIS+Math.PI,lower=FLASH_AXIS;
+function startFlashes(s:Scene):Flash[]{
+ if(s.start==='volumeall')return [...pairFlash(212,191,upper,65),...pairFlash(284,327,lower,46)];
+ const shared=s.start==='match'||s.start==='single'||s.start==='holdonvolume';
+ const handFlashes=shared?(s.start==='single'?[{x:239,y:205,angle:upper,length:84}]:pairFlash(239,205,upper,84)):([{x:180,y:208,angle:upper,length:76},{x:320,y:211,angle:lower,length:75}]);
+ if(s.start==='single'||s.start==='two')return handFlashes;
+ return [...handFlashes,...(s.start==='sharedfeet'?pairFlash(245,329,lower,46):[{x:175,y:333,angle:lower,length:46},{x:310,y:329,angle:lower,length:48}])];
+}
 function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
- const W=600,H=410;ctx.clearRect(0,0,W,H);
- const wall=ctx.createLinearGradient(0,0,W,H);wall.addColorStop(0,'#eef0ee');wall.addColorStop(.55,'#dce4e7');wall.addColorStop(1,'#cbd5d9');ctx.fillStyle=wall;ctx.fillRect(0,0,580,378);
- ctx.fillStyle='#a8b8c1';ctx.fillRect(580,0,20,378);
- ctx.strokeStyle='#b9c6cc';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,100);ctx.lineTo(580,72);ctx.moveTo(105,0);ctx.lineTo(66,378);ctx.moveTo(395,0);ctx.lineTo(415,378);ctx.stroke();
- for(let x=35;x<580;x+=38)for(let y=25;y<378;y+=38){ctx.fillStyle='#f4f6f2';ctx.beginPath();ctx.arc(x,y+.45,1.9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#5a6c77';ctx.beginPath();ctx.arc(x,y,1.45,0,Math.PI*2);ctx.fill();ctx.fillStyle='#263e4a';ctx.beginPath();ctx.arc(x,y,.75,0,Math.PI*2);ctx.fill()}
- ctx.fillStyle='#a4b3bf';ctx.fillRect(0,378,W,32);ctx.strokeStyle='#758c9d';ctx.beginPath();ctx.moveTo(0,378);ctx.lineTo(W,378);ctx.stroke();
+ ctx.clearRect(0,0,600,410);wallTerrain(ctx,s.mixed?1:s.volume?2:s.boundary?3:0);
+ const blue=s.mixed==='volumes'?palette.yellow:palette.blue;
  if(s.boundary){ctx.fillStyle=s.boundary==='black'?'#17243525':'#bf37401c';ctx.fillRect(487,0,93,378);ctx.fillStyle=s.boundary==='black'?'#202a35':'#bc343c';ctx.fillRect(482,0,10,378)}
+ // Background volumes contribute real terrain, with no ambiguity in the
+ // examples that explicitly restrict volume use.
+
  if(s.volume){
-  ctx.fillStyle='#6f8490';ctx.beginPath();ctx.moveTo(400,276);ctx.lineTo(444,207);ctx.lineTo(486,276);ctx.closePath();ctx.fill();ctx.fillStyle='#a4b7bf';ctx.beginPath();ctx.moveTo(400,276);ctx.lineTo(444,207);ctx.lineTo(451,249);ctx.closePath();ctx.fill();ctx.fillStyle='#8a9ea9';ctx.beginPath();ctx.moveTo(444,207);ctx.lineTo(486,276);ctx.lineTo(451,249);ctx.closePath();ctx.fill();
-  if(s.volume==='matching'||s.volume==='offcolor')hold(ctx,468,264,25,15,s.volume==='matching'?palette.blue:palette.orange,.2,'crimp');
+  volume(ctx,[[400,276],[444,207],[486,276]],[451,249],s.mixed==='volumes'?tealVolume:grayVolume);
+  if(s.volume==='matching'||s.volume==='offcolor')hold(ctx,468,264,25,15,s.volume==='matching'?blue:palette.orange,.2,'crimp');
   if(s.volume==='excluded'){ctx.strokeStyle='#151e24';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(395,279);ctx.lineTo(444,201);ctx.lineTo(492,279);ctx.closePath();ctx.stroke()}
  }
- // Tape starts under objects, with equal-length visible, parallel flashes. Example green start/top, magenta zone.
- const startInk='#9cdb36',zoneInk='#d348b9';
- function tape(x:number,y:number,color:string,angle=0,length=50,width=10){
-  ctx.save();ctx.beginPath();ctx.rect(0,0,580,378);ctx.clip();ctx.translate(x,y);ctx.rotate(angle);
-  // A cloth flash is tucked behind the hold, not painted across it.
-  const half=width/2;
-  ctx.fillStyle='#26333e24';ctx.fillRect(-half+1,-4,width+1,length);
-  const tapeShade=ctx.createLinearGradient(-half,0,half,0);tapeShade.addColorStop(0,color);tapeShade.addColorStop(.65,color);tapeShade.addColorStop(1,color+'e9');
-  ctx.fillStyle=tapeShade;ctx.beginPath();ctx.moveTo(-half,-5);ctx.lineTo(half,-5);ctx.lineTo(half,length-4);ctx.lineTo(1,length-5);ctx.lineTo(-1,length-3);ctx.lineTo(-half,length-4);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=color===startInk?'#52791f':'#89226f';ctx.lineWidth=.85;ctx.stroke();ctx.restore()
+ if(s.start==='holdonvolume')volume(ctx,[[163,132],[314,136],[320,278],[170,267]],[246,220],grayVolume);
+ const marks=startFlashes(s);
+ for(const mark of marks)flash(ctx,mark);
+ if(s.mixed==='volumes'){
+  volume(ctx,[[143,343],[180,310],[207,346]],[182,338],tealVolume);
+  volume(ctx,[[278,340],[322,308],[337,345]],[309,336],tealVolume);
  }
+ const top:Flash={x:282,y:53,angle:upper,length:39},zone:Flash={x:452,y:155,angle:upper,length:51};
+ flash(ctx,top);if(!s.noZone)flash(ctx,zone,ZONE_INK);
  const sharedHands=s.start==='match'||s.start==='single'||s.start==='holdonvolume';
- if(s.start==='volumeall') {
-  // Mark the outer edges of the volume itself, not an attached hold.
-  tape(178,203,startInk,Math.PI/2,63);tape(312,203,startInk,-Math.PI/2,63);
-  tape(238,320,startInk,0,54);tape(252,320,startInk,0,54);
-  ctx.fillStyle='#32678b';ctx.beginPath();ctx.moveTo(173,188);ctx.lineTo(315,188);ctx.lineTo(335,328);ctx.lineTo(158,328);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#5289a6';ctx.beginPath();ctx.moveTo(173,188);ctx.lineTo(315,188);ctx.lineTo(246,259);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#28546c';ctx.beginPath();ctx.moveTo(315,188);ctx.lineTo(335,328);ctx.lineTo(246,259);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#6d9cb2';ctx.beginPath();ctx.moveTo(158,328);ctx.lineTo(246,259);ctx.lineTo(335,328);ctx.closePath();ctx.fill();
- } else {
-  if(s.start==='holdonvolume'){
-   ctx.fillStyle='#768b98';ctx.beginPath();ctx.moveTo(163,132);ctx.lineTo(314,136);ctx.lineTo(320,278);ctx.lineTo(170,267);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#a4b7bf';ctx.beginPath();ctx.moveTo(163,132);ctx.lineTo(314,136);ctx.lineTo(246,220);ctx.closePath();ctx.fill();
-   tape(232,205,startInk,Math.PI,62);tape(246,205,startInk,Math.PI,62);
-  } else if(sharedHands){
-   if(s.start==='single')tape(239,205,startInk,Math.PI,84);else {tape(232,205,startInk,Math.PI,84);tape(246,205,startInk,Math.PI,84);}
-  } else {
-   // The hand strips extend UP from the holds, not into the arms or torso.
-   // Two matching strips always remain visible even while the climber establishes.
-   // Later poses can put the torso over the vertical hand markings. Set
-   // these flashes at a fixed angle on that boulder, away from the motion,
-   // rather than moving a tape mark as the athlete climbs.
-   const laterStart=s.frames[0]===fromHigh;
-   const angle=s.id==='topSlap'||s.id==='zone'||s.id==='nozone'?Math.PI/3:
-    s.id==='zoneSlap'?Math.PI/3:laterStart?Math.PI/12:Math.PI;
-   const len=76;
-   tape(p.a[0],p.a[1],startInk,Math.PI,76);tape(p.b[0],p.b[1],startInk,angle,len);
-  }
-  if(s.start!=='single'&&s.start!=='two'){
-   if(s.start==='sharedfeet'){tape(238,329,startInk,0,44);tape(252,329,startInk,0,44);}
-   else {tape(p.c[0],p.c[1],startInk,0,41);tape(p.d[0],p.d[1],startInk,0,41);}
-  }
- }
- tape(p.t[0]-14,p.t[1],startInk,Math.PI/2,68);if(!s.noZone)tape(p.z[0]-8,p.z[1],zoneInk,Math.PI/2,66);
- const shapes:[Point,number,number,number,HoldKind][]=[[p.e,53,25,-.35,'crimp'],[p.f,75,45,.45,'sloper'],[p.z,70,42,-.22,'pocket'],[p.t,90,39,-.08,'rail'],[p.g,36,18,.15,'foot']];
- if(s.id==='edge')shapes.push([p.h,38,20,-.12,'foot']);
+ if(s.start==='volumeall')volume(ctx,[[173,188],[315,188],[335,328],[158,328]],[246,259],blueVolume);
+ const shapes:[Point,number,number,number,HoldKind][]=[
+  [p.e,59,27,-.35,'blade'],[p.f,87,48,.45,'dual'],[p.z,76,52,-.22,'scoop'],
+  [p.t,103,49,-.09,'rail'],[p.g,38,23,.15,'wedge']];
+ if(s.id==='edge')shapes.push([p.h,39,23,-.12,'wedge']);
  if(s.start!=='volumeall'){
-  if(s.start==='sharedfeet')shapes.push([[245,329],108,29,0,'rail']);else shapes.push([p.c,34,20,-.08,'foot'],[p.d,35,17,.12,'foot']);
-  if(sharedHands)shapes.push([[239,205],106,38,.02,'jug']);else shapes.push([p.a,58,44,.32,'pinch'],[p.b,64,38,-.24,'jug']);
+  if(s.start==='sharedfeet')shapes.push([[245,329],108,29,0,'rail']);
+  else if(s.mixed!=='volumes')shapes.push([p.c,36,20,-.08,'wedge'],[p.d,37,19,.12,'foot']);
+  if(sharedHands)shapes.push([[239,205],109,45,.02,'scoop']);
+  else shapes.push([p.a,65,47,.32,'dual'],[p.b,72,43,-.24,'scoop']);
  }
- for(const [at,w,h,ang,kind] of shapes)hold(ctx,...at,w,h,palette.blue,ang,kind);
- hold(ctx,...p.other,39,19,palette.orange,-.18,'foot');hold(ctx,85,240,75,47,palette.orange,.3,'macro');hold(ctx,520,67,44,31,palette.orange,.12,'pinch');
- if(s.boundary)hold(ctx,535,300,46,22,palette.blue,.1,'crimp');
- // T-nut and wall edge examples are deliberately distinct from handholds.
+ for(const [at,w,h,ang,kind] of shapes)hold(ctx,...at,w,h,s.mixed==='holds'&&(at===p.f||at===p.b||at===p.d||at===p.t)?palette.yellow:blue,ang,kind);
+ hold(ctx,...p.other,39,19,palette.orange,-.18,'wedge');
+ hold(ctx,79,238,76,51,palette.orange,.3,'scoop');hold(ctx,520,67,45,31,'#dc4481',.12,'pinch');hold(ctx,52,112,38,24,'#dc4481',-.5,'blade');
+ if(s.boundary)hold(ctx,535,300,46,22,blue,.1,'crimp');
  if(s.id==='tnut'){ctx.fillStyle='#506572';ctx.beginPath();ctx.arc(...p.tnut,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17232e';ctx.beginPath();ctx.arc(...p.tnut,4,0,Math.PI*2);ctx.fill()}
- const label=(txt:string,x:number,y:number,align:CanvasTextAlign='left')=>{ctx.font='700 11px system-ui, sans-serif';ctx.textAlign=align;ctx.fillStyle='#344a5a';ctx.fillText(txt,x,y)};
- // Tags sit at the exposed end of the tape. Leader lines touch the actual
- // feature, never an unrelated jug or the middle of a climber's body.
+ const label=(txt:string,x:number,y:number,align:CanvasTextAlign='left')=>{ctx.font='800 11px system-ui, sans-serif';ctx.textAlign=align;ctx.fillStyle='#263c45';ctx.fillText(txt,x,y)};
  const tag=(txt:string,anchor:Point,tx:number,ty:number,ink:string)=>{
   ctx.font='800 11px system-ui';const width=ctx.measureText(txt).width+13;
   ctx.strokeStyle=ink;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(...anchor);ctx.lineTo(tx+width/2,ty+9);ctx.stroke();
   ctx.fillStyle='#f9fcfd';ctx.strokeStyle=ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(tx,ty,width,20,3);ctx.fill();ctx.stroke();ctx.textAlign='left';ctx.fillStyle='#1c3447';ctx.fillText(txt,tx+6,ty+14)
  };
- tag('TOP',[237,55],181,45,'#639f21');
- if(!s.noZone)tag('ZONE',[366,175],307,165,'#b92a92');else label('NO ZONE MARKED',430,144,'center');
- label('MAT',24,398);
+ wallDisk(ctx,'TOP',flashEnd(top),14);
+ if(!s.noZone)wallDisk(ctx,'ZONE',flashEnd(zone),15);else label('NO ZONE MARKED',435,115,'center');
+ // A round placard is attached at the ends of the paired start flashes.
+ if(sharedHands){const first=marks[0],end=flashEnd(first);const second=marks.length>1&&s.start!=='single'?flashEnd(marks[1]):end;wallDisk(ctx,'START',[(end[0]+second[0])/2-6,(end[1]+second[1])/2-8],16)}
+ label('MAT',22,398);
  if(s.boundary){tag(s.boundary==='black'?'BLACK TAPE':'RED TAPE',[487,28],497,14,s.boundary==='black'?'#202a35':'#bc343c');label(s.boundary==='black'?'WALL + HOLDS OFF':'HOLDS OFF',529,52,'center');if(s.boundary==='red')label('Bare wall allowed',533,65,'center')}
  label(s.start==='two'?'2 HAND START MARKS':s.start==='single'?'ONE MATCHED START':'4 START MARKS',20,26);
+ if(s.mixed) label(s.mixed==='holds'?'BLUE + YELLOW ON':'YELLOW + CYAN VOLUMES ON',20,42);
  if(s.volume)tag(s.volume==='excluded'?'VOLUME OFF':'VOLUME',[470,277],491,286,s.volume==='excluded'?'#181f25':'#617b89');
  if(s.start==='volumeall')tag('START VOLUME',[326,273],360,269,'#639f21');
  if(s.start==='holdonvolume')tag('BASE VOLUME',[310,254],344,263,'#617b89');
-
 }
-// Cache a translucent guide from the exposed start tape only. The actual tape
-// is still painted behind each hold/volume. In an instructional diagram, the
-// guide lets a learner follow the marked starts through a passing limb without
-// covering the climber's contact markers or changing the placement of any tape.
-function makeStartTapeGuide(wall:HTMLCanvasElement,scale:number){
- const guide=document.createElement('canvas');guide.width=wall.width;guide.height=wall.height;
- const source=wall.getContext('2d'),target=guide.getContext('2d');if(!source||!target)return guide;
- const data=source.getImageData(0,0,wall.width,wall.height),pixels=data.data;
- for(let i=0;i<pixels.length;i+=4){
-  const y=Math.floor(i/4/wall.width)/scale;
-  const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-  // The top is in a separate part of the wall. Exclude it, the magenta
-  // zone, other labels, and the holds themselves from the visibility guide.
-  pixels[i+3]=y>=112&&y<378&&g>170&&g>r+25&&b<105&&r>95&&r<205?224:0;
- }
- target.putImageData(data,0,0);return guide;
-}
-function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true,showTape?:()=>void){
+function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
  const get=(n:Contact['limb'])=>f.contacts.find(c=>c.limb===n)!.at;
  const lh=get('LH'),rh=get('RH'),lf=get('LF'),rf=get('RF');
  const avg=(a:Point,b:Point):Point=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -227,10 +192,11 @@ function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true,showTape?:
  const le=joint(ls,lh,44,45,-1,false),re=joint(rs,rh,44,45,1,false),lk=joint(lp,lf,50,48,-1,true),rk=joint(rp,rf,50,48,1,true);
  const stroke=(points:Point[],ink:string,w:number)=>{ctx.strokeStyle=ink;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.stroke()};
  const ellipse=(p:Point,rx:number,ry:number,fill:string,angle=0)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(p[0],p[1],rx,ry,angle,0,Math.PI*2);ctx.fill()};
- const taper=(u:Point,v:Point,wa:number,wb:number,fill:string)=>{const dx=v[0]-u[0],dy=v[1]-u[1],d=Math.max(1,Math.hypot(dx,dy)),nx=dy/d,ny=-dx/d;
+ const taper=(u:Point,v:Point,wa:number,wb:number,fill:string|CanvasGradient)=>{const dx=v[0]-u[0],dy=v[1]-u[1],d=Math.max(1,Math.hypot(dx,dy)),nx=dy/d,ny=-dx/d;
   ctx.beginPath();ctx.moveTo(u[0]+nx*wa,u[1]+ny*wa);ctx.lineTo(v[0]+nx*wb,v[1]+ny*wb);ctx.quadraticCurveTo(v[0]+dx/d*wb,v[1]+dy/d*wb,v[0]-nx*wb,v[1]-ny*wb);ctx.lineTo(u[0]-nx*wa,u[1]-ny*wa);ctx.quadraticCurveTo(u[0]-dx/d*wa,u[1]-dy/d*wa,u[0]+nx*wa,u[1]+ny*wa);ctx.closePath();ctx.fillStyle=fill;ctx.fill()};
- const leg=(h:Point,k:Point,f:Point)=>{stroke([h,k,f],'#26354a',13);taper(h,k,8.7,6.1,'#425268');ellipse(k,6.2,6.2,'#34445c');taper(k,f,6,4.3,'#35465c');const dx=f[0]-k[0],dy=f[1]-k[1],angle=Math.atan2(dy,dx)-Math.PI/2;ctx.save();ctx.translate(f[0],f[1]);ctx.rotate(angle);ctx.fillStyle='#172b3b';ctx.beginPath();ctx.moveTo(-4.7,-7.5);ctx.quadraticCurveTo(-7,1,-5,6);ctx.quadraticCurveTo(0,10,5,6);ctx.quadraticCurveTo(6,0,3.9,-7.5);ctx.closePath();ctx.fill();ctx.strokeStyle='#80a3ba';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(4,-3);ctx.stroke();ctx.restore()};
- const arm=(s:Point,e:Point,h:Point)=>{stroke([s,e,h],'#895e4b',10);taper(s,e,6.7,4.7,'#c88e70');ellipse(e,4.8,4.8,'#c58b6c');taper(e,h,5,3.4,'#d6a887');ellipse(h,5.8,5.1,'#d9ac8c',a);};
+ const limbShade=(u:Point,v:Point,rad:number,colors:string[])=>{const d=Math.max(1,Math.hypot(v[0]-u[0],v[1]-u[1])),nx=(v[1]-u[1])/d,ny=(u[0]-v[0])/d,g=ctx.createLinearGradient(u[0]-nx*rad,u[1]-ny*rad,u[0]+nx*rad,u[1]+ny*rad);g.addColorStop(0,colors[0]);g.addColorStop(.43,colors[1]);g.addColorStop(1,colors[2]);return g};
+ const leg=(h:Point,k:Point,f:Point)=>{stroke([h,k,f],'#26354a',13);taper(h,k,8.7,6.1,limbShade(h,k,9,['#263547','#58687a','#303d50']));ellipse(k,6.2,6.2,'#34445c');taper(k,f,6,4.3,limbShade(k,f,6,['#27384c','#516277','#2c3c50']));const dx=f[0]-k[0],dy=f[1]-k[1],angle=Math.atan2(dy,dx)-Math.PI/2;ctx.save();ctx.translate(f[0],f[1]);ctx.rotate(angle);ctx.fillStyle='#172b3b';ctx.beginPath();ctx.moveTo(-4.7,-7.5);ctx.quadraticCurveTo(-7,1,-5,6);ctx.quadraticCurveTo(0,10,5,6);ctx.quadraticCurveTo(6,0,3.9,-7.5);ctx.closePath();ctx.fill();ctx.strokeStyle='#80a3ba';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(4,-3);ctx.stroke();ctx.restore()};
+ const arm=(s:Point,e:Point,h:Point)=>{stroke([s,e,h],'#895e4b',10);taper(s,e,6.7,4.7,limbShade(s,e,7,['#9a684f','#e1b194','#b1785e']));ellipse(e,4.8,4.8,'#c58b6c');taper(e,h,5,3.4,limbShade(e,h,5,['#ad765a','#ecc2a3','#b67d63']));ellipse(h,5.8,5.1,'#d9ac8c',a);};
  ctx.save();
  leg(lp,lk,lf);leg(rp,rk,rf);arm(ls,le,lh);arm(rs,re,rh);
  // Pelvis, tapered athletic tank, shoulder/neck, then hair. Body proportions stay constant.
@@ -254,7 +220,6 @@ function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true,showTape?:
  stroke([off(head,11,-6),off(head,5,-9),off(head,-4,-7)],'#62505a',1);
  stroke([off(head,10,5),off(head,2,7),off(head,-6,3)],'#50404b',.9);
  ctx.restore();
- showTape?.();
  if(!stable)return;
  // Compact labels sit outside the grip rather than covering hold and hand contact.
  for(const item of f.contacts){const [x,y]=item.at,side=item.limb.startsWith('L')?-1:1,tx=Math.max(16,Math.min(584,x+side*22)),ty=Math.max(15,Math.min(395,y-14));
@@ -273,13 +238,13 @@ export const RULE_CHALLENGE_COUNT=topics.reduce((n,x)=>n+x.scenes.length,0);
 export function RulesLab(){
  const [zoom,setZoom]=useState(false);const [wallOnly,setWallOnly]=useState(false);const [topic,setTopic]=useState(0);const [scene,setScene]=useState(0);const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [guess,setGuess]=useState<boolean|null>(null);const [hint,setHint]=useState(false);const {progress,mark}=useLearningProgress();const completed=progress.rules||[];const header=useRef<HTMLDivElement>(null);
  const t=topics[topic],s=t.scenes[scene],f=s.frames[step];const canvas=useRef<HTMLCanvasElement>(null);
- const cache=useRef<{scene:string;wall:HTMLCanvasElement;guide:HTMLCanvasElement;scale:number}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
+ const cache=useRef<{scene:string;wall:HTMLCanvasElement;scale:number}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
  useEffect(()=>{const el=canvas.current;if(!el)return;const ctx=el.getContext('2d');if(!ctx)return;
   const scale=window.matchMedia('(max-width: 740px)').matches&&!zoom?1.5:2;
   const w=600*scale,h=410*scale;
   if(el.width!==w||el.height!==h){el.width=w;el.height=h}
-  if(cache.current?.scene!==s.id||cache.current.scale!==scale){const wall=document.createElement('canvas');wall.width=w;wall.height=h;const bg=wall.getContext('2d');if(!bg)return;bg.setTransform(scale,0,0,scale,0,0);drawWall(bg,s);cache.current={scene:s.id,wall,guide:makeStartTapeGuide(wall,scale),scale}}
-  const {wall,guide}=cache.current;const paint=(frame:Frame,stable=true)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wall,0,0);ctx.setTransform(scale,0,0,scale,0,0);if(!wallOnly)drawClimber(ctx,frame,stable,()=>{ctx.drawImage(guide,0,0,600,410)})};
+  if(cache.current?.scene!==s.id||cache.current.scale!==scale){const wall=document.createElement('canvas');wall.width=w;wall.height=h;const bg=wall.getContext('2d');if(!bg)return;bg.setTransform(scale,0,0,scale,0,0);drawWall(bg,s);cache.current={scene:s.id,wall,scale}}
+  const {wall}=cache.current;const paint=(frame:Frame,stable=true)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wall,0,0);ctx.setTransform(scale,0,0,scale,0,0);if(!wallOnly)drawClimber(ctx,frame,stable)};
   const prior=previous.current;previous.current={scene:s.id,frame:f};let id=0;
   if(wallOnly||!playing||!prior||prior.scene!==s.id||prior.frame===f||window.matchMedia('(prefers-reduced-motion: reduce)').matches){paint(f);return}
   let start=0;const tick=(now:number)=>{if(!start)start=now;const t=Math.min(1,(now-start)/380),v=t*t*(3-2*t);
@@ -312,8 +277,8 @@ export function RulesLab(){
     <div className="rule-practice-grid">
      <div className="rule-visual">
       <div className="start-mark-toolbar"><span><i className="tape-key start-tape"/><strong>{startMarkDescription(s)}</strong></span><button type="button" className="outline" aria-pressed={wallOnly} onClick={()=>{setPlaying(false);setWallOnly(!wallOnly)}}>{wallOnly?"Show Climber":"Inspect Tape"}</button></div>
-      <div className={"rule-diagram "+(zoom?"zoomed":"")}><canvas ref={canvas} width={1200} height={820} role="img" aria-label={`${wallOnly?'Wall without climber.':f.description} ${startMarkDescription(s)} in green; the top is also green${s.noZone?'.':', and zone tape is magenta.'} Start tape remains highlighted through the climber for visibility.`}/></div>
-    <p className="start-tape-note">Start tape stays highlighted when behind the climber.</p><div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===s.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===s.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next frame"><ChevronRight size={17}/></button><button className="outline reset-frame" onClick={()=>{setStep(0);setPlaying(false);setGuess(null)}} aria-label="Reset example"><RotateCcw size={16}/></button></div>
+      <div className={"rule-diagram "+(zoom?"zoomed":"")}><canvas ref={canvas} width={1200} height={820} role="img" aria-label={`${wallOnly?'Wall without climber.':f.description} ${startMarkDescription(s)} in green; the top is also green${s.noZone?'.':', and zone tape is magenta.'} Tape is on the wall behind the athlete.`}/></div>
+    <p className="start-tape-note">Tape stays on the wall behind the climber. Use Inspect Tape to see any covered markings.</p><div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===s.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===s.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next frame"><ChevronRight size={17}/></button><button className="outline reset-frame" onClick={()=>{setStep(0);setPlaying(false);setGuess(null)}} aria-label="Reset example"><RotateCcw size={16}/></button></div>
      </div>
      <div className="rule-answer-panel">
     <p className="frame-caption">{f.description}</p>
@@ -325,7 +290,7 @@ export function RulesLab(){
      </div>
     </div>
     <details className="rule-diagram-details" open={zoom||undefined}><summary>Diagram tools, markings &amp; frames</summary>
-    <div className="diagram-tools"><button className="outline" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?"Fit diagram":"Enlarge diagram"}</button>{zoom&&<span>Scroll across the diagram to see the details.</span>}</div>    <div className="rule-key"><span><i className="hold-key blue"/>Your climb</span><span><i className="hold-key orange"/>Other climb</span><span><i className="tape-key start-tape"/>Start / top tape ({startMarkCount(s)} start marks)</span>{!s.noZone&&<span><i className="tape-key zone-tape"/>Zone tape</span>}<span><i className="contact-key"/>Contact</span>{s.boundary&&<span><i className="tape-key" style={{background:s.boundary==='black'?'#202a35':'#bc343c'}}/>{s.boundary==='black'?'Black: no wall or holds past line':'Red: no holds or marked features past line'}</span>}</div>
+    <div className="diagram-tools"><button className="outline" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?"Fit diagram":"Enlarge diagram"}</button>{zoom&&<span>Scroll across the diagram to see the details.</span>}</div>    <div className="rule-key"><span><i className="hold-key blue" style={s.mixed==='volumes'?{background:palette.yellow}:undefined}/>{s.mixed==='volumes'?'Yellow holds':'Blue holds'}</span>{s.mixed&&<span><i className="hold-key" style={{background:s.mixed==='holds'?palette.yellow:'#3bb1be'}}/>{s.mixed==='holds'?'Yellow holds allowed':'Cyan volumes allowed'}</span>}<span><i className="hold-key orange"/>Other climb (orange or pink)</span><span><i className="tape-key start-tape"/>Start / top tape ({startMarkCount(s)} start marks)</span>{!s.noZone&&<span><i className="tape-key zone-tape"/>Zone tape</span>}<span><i className="contact-key"/>Contact</span>{s.boundary&&<span><i className="tape-key" style={{background:s.boundary==='black'?'#202a35':'#bc343c'}}/>{s.boundary==='black'?'Black: no wall or holds past line':'Red: no holds or marked features past line'}</span>}</div>
     <div className="frame-dots">{s.frames.map((x,i)=><button key={x.title} className={i===step?'current':''} onClick={()=>{setPlaying(false);setStep(i)}} aria-pressed={i===step}>{i+1}. {x.title}</button>)}</div>
     </details>
    </div>

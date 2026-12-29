@@ -27,3 +27,9 @@
 .gym-training-link svg{vertical-align:middle}
 @media(max-width:780px){.board-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.board-app-grid{grid-template-columns:1fr}.board-app-card{padding:10px}.board-recommendation{padding:11px;gap:8px}}
+.board-local-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.board-recommendation .board-local-grid a{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;text-decoration:none;padding:10px;background:#fffaf0;border:1px solid #d8c393;border-radius:8px;overflow-wrap:anywhere}
+.board-local-grid a strong{display:flex;align-items:center;flex-wrap:wrap;gap:5px;color:#284868}
+.board-local-grid a span,.board-local-grid a small{font-weight:500;line-height:1.4;color:#585348;font-size:12px}
+.board-local-grid a:hover{border-color:#95702e;background:#fff}
+@media(max-width:700px){.board-local-grid{grid-template-columns:1fr}}
