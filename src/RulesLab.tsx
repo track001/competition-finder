@@ -78,6 +78,10 @@ const topics:Topic[]=[
 const palette={blue:'#1688ba',yellow:'#e9b72a',orange:'#d67a31',navy:'#20394c'};
 const upper=FLASH_AXIS+Math.PI,lower=FLASH_AXIS;
 function startFlashes(s:Scene):Flash[]{
+ // Keep the markings anchored to the wall and clear of the moving limbs.
+ if(s.id==='zoneSlap')return [{x:180,y:208,angle:upper,length:76},{x:329,y:201,angle:lower,length:88},{x:170,y:328,angle:upper,length:60},{x:310,y:329,angle:lower,length:48}];
+ if(s.id==='mixedVolumes')return [{x:180,y:208,angle:upper,length:76},{x:275,y:198,angle:upper,length:95},{x:175,y:333,angle:lower,length:46},{x:310,y:329,angle:lower,length:48}];
+ if(s.id==='match')return [...pairFlash(249,205,upper,94),{x:175,y:333,angle:lower,length:46},{x:310,y:329,angle:lower,length:48}];
  if(s.start==='volumeall')return [...pairFlash(212,191,upper,65),...pairFlash(284,327,lower,46)];
  const shared=s.start==='match'||s.start==='single'||s.start==='holdonvolume';
  const handFlashes=shared?(s.start==='single'?[{x:239,y:205,angle:upper,length:84}]:pairFlash(239,205,upper,84)):([{x:180,y:208,angle:upper,length:76},{x:320,y:211,angle:lower,length:75}]);
@@ -109,7 +113,8 @@ function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
  if(s.start==='volumeall')volume(ctx,[[173,188],[315,188],[335,328],[158,328]],[246,259],blueVolume);
  const shapes:[Point,number,number,number,HoldKind][]=[
   [p.e,59,27,-.35,'blade'],[p.f,87,48,.45,'dual'],[p.z,76,52,-.22,'scoop'],
-  [p.t,103,49,-.09,'rail'],[p.g,38,23,.15,'wedge']];
+  [p.t,103,49,-.09,'rail']];
+ if(s.id!=='zoneSlap')shapes.push([p.g,38,23,.15,'wedge']);
  if(s.id==='edge')shapes.push([p.h,39,23,-.12,'wedge']);
  if(s.start!=='volumeall'){
   if(s.start==='sharedfeet')shapes.push([[245,329],108,29,0,'rail']);
