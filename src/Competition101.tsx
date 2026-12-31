@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {BookOpen,ScanEye,PlayCircle,BrainCircuit,Mountain,Target,Users,CalendarDays,ArrowRight,ChevronDown,CheckCircle2,RotateCcw,Lightbulb} from 'lucide-react';
 import {LearningProgressProvider,useLearningProgress,LessonMeter,ChallengeDeck,type QuickQuestion} from './LessonProgress';
 import {RulesLab,MovementPreview,RULE_CHALLENGE_COUNT} from './RulesLab';
+import {ROUTE_READING_COUNT} from './RouteReading';
 import {RoundStrategy,ChooseCategory,STRATEGY_CHALLENGE_COUNT} from './RoundStrategy';
 import {RoutesettingGuide} from './RoutesettingGuide';
 import {DisciplineGuide} from './DisciplineGuide';
@@ -37,7 +38,7 @@ const units=[
  {id:'rules',name:'Make a Judge’s Call',description:'Study the wall and decide whether the attempt counts.',icon:ScanEye,total:RULE_CHALLENGE_COUNT,color:'blue',heading:'Rules of the Wall',sub:'Starts, holds, tape, volumes, legal movement, and scoring holds.'},
  {id:'strategy',name:'Make a Round Decision',description:'Manage your time, energy, and attempts.',icon:BrainCircuit,total:STRATEGY_CHALLENGE_COUNT,color:'plum',heading:'How to Approach a Round',sub:'Decisions, time management, and adjusting your plan.'},
  {id:'formats',name:'Explore Competition Formats',description:'Preview a round and try scoring examples.',icon:PlayCircle,total:formatQuestions.length,color:'orange',heading:'Competition Formats',sub:'Redpoint, flash, onsight, and multi-zone scoring.'},
- {id:'movement',name:'Read the Movement',description:'Work out what the routesetter is testing.',icon:Target,total:movementQuestions.length,color:'pink',heading:'Climbing Styles & Routesetting',sub:'Movement, gym climbing, competition climbing, and outdoor climbing.'},
+ {id:'movement',name:'Read the Movement',description:'Choose your next hand or foot placement.',icon:Target,total:movementQuestions.length+ROUTE_READING_COUNT,color:'pink',heading:'Climbing Styles & Routesetting',sub:'Movement, gym climbing, competition climbing, and outdoor climbing.'},
  {id:'disciplines',name:'Know the Disciplines',description:'Compare bouldering, roped climbing, and speed.',icon:Mountain,total:disciplineQuestions.length,color:'indigo',heading:'Disciplines & Climbing Basics',sub:'Wall heights, scoring, belaying, and grades.'},
  {id:'category',name:'Choose Your Category',description:'Find a category that reflects your typical climbing.',icon:Users,total:categoryQuestions.length,color:'gold',heading:'Choosing a Competition Category',sub:'Age, flash grade, experience, and competition conditions.'},
  {id:'membership',name:'Check Who Can Enter',description:'Practice choosing the right event and registration.',icon:CalendarDays,total:membershipQuestions.length,color:'teal',heading:'Age Categories and Memberships',sub:'2026–27 season and organizer requirements.'}
