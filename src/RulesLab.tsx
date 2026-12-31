@@ -3,6 +3,7 @@ import {hold} from './HoldRender';
 import type {HoldKind} from './HoldRender';
 import {wallTerrain, volume, blueVolume, grayVolume, tealVolume, orangeVolume, pinkVolume, flash, flashEnd, pairFlash, wallDisk, FLASH_AXIS, ZONE_INK} from './CompetitionWall';
 import type {Flash} from './CompetitionWall';
+import {competitionProblems,drawProblem,type Problem,type Frame,type Point,type Contact} from './CompetitionProblems';
 import {useLearningProgress,LessonMeter} from './LessonProgress';
 import {ChevronLeft,ChevronRight,CheckCircle2,XCircle,Play,Pause,RotateCcw,ExternalLink,ArrowRight,Lightbulb,BookOpen,ScanEye} from 'lucide-react';
 
@@ -10,10 +11,7 @@ const rulebook='https://usaclimbing.org/wp-content/uploads/2026/09/USA_Climbing_
 const policies='https://usaclimbing.org/about/resources/policies/';
 const ascl='https://climbtheleague.org/rules/';
 const setting='https://usaclimbing.org/wp-content/uploads/2023/02/Bouldering-QE-Setting-Guidelines-working.docx.pdf';
-type Point=[number,number];
-type Contact={limb:'LH'|'RH'|'LF'|'RF';at:Point;note?:string;free?:boolean};
-type Frame={title:string;description:string;contacts:Contact[];focus?:Point;motion?:'fall'|'reach'};
-type Scene={id:string;label:string;question:string;answer:boolean;explanation:string;source:'usac'|'ascl'|'setting'|'host';section:string;frames:Frame[];start?:'four'|'two'|'match'|'single'|'sharedfeet'|'volumeall'|'holdonvolume';noZone?:boolean;boundary?:'black'|'red';volume?:'open'|'matching'|'excluded'|'offcolor';scoring?:boolean;mixed?:'holds'|'volumes';full?:boolean};
+type Scene={id:string;label:string;question:string;answer:boolean;explanation:string;source:'usac'|'ascl'|'setting'|'host';section:string;frames:Frame[];start?:'four'|'two'|'match'|'single'|'sharedfeet'|'volumeall'|'holdonvolume';noZone?:boolean;boundary?:'black'|'red';volume?:'open'|'matching'|'excluded'|'offcolor';scoring?:boolean;mixed?:'holds'|'volumes';full?:boolean;problem?:Problem};
 type Topic={title:string;intro:string;rule:string;scenes:Scene[]};
 const startMarkCount=(s:Scene)=>s.start==='single'?1:s.start==='two'?2:4;
 const startMarkDescription=(s:Scene)=>s.start==='single'?'1 hand-start mark (matched hands)':s.start==='two'?'2 hand-start marks (unmarked feet)':'4 start marks (2 hands, 2 feet)';
@@ -29,25 +27,6 @@ const boundaryContacts=[c('LH',p.f),c('RH',p.z),c('LF',p.b)];
 const controlledZone=frame('Secure the zone','She shifts her weight right and controls the marked zone with her right hand before trying the next move.',zoneContacts,p.z);
 const fromHigh=frame('Climb','The climber started correctly and is moving up the blue climb.',high);
 const later=(title:string,description:string,contacts:Contact[],focus?:Point,motion?:Frame['motion'])=>[fromHigh,frame(title,description,contacts,focus,motion)];
-// A whole-boulder preview starts on precisely the chosen layout, secures the
-// zone, then shows both hands in control of the finish. The wall never changes.
-function fullAscent(start:Scene['start']='four',mixed?:Scene['mixed']):Frame[]{
- const lh:Point=start==='match'?[219,205]:start==='volumeall'?[204,210]:p.a;
- const rh:Point=start==='match'?[259,205]:start==='volumeall'?[289,210]:p.b;
- const lf:Point=start==='sharedfeet'?[220,329]:start==='volumeall'?[191,314]:p.c;
- const rf:Point=start==='sharedfeet'?[270,329]:start==='volumeall'?[299,314]:p.d;
- const highFoot:Point=start==='match'?[235,205]:start==='volumeall'?[280,221]:p.b;
- const zoneFoot=mixed==='volumes'?p.vol:p.g;
- const pose=(left:Point,right:Point,leftFoot:Point,rightFoot:Point,note?:string)=>[c('LH',left),c('RH',right,note),c('LF',leftFoot),c('RF',rightFoot)];
- return [
-  frame('Establish all four marks','First, get steady with both hands and feet on the four designated start marks.',pose(lh,rh,lf,rf)),
-  frame('First hand move','She reaches the next on-route grip after establishing the start.',pose(lh,p.f,lf,rf),p.f),
-  frame('Bring the feet up','She brings her left hand onto the broad upper grip and finds a permitted foothold with her right foot.',pose([335,125],[365,125],lf,zoneFoot),p.f),
-  frame('Control the zone','She controls the marked zone with her right hand and gets steady with a higher left foot.',pose(p.f,p.z,highFoot,zoneFoot,'Control'),p.z),
-  frame('Reach the finish','With zone credit secured, she reaches the finish with her left hand.',pose([290,55],p.z,highFoot,zoneFoot),p.t),
-  frame('Match the top','Both hands touch the marked finish independently, with clear control.',pose([290,55],[340,55],highFoot,p.f,'Control'),p.t)
- ];
-}
 const topics:Topic[]=[
  {title:'Starting Positions',intro:'Read the markings before you pull on. Get steady on the marked starting holds before your first move.',rule:'Count the strips of tape, not the number of holds. USA Climbing marks four starting points (two hands and two feet). Multiple strips may mark one hold or one volume (a large shape attached to the wall). Two parallel strips next to each other on a low hold typically mark a shared foothold for both feet; the same paired markings on a handhold can indicate a matched hand start. The tape identifies what to use, not exactly where your fingers or toes go. At ASCL and some citizens events, only the hand placement is marked. Both hands may start on one large hold, and feet may use any permitted surface if the rules allow. Get both hands and both feet steady off the mat before moving. In USA Climbing events, start and finish tape use the same color, and zone tape uses a different color. Colors can vary at other events.',scenes:[
  {id:'four',label:'Four-point start',start:'four',question:'Would this start be accepted?',answer:true,explanation:'Both hands and feet are steady on the marked starting points before the climber moves. There may be fewer than four separate holds.',source:'usac',section:'Rules 1.12 & 7.5',frames:[ready,frame('First move','Right hand leaves the starting hold only after the stable starting position.',moving,p.f)]},
@@ -85,16 +64,16 @@ const topics:Topic[]=[
  {id:'tnut',label:'Finger in a T-nut',question:'Can the athlete pull on a finger inserted into an empty wall mounting hole?',answer:false,explanation:'No. USA Climbing Rule 8.1(E) prohibits gaining advantage with hands in unused T-nut holes; ASCL separately prohibits fingers in T-nut holes and bolt hangers. A shoe smearing across the wall is not the same as deliberately using hardware with your hand.',source:'usac',section:'Rule 8.1(E); ASCL B.7',frames:later('Pull on wall hardware','Right hand hooks an empty threaded hole for leverage.',[c('LH',p.z),c('RH',p.tnut,'T-nut'),c('LF',p.b),c('RF',p.g)],p.tnut)},
  {id:'edge',label:'Grabbing an open wall edge',question:'Is the outer, unfinished edge of the wall an automatic hold?',answer:false,explanation:'No. Using an open climbing-surface edge for advantage is prohibited in USA Climbing competition. A marked top-out (climbing over the top of the wall) or an allowed built-in corner is different from grabbing an exposed edge.',source:'usac',section:'Rule 8.1(E)',frames:later('Grip outside edge','Right hand grips the exposed outer edge of the wall.',[c('LH',p.z),c('RH',[578,110],'Open edge'),c('LF',p.g),c('RF',p.h)],[578,110])}
  ]},
- {title:'Zones & Tops',intro:'Some competitions have zones and tops; others count completed climbs only. Read the scorecard before you start.',rule:'A zone is a marked scoring hold partway up a climb. A top means you finished. Try to earn the zone before moving toward the top. Skipping a zone may be legal, but if you fall without a top or any previously earned scoring hold, you may receive no credit for that attempt. Under USA Climbing rules, show control of the zone and hold the marked finish with both hands in control (or complete a marked top-out). ASCL requires a three-second controlled boulder finish or marked top-out. Some citizens and league rounds have no zone, so you only get credit for finishing. Points may depend on difficulty, assigned point value, or attempts. Check the rules for your event.',scenes:[
+ {title:'Zones & Tops',intro:'Some competitions have zones and tops; others count completed climbs only. Read the scorecard before you start.',rule:'A zone is a marked scoring hold along the intended sequence, often around a transition between challenges. It does not have to be at the exact halfway height. A top means you finished. Try to earn the zone before moving toward the top. Skipping a zone may be legal, but if you fall without a top or any previously earned scoring hold, you may receive no credit for that attempt. Under USA Climbing rules, show control of the zone and hold the marked finish with both hands in control (or complete a marked top-out). ASCL requires a three-second controlled boulder finish or marked top-out. Some citizens and league rounds have no zone, so you only get credit for finishing. Points may depend on difficulty, assigned point value, or attempts. Check the rules for your event.',scenes:[
  {id:'zone',label:'Controlled zone',scoring:true,question:'Does this movement earn zone credit in a zone-scored round?',answer:true,explanation:'The athlete holds the marked zone with control using a hand. Under USA Climbing rules, successfully moving from that hold to a stable position farther up the climb can also count.',source:'usac',section:'Rule 9.7',frames:later('Establish the zone','The right hand grips the blue zone and the climber gets steady.',zoneContacts,p.z)},
  {id:'zoneSlap',label:'Fleeting zone touch',scoring:true,question:'Does slapping the zone while falling away earn credit?',answer:false,explanation:'Briefly touching the zone without controlling it or successfully moving farther does not count.',source:'usac',section:'Rule 9.7',frames:later('Touch, then fall','The hand briefly touches the zone while the feet lose contact and the body falls.',[c('LH',[225,160],'In air',true),c('RH',p.z,'Touch'),c('LF',[205,325],'In air',true),c('RF',[390,350],'In air',true)],p.z,'fall')},
- {id:'top',label:'Controlled top',scoring:true,question:'Does this marked finish earn a top in USA Climbing?',answer:true,explanation:'Both hands independently touch the marked finish and the climber has clear control before time expires. USA Climbing does not impose a universal three-second count. ASCL uses a three-second controlled finish.',source:'usac',section:'Rule 8.5; ASCL C.16',frames:[ready,fromHigh,controlledZone,frame('Move beyond the zone','With zone credit secured, she moves her left hand to the finish.',[c('LH',[290,55]),c('RH',p.z),c('LF',p.b),c('RF',p.g)],p.t),frame('Match and control','Both hands are independently on the blue finish, with stable feet.',[c('LH',[290,55]),c('RH',[340,55]),c('LF',p.b),c('RF',p.f)],p.t)]},
+ {id:'top',label:'Slow to fast: balance and timing',scoring:true,question:'Does this marked finish earn a top in USA Climbing?',answer:true,explanation:'Both hands independently touch the marked finish and the climber has clear control before time expires. USA Climbing does not impose a universal three-second count. ASCL uses a three-second controlled finish.',source:'usac',section:'Rule 8.5; ASCL C.16',frames:competitionProblems.top.frames,problem:competitionProblems.top},
  {id:'nozone',label:'Top-only scoring (no zone)',scoring:true,noZone:true,question:'In a round with no zone scoring, does controlling an intermediate hold earn zone points?',answer:false,explanation:'No. This example has no zone placard or zone tape. The scorecard only awards credit when the climb is completed, and attempts may affect the score depending on host rules. If you can choose your climbs, finish ones you feel confident on before spending the whole session trying one hard climb.',source:'host',section:'Illustrative top-only scorecard',frames:later('Intermediate progress','The climber controls a high blue hold. There is no zone marker and the top has not yet been reached.',[c('LH',p.f),c('RH',p.z,'No zone'),c('LF',p.b),c('RF',p.g)],p.z)},
- {id:'topMixedHolds',label:'Mixed-color boulder: zone and top',full:true,mixed:'holds',scoring:true,question:'If blue and yellow holds are both on, does this full ascent earn the top?',answer:true,explanation:'Yes. The example permits both hold colors. The athlete establishes all four points, controls the zone, then matches and controls the top without using the orange or pink features.',source:'host',section:'Example mixed-color briefing; USA Climbing Rule 8.5 for a matched finish',frames:fullAscent('four','holds')},
- {id:'topMixedVolumes',label:'Yellow holds and cyan volumes: zone and top',full:true,mixed:'volumes',volume:'open',scoring:true,question:'Under this mixed-feature briefing, does the athlete earn both zone and top credit?',answer:true,explanation:'Yes. The yellow holds and cyan volumes are expressly permitted. Notice the separate start tape on each marked volume and the controlled zone before the matched finish.',source:'host',section:'Example mixed-feature briefing',frames:fullAscent('four','volumes')},
- {id:'topMatched',label:'Shared handhold: zone and top',full:true,start:'match',scoring:true,question:'Is this finish valid after establishing a shared hand start?',answer:true,explanation:'Yes. The two adjacent start strips mark one handhold for both hands. The foot marks are separate. The athlete gets steady on all four marked points, earns the zone, and matches the finish.',source:'usac',section:'Rules 7.5, 8.5 and 9.7',frames:fullAscent('match')},
- {id:'topSharedFeet',label:'Shared foothold: zone and top',full:true,start:'sharedfeet',scoring:true,question:'Do two adjacent tapes on the same foothold still count as two starting points?',answer:true,explanation:'Yes. Both feet establish on the shared foothold before leaving the start. The athlete then controls the zone and finishes with both hands.',source:'usac',section:'Rules 7.5, 8.5 and 9.7',frames:fullAscent('sharedfeet')},
- {id:'topStartVolume',label:'Single start volume: zone and top',full:true,start:'volumeall',scoring:true,question:'Can the athlete earn the top when all four starting points mark the same volume?',answer:true,explanation:'Yes. All four start markings identify the one designated volume. The athlete establishes on it, moves only after a steady start, controls the zone, and matches the top.',source:'usac',section:'Rules 7.5, 8.5 and 9.7',frames:fullAscent('volumeall')},
+ {id:'topMixedHolds',label:'Fast to slow: coordination and accuracy',full:true,mixed:'holds',scoring:true,question:'If blue and yellow holds are both on, does this full ascent earn the top?',answer:true,explanation:'Yes. The example permits both hold colors. The athlete establishes all four points, controls the zone, then matches and controls the top without using the orange or pink features.',source:'host',section:'Example mixed-color briefing; USA Climbing Rule 8.5 for a matched finish',frames:competitionProblems.topMixedHolds.frames,problem:competitionProblems.topMixedHolds},
+ {id:'topMixedVolumes',label:'Press to compression: yellow and cyan',full:true,mixed:'volumes',volume:'open',scoring:true,question:'Under this mixed-feature briefing, does the athlete earn both zone and top credit?',answer:true,explanation:'Yes. The yellow holds and cyan volumes are expressly permitted. Notice the separate start tape on each marked volume and the controlled zone before the matched finish.',source:'host',section:'Example mixed-feature briefing',frames:competitionProblems.topMixedVolumes.frames,problem:competitionProblems.topMixedVolumes},
+ {id:'topMatched',label:'Tension to precision: shared hands',full:true,start:'match',scoring:true,question:'Is this finish valid after establishing a shared hand start?',answer:true,explanation:'Yes. The two adjacent start strips mark one handhold for both hands. The foot marks are separate. The athlete gets steady on all four marked points, earns the zone, and matches the finish.',source:'usac',section:'Rules 7.5, 8.5 and 9.7',frames:competitionProblems.topMatched.frames,problem:competitionProblems.topMatched},
+ {id:'topSharedFeet',label:'Footwork to lock-off: shared feet',full:true,start:'sharedfeet',scoring:true,question:'Do two adjacent tapes on the same foothold still count as two starting points?',answer:true,explanation:'Yes. Both feet establish on the shared foothold before leaving the start. The athlete then controls the zone and finishes with both hands.',source:'usac',section:'Rules 7.5, 8.5 and 9.7',frames:competitionProblems.topSharedFeet.frames,problem:competitionProblems.topSharedFeet},
+ {id:'topStartVolume',label:'Volume transfer to press: shared volume',full:true,start:'volumeall',scoring:true,question:'Can the athlete earn the top when all four starting points mark the same volume?',answer:true,explanation:'Yes. All four start markings identify the one designated volume. The athlete establishes on it, moves only after a steady start, controls the zone, and matches the top.',source:'usac',section:'Rules 7.5, 8.5 and 9.7',frames:competitionProblems.topStartVolume.frames,problem:competitionProblems.topStartVolume},
  {id:'topSlap',label:'One-hand finish touch',scoring:true,question:'Is a single hand on the finish while slipping enough for a marked match finish?',answer:false,explanation:'No. Both hands must contact the finish together and demonstrate control for this finish type. Earlier zone credit can remain if it was properly earned.',source:'usac',section:'Rule 8.5',frames:[fromHigh,controlledZone,frame('Touch and lose control','She loses control at the top, but has already earned the zone.',[c('LH',[235,85],'In air',true),c('RH',[340,55],'Touch'),c('LF',[200,240],'In air',true),c('RF',[390,260],'In air',true)],p.t,'fall')]}
  ]}
 ];
@@ -102,6 +81,7 @@ const topics:Topic[]=[
 const palette={blue:'#1688ba',yellow:'#e9b72a',orange:'#d67a31',navy:'#20394c'};
 const upper=FLASH_AXIS+Math.PI,lower=FLASH_AXIS;
 function startFlashes(s:Scene):Flash[]{
+ if(s.problem)return s.problem.starts;
  // Keep the markings anchored to the wall and clear of the moving limbs.
  if(s.id==='zoneSlap')return [{x:180,y:208,angle:upper,length:76},{x:329,y:201,angle:lower,length:88},{x:170,y:328,angle:upper,length:60},{x:310,y:329,angle:lower,length:48}];
  if(s.full && s.start==='volumeall')return [...pairFlash(181,223,upper,77),...pairFlash(284,327,lower,46)];
@@ -116,6 +96,7 @@ function startFlashes(s:Scene):Flash[]{
  return [...handFlashes,...(s.start==='sharedfeet'?pairFlash(245,329,lower,46):[{x:175,y:333,angle:lower,length:46},{x:310,y:329,angle:lower,length:48}])];
 }
 function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
+ if(s.problem){drawProblem(ctx,s.problem);return;}
  ctx.clearRect(0,0,600,410);wallTerrain(ctx,s.mixed?1:s.volume?2:s.boundary?3:0);
  const blue=s.mixed==='volumes'?palette.yellow:palette.blue;
  if(s.boundary){ctx.fillStyle=s.boundary==='black'?'#17243525':'#bf37401c';ctx.fillRect(487,0,93,378);ctx.fillStyle=s.boundary==='black'?'#202a35':'#bc343c';ctx.fillRect(482,0,10,378)}
@@ -277,9 +258,8 @@ function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
 const linkFor=(s:Scene)=>s.source==='ascl'?ascl:s.source==='setting'?setting:s.source==='host'?'https://climbcityrock.com/events':rulebook;
 const sourceName=(s:Scene)=>s.source==='ascl'?'ASCL official rules':s.source==='setting'?'USAC setting guidance (2023)':s.source==='host'?'Example event listing (confirm host rules)':'USA Climbing 2026–27';
 export const RULE_CHALLENGE_COUNT=topics.reduce((n,x)=>n+x.scenes.length,0);
-export function RulesLab(){
- const [zoom,setZoom]=useState(false);const [wallOnly,setWallOnly]=useState(false);const [topic,setTopic]=useState(0);const [scene,setScene]=useState(0);const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [guess,setGuess]=useState<boolean|null>(null);const [hint,setHint]=useState(false);const {progress,mark}=useLearningProgress();const completed=progress.rules||[];const header=useRef<HTMLDivElement>(null);
- const t=topics[topic],s=t.scenes[scene],f=s.frames[step];const canvas=useRef<HTMLCanvasElement>(null);
+function useWallAnimation(s:Scene,step:number,playing:boolean,wallOnly:boolean,zoom:boolean,setStep:(n:number)=>void,setPlaying:(b:boolean)=>void){
+ const f=s.frames[step];const canvas=useRef<HTMLCanvasElement>(null);
  const cache=useRef<{scene:string;wall:HTMLCanvasElement;scale:number}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
  useEffect(()=>{const el=canvas.current;if(!el)return;const ctx=el.getContext('2d');if(!ctx)return;
   const scale=window.matchMedia('(max-width: 740px)').matches&&!zoom?1.5:2;
@@ -289,13 +269,43 @@ export function RulesLab(){
   const {wall}=cache.current;const paint=(frame:Frame,stable=true)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wall,0,0);ctx.setTransform(scale,0,0,scale,0,0);if(!wallOnly)drawClimber(ctx,frame,stable)};
   const prior=previous.current;previous.current={scene:s.id,frame:f};let id=0;
   if(wallOnly||!playing||!prior||prior.scene!==s.id||prior.frame===f||window.matchMedia('(prefers-reduced-motion: reduce)').matches){paint(f);return}
-  let start=0;const tick=(now:number)=>{if(!start)start=now;const t=Math.min(1,(now-start)/380),v=t*t*(3-2*t);
+  let start=0;const tick=(now:number)=>{if(!start)start=now;const t=Math.min(1,(now-start)/(f.transitionMs??380)),v=t*t*(3-2*t);
    if(t>=1){paint(f);return}
    const contacts=f.contacts.map((end)=>{const from=prior.frame.contacts.find(x=>x.limb===end.limb)!.at;const delta=Math.hypot(end.at[0]-from[0],end.at[1]-from[1]);return {...end,at:[from[0]+(end.at[0]-from[0])*v,from[1]+(end.at[1]-from[1])*v-Math.sin(Math.PI*v)*Math.min(15,delta*.13)] as Point}});
    paint({...f,contacts},false);id=requestAnimationFrame(tick)};
   id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id)
  },[s,f,playing,wallOnly,zoom]);
- useEffect(()=>{if(!playing)return;const timer=window.setTimeout(()=>{if(step<s.frames.length-1)setStep(step+1);else setPlaying(false)},1250);return()=>window.clearTimeout(timer)},[playing,step,s]);
+ useEffect(()=>{if(!playing)return;const timer=window.setTimeout(()=>{if(step<s.frames.length-1)setStep(step+1);else setPlaying(false)},Math.max(f.holdMs??1250,(f.transitionMs??380)+250));return()=>window.clearTimeout(timer)},[playing,step,s,f]);
+ return canvas;
+}
+function ProblemStage({problem,step}:{problem:Problem;step:number}){
+ const earned=step>=problem.zoneIndex,finished=step===problem.frames.length-1;
+ return <div className="problem-stage" aria-label="Movement phases">
+  <div className={step<problem.zoneIndex?'phase-active':''}><small>Start to zone</small><strong>{problem.first}</strong></div>
+  <div className={'zone-status '+(earned?'zone-earned':'')}><small>{finished?'Zone earned':earned?'Zone earned':'Zone ahead'}</small><strong>{earned?'✓':'●'}</strong></div>
+  <div className={step>problem.zoneIndex?'phase-active':''}><small>Zone to top</small><strong>{problem.second}</strong></div>
+ </div>
+}
+export function MovementPreview(){
+ const problems=Object.entries(competitionProblems);
+ const [index,setIndex]=useState(0),[step,setStep]=useState(0),[playing,setPlaying]=useState(false),[wallOnly,setWallOnly]=useState(false);
+ const [id,problem]=problems[index],f=problem.frames[step];
+ const scene=topics.flatMap(t=>t.scenes).find(s=>s.id===id)!;
+ const canvas=useWallAnimation(scene,step,playing,wallOnly,false,setStep,setPlaying);
+ const select=(i:number)=>{setIndex(i);setStep(0);setPlaying(false);setWallOnly(false)};
+ return <section className="movement-preview">
+  <h3>Read a Competition Boulder</h3><p>Watch how the movement changes after the athlete secures the zone. These are six different example problems, not official competition routes.</p>
+  <label className="movement-select">Choose a movement sequence<select value={index} onChange={e=>select(Number(e.target.value))}>{problems.map(([id,p],i)=><option key={id} value={i}>{p.name}</option>)}</select></label>
+  <div className="movement-problem"><div className="rule-visual">
+   <div className="start-mark-toolbar"><span><i className="tape-key start-tape"/><strong>4 start marks · {problem.colors}</strong></span><button type="button" className="outline" aria-pressed={wallOnly} onClick={()=>{setPlaying(false);setWallOnly(!wallOnly)}}>{wallOnly?'Show Climber':'Inspect Tape'}</button></div>
+   <div className="rule-diagram"><canvas ref={canvas} width={1200} height={820} role="img" aria-label={wallOnly?'Wall with four diagonal start tapes, zone and top.':f.description}/></div>
+   <div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous movement frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===problem.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===problem.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next movement frame"><ChevronRight size={17}/></button><button className="outline" onClick={()=>{setPlaying(false);setStep(0)}} aria-label="Reset movement"><RotateCcw size={16}/></button></div>
+  </div><div className="movement-notes"><small className="frame-counter">{step+1}/{problem.frames.length} frames</small><h4>{problem.terrain}</h4><ProblemStage problem={problem} step={step}/><strong>{f.title}</strong><p className="movement-caption">{f.description}</p><div className="movement-questions"><p><b>Question 1:</b> {problem.question1}</p><p><b>Question 2:</b> {problem.question2}</p></div><p className="smallprint">Try to secure the zone first. A legal top may still count without it, but an unsuccessful finish can leave you without zone credit.</p></div></div>
+ </section>
+}
+export function RulesLab(){
+ const [zoom,setZoom]=useState(false);const [wallOnly,setWallOnly]=useState(false);const [topic,setTopic]=useState(0);const [scene,setScene]=useState(0);const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [guess,setGuess]=useState<boolean|null>(null);const [hint,setHint]=useState(false);const {progress,mark}=useLearningProgress();const completed=progress.rules||[];const header=useRef<HTMLDivElement>(null);
+ const t=topics[topic],s=t.scenes[scene],f=s.frames[step];const canvas=useWallAnimation(s,step,playing,wallOnly,zoom,setStep,setPlaying);
  function choose(i:number,j=0){setTopic(i);setScene(j);setStep(0);setPlaying(false);setWallOnly(false);setGuess(null);setHint(false);setZoom(false)}
  function answer(a:boolean){setGuess(a);if(a===s.answer)mark('rules',s.id)}
  function advance(dir:number){
@@ -323,7 +333,7 @@ export function RulesLab(){
     <p className="start-tape-note">Tape is fixed to the wall, behind the climber. Inspect Tape shows the markings without the athlete.</p><div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===s.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===s.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next frame"><ChevronRight size={17}/></button><button className="outline reset-frame" onClick={()=>{setStep(0);setPlaying(false);setGuess(null)}} aria-label="Reset example"><RotateCcw size={16}/></button></div>
      </div>
      <div className="rule-answer-panel">
-    <p className="frame-caption">{f.description}</p>
+    {s.problem&&<ProblemStage problem={s.problem} step={step}/>}<p className="frame-caption">{f.description}</p>
     <div className="rule-question"><div className="judge-heading"><h4>Your Call</h4>{step!==s.frames.length-1&&<button className="hint-button" onClick={()=>{setPlaying(false);setStep(s.frames.length-1)}}>Inspect Final Position <ArrowRight size={15}/></button>}</div>
     <div className="judge-buttons"><button disabled={step!==s.frames.length-1} onClick={()=>answer(true)} aria-pressed={guess===true} className={'judge-yes '+(guess===true?'chosen':'')}><CheckCircle2 size={23}/> Yes, Allowed</button><button disabled={step!==s.frames.length-1} onClick={()=>answer(false)} aria-pressed={guess===false} className={'judge-no '+(guess===false?'chosen':'')}><XCircle size={23}/> No, Not Allowed</button></div>{step!==s.frames.length-1&&<p className="frame-hint">View the final frame before deciding.</p>}
     <div className="challenge-hint"><button className="hint-button" onClick={()=>setHint(!hint)} aria-expanded={hint}><Lightbulb size={16}/> {hint?'Hide hint':'Need a hint?'}</button>{hint&&<p>{t.intro} Look at the last frame and the specific rule in the reference. Do not assume all event markings mean the same thing.</p>}</div>
