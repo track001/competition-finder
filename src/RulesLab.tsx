@@ -5,6 +5,7 @@ import {wallTerrain, volume, blueVolume, grayVolume, tealVolume, orangeVolume, p
 import type {Flash} from './CompetitionWall';
 import {competitionProblems,drawProblem,type Problem,type Frame,type Point,type Contact} from './CompetitionProblems';
 import {useLearningProgress,LessonMeter} from './LessonProgress';
+import {routeDecisions,limbNames,readingReferences,type ReadingDecision,type ProblemId} from './RouteReading';
 import {ChevronLeft,ChevronRight,CheckCircle2,XCircle,Play,Pause,RotateCcw,ExternalLink,ArrowRight,Lightbulb,BookOpen,ScanEye} from 'lucide-react';
 
 const rulebook='https://usaclimbing.org/wp-content/uploads/2026/09/USA_Climbing_Rulebook_2026-2027.20260901.pdf';
@@ -258,7 +259,7 @@ function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
 const linkFor=(s:Scene)=>s.source==='ascl'?ascl:s.source==='setting'?setting:s.source==='host'?'https://climbcityrock.com/events':rulebook;
 const sourceName=(s:Scene)=>s.source==='ascl'?'ASCL official rules':s.source==='setting'?'USAC setting guidance (2023)':s.source==='host'?'Example event listing (confirm host rules)':'USA Climbing 2026–27';
 export const RULE_CHALLENGE_COUNT=topics.reduce((n,x)=>n+x.scenes.length,0);
-function useWallAnimation(s:Scene,step:number,playing:boolean,wallOnly:boolean,zoom:boolean,setStep:(n:number)=>void,setPlaying:(b:boolean)=>void){
+function useWallAnimation(s:Scene,step:number,playing:boolean,wallOnly:boolean,zoom:boolean,setStep:(n:number)=>void,setPlaying:(b:boolean)=>void,stopAt=s.frames.length-1){
  const f=s.frames[step];const canvas=useRef<HTMLCanvasElement>(null);const [settled,setSettled]=useState<{scene:string;step:number}>({scene:s.id,step});
  const cache=useRef<{scene:string;wall:HTMLCanvasElement;scale:number}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
  useEffect(()=>{const el=canvas.current;if(!el)return;const ctx=el.getContext('2d');if(!ctx)return;
@@ -275,7 +276,7 @@ function useWallAnimation(s:Scene,step:number,playing:boolean,wallOnly:boolean,z
    paint({...f,contacts},false);id=requestAnimationFrame(tick)};
   id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id)
  },[s,f,playing,wallOnly,zoom]);
- useEffect(()=>{if(!playing)return;const timer=window.setTimeout(()=>{if(step<s.frames.length-1)setStep(step+1);else setPlaying(false)},Math.max(f.holdMs??1250,(f.transitionMs??380)+250));return()=>window.clearTimeout(timer)},[playing,step,s,f]);
+ useEffect(()=>{if(!playing)return;const timer=window.setTimeout(()=>{if(step<stopAt)setStep(step+1);else setPlaying(false)},Math.max(f.holdMs??1250,(f.transitionMs??380)+250));return()=>window.clearTimeout(timer)},[playing,step,s,f,stopAt]);
  return {canvas,settledStep:settled.scene===s.id?Math.min(step,settled.step):0};
 }
 function ProblemStage({problem,step}:{problem:Problem;step:number}){
@@ -286,21 +287,82 @@ function ProblemStage({problem,step}:{problem:Problem;step:number}){
   <div className={step>problem.zoneIndex?'phase-active':''}><small>Zone to top</small><strong>{problem.second}</strong></div>
  </div>
 }
+// Marker badges are offset from the target and connected by a short leader.
+// Keep their tap targets apart and away from the route tape and limb contacts.
+function readingMarkers(q:ReadingDecision,p:Problem):Point[]{
+ const distance=(a:Point,b:Point)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const marks=[...p.starts,p.zone,p.top];
+ const avoid:Point[]=[...p.frames[q.before].contacts.map(c=>c.at),...p.grips.map(g=>g.at),...marks.map(flashEnd)];
+ for(const m of marks){for(let d=12;d<m.length;d+=18)avoid.push([m.x-Math.sin(m.angle)*d,m.y+Math.cos(m.angle)*d])}
+ const placed:Point[]=[];
+ const offsets:Point[]=[[-45,-40],[45,-40],[-55,22],[55,22],[0,-60],[-14,65],[72,-12],[-72,-12],[50,65],[-50,65],[0,-92],[90,20],[-90,20],[104,-36],[-104,-36],[65,-90],[-65,-90],[95,62],[-95,62],[0,93]];
+ for(const opt of q.choices){
+  let best:Point=opt.at,bestScore=Infinity;
+  for(const [dx,dy] of offsets){
+   const pos:Point=[Math.max(52,Math.min(548,opt.at[0]+dx)),Math.max(52,Math.min(350,opt.at[1]+dy))];
+   const score=distance(pos,opt.at)*.32+avoid.reduce((n,a)=>n+Math.max(0,31-distance(pos,a))*.8,0)+placed.reduce((n,a)=>n+Math.max(0,99-Math.max(Math.abs(pos[0]-a[0]),Math.abs(pos[1]-a[1])))*12,0)
+      +q.choices.filter(c=>c!==opt).reduce((n,c)=>n+Math.max(0,35-distance(pos,c.at))*2,0);
+   if(score<bestScore){best=pos;bestScore=score}
+  }
+  placed.push(best);
+ }
+ return placed;
+}
+const readingLetter=(i:number)=>String.fromCharCode(65+i);
 export function MovementPreview(){
- const problems=Object.entries(competitionProblems);
+ const problems=Object.entries(competitionProblems) as [ProblemId,Problem][];
  const [index,setIndex]=useState(0),[step,setStep]=useState(0),[playing,setPlaying]=useState(false),[wallOnly,setWallOnly]=useState(false);
- const [id,problem]=problems[index],f=problem.frames[step];
+ const [mode,setMode]=useState<'challenge'|'watch'>('challenge'),[question,setQuestion]=useState(0),[choice,setChoice]=useState<number|null>(null),[revealed,setRevealed]=useState(false),[hint,setHint]=useState(false);
+ const {progress,mark}=useLearningProgress();
+ const decisionRef=useRef<HTMLDivElement>(null);
+ const focusDecision=()=>requestAnimationFrame(()=>decisionRef.current?.scrollIntoView({block:'start',behavior:'instant'}));
+ const [id,problem]=problems[index],f=problem.frames[step],qs=routeDecisions[id],q=qs[question];
+ const end=question+1<qs.length?qs[question+1].before:problem.frames.length-1;
  const scene=topics.flatMap(t=>t.scenes).find(s=>s.id===id)!;
- const {canvas,settledStep}=useWallAnimation(scene,step,playing,wallOnly,false,setStep,setPlaying);
- const select=(i:number)=>{setIndex(i);setStep(0);setPlaying(false);setWallOnly(false)};
+ const {canvas,settledStep}=useWallAnimation(scene,step,playing,wallOnly,false,setStep,setPlaying,mode==='challenge'?end:problem.frames.length-1);
+ const finished=revealed&&!playing&&settledStep>=end;
+ const readingId='read-'+id+'-'+question;
+ const completed=qs.filter((_,i)=>progress.movement?.includes('read-'+id+'-'+i)).length;
+ const markers=mode==='challenge'&&!revealed?readingMarkers(q,problem):[];
+ useEffect(()=>{if(mode==='challenge'&&finished&&!progress.movement?.includes(readingId))mark('movement',readingId)},[mode,finished,readingId,progress,mark]);
+ function resetQuestion(n:number,route:ProblemId=id){
+   setPlaying(false);setWallOnly(false);setQuestion(n);setChoice(null);setRevealed(false);setHint(false);setStep(routeDecisions[route][n].before);
+ }
+ const select=(i:number)=>{setIndex(i);resetQuestion(0,problems[i][0])};
+ function switchMode(m:'challenge'|'watch'){if(m===mode)return;setMode(m);resetQuestion(0)}
+ function reveal(){setWallOnly(false);setRevealed(true);setStep(q.before+1);setPlaying(true)}
+ function choose(i:number){if(revealed)return;setChoice(i);if(i===q.correct)reveal()}
+ const choiceResult=choice===null?null:q.choices[choice];
  return <section className="movement-preview">
-  <h3>Read a Competition Boulder</h3><p>Read the route before playing. The zone is not always higher than the previous hold, and the fastest solution is not always a straight line up. Try to predict how to reach the zone and what changes after it. These are six original examples of possible climbing sequences.</p>
+  <h3>Read a Competition Boulder</h3>
+  <p>Read the tape, look at the holds and volumes, and decide where you would put your next hand or foot. Then watch how that choice changes the climber's position.</p>
+  <div className="reading-mode" role="group" aria-label="Route reading mode"><button aria-pressed={mode==='challenge'} onClick={()=>switchMode('challenge')}><ScanEye size={17}/> Solve the Boulder</button><button aria-pressed={mode==='watch'} onClick={()=>switchMode('watch')}><Play size={17}/> Watch Full Ascent</button></div>
   <label className="movement-select">Choose a movement sequence<select value={index} onChange={e=>select(Number(e.target.value))}>{problems.map(([id,p],i)=><option key={id} value={i}>{p.name}</option>)}</select></label>
+  {mode==='challenge'&&<div className="reading-decision-header" ref={decisionRef}><div className="reading-decision-meta"><span className="reading-kicker">Decision {question+1} of {qs.length}</span><span>{completed}/{qs.length} reviewed</span></div><div className="reading-pips" aria-label="Route decision progress">{qs.map((_,i)=><span key={i} className={(i===question?'current ':'')+(progress.movement?.includes('read-'+id+'-'+i)?'reviewed':'')}>{progress.movement?.includes('read-'+id+'-'+i)?<CheckCircle2 size={14}/>:i+1}</span>)}</div><h4>Choose the next {limbNames[q.limb]}</h4><p>{q.prompt}</p><span className={'reading-score-pill '+(settledStep>=problem.zoneIndex?'earned':'')}>{settledStep>=problem.zoneIndex?'✓ Zone earned':'Zone ahead'}</span></div>}
   <div className="movement-problem"><div className="rule-visual">
-   <div className="start-mark-toolbar"><span><i className="tape-key start-tape"/><strong>4 start marks · {problem.colors}</strong></span><button type="button" className="outline" aria-pressed={wallOnly} onClick={()=>{setPlaying(false);setWallOnly(!wallOnly)}}>{wallOnly?'Show Climber':'Inspect Tape'}</button></div>
-   <div className="rule-diagram"><canvas ref={canvas} width={1200} height={820} role="img" aria-label={wallOnly?'Wall with four diagonal start tapes, zone and top.':f.description}/></div>
-   <div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous movement frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===problem.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===problem.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next movement frame"><ChevronRight size={17}/></button><button className="outline" onClick={()=>{setPlaying(false);setStep(0)}} aria-label="Reset movement"><RotateCcw size={16}/></button></div>
-  </div><div className="movement-notes"><small className="frame-counter">{step+1}/{problem.frames.length} frames</small><h4>{problem.terrain}</h4><ProblemStage problem={problem} step={settledStep}/><strong>{f.title}</strong><p className="movement-caption">{f.description}</p><div className="movement-questions"><p><b>Question 1:</b> {problem.question1}</p><p><b>Question 2:</b> {problem.question2}</p></div><p className="smallprint">There may be more than one solution. Read the holds, plan your feet, and try to secure the zone before committing to the finish. A legal top may still count without a zone, but a missed finish may leave you without zone credit.</p></div></div>
+   <div className="start-mark-toolbar"><span><i className="tape-key start-tape"/><strong>4 start marks · {problem.colors}</strong></span><button type="button" className="outline" disabled={mode==='challenge'&&playing} aria-pressed={wallOnly} onClick={()=>{setPlaying(false);setWallOnly(!wallOnly)}}>{wallOnly?'Show Climber':'Inspect Tape'}</button></div>
+   <div className="rule-diagram reading-wall"><canvas ref={canvas} width={1200} height={820} role="img" aria-label={wallOnly?'Wall with four diagonal start tapes, zone and top.':mode==='challenge'&&!revealed?'Current climber position; choose '+limbNames[q.limb]+' placement.':f.description}/>
+   {mode==='challenge'&&!revealed&&!wallOnly&&<div className="reading-markers">
+    <svg className="reading-leaders" viewBox="0 0 600 410" preserveAspectRatio="none" aria-hidden="true">{q.choices.map((c,i)=><g key={i} className={choice===i?'chosen':''}><path d={'M'+markers[i].join(' ')+' L'+c.at.join(' ')} fill="none" stroke="#fff" strokeWidth="4"/><path d={'M'+markers[i].join(' ')+' L'+c.at.join(' ')} fill="none" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2"/><circle cx={c.at[0]} cy={c.at[1]} r="5.5" stroke="#fff" strokeWidth="2" fill="currentColor"/></g>)}</svg>
+    {q.choices.map((c,i)=><button key={i} type="button" className={'reading-marker '+(choice===i?'chosen':'')} style={{left:markers[i][0]/6+'%',top:markers[i][1]/4.1+'%'}} onClick={()=>choose(i)} aria-label={readingLetter(i)+': '+c.label} aria-pressed={choice===i}><span>{readingLetter(i)}</span></button>)}
+   </div>}
+   </div>
+   {mode==='watch'?<div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous movement frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===problem.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===problem.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next movement frame"><ChevronRight size={17}/></button><button className="outline" onClick={()=>{setPlaying(false);setStep(0)}} aria-label="Reset movement"><RotateCcw size={16}/></button></div>:<div className="reading-wall-note">{revealed?(playing?'Watch the movement and the scoring holds.':'Study the new position before continuing.'):'Tap A, B, or C on the wall, or select the matching answer below.'}</div>}
+  </div><div className={'movement-notes '+(mode==='challenge'&&!revealed?'reading-waiting':'')}><small className="frame-counter">{step+1}/{problem.frames.length} frames</small>
+   {mode==='challenge'?
+   <>{revealed&&<ProblemStage problem={problem} step={settledStep}/>}
+   {!revealed&&<div className="reading-options" role="group" aria-label={'Choose the next '+limbNames[q.limb]}>{q.choices.map((c,i)=><button type="button" key={i} onClick={()=>choose(i)} aria-pressed={choice===i} className={choice===i?'chosen':''}><span className="reading-option-letter">{readingLetter(i)}</span><span>{c.label}</span><ArrowRight size={17}/></button>)}</div>}
+   {!revealed&&<div className="reading-hint"><button className="hint-button" onClick={()=>setHint(!hint)} aria-expanded={hint}><Lightbulb size={16}/> {hint?'Hide hint':'Need a hint?'}</button>{hint&&<p>{q.hint}</p>}</div>}
+   {!revealed&&choiceResult&&<div className={'reading-feedback '+(choiceResult.tag==='off-route'?'illegal':'alternative')} role="status"><strong>{choiceResult.tag==='off-route'?'Not on this problem':'Consider the body position'}</strong><p>{choiceResult.feedback}</p><p className="smallprint">{choiceResult.tag==='off-route'?'Check the permitted colors and features.':'This is not necessarily an illegal move. Try the option that best supports the stated movement goal.'}</p><button className="outline" onClick={reveal}><Play size={16}/> Show suggested movement</button></div>}
+   {revealed&&<div className="reading-feedback good" role="status"><strong>{choice===q.correct?'Good read!':'One possible beta'}</strong><p><b>{readingLetter(q.correct)}. {q.choices[q.correct].label}</b></p><p>{q.choices[q.correct].feedback}</p><div className="reading-current"><b>{f.title}</b><p>{f.description}</p></div></div>}
+   {revealed&&<div className="reading-next">
+     {playing?<button className="outline" onClick={()=>{setPlaying(false);setStep(end)}}>Skip to next position <ArrowRight size={16}/></button>:finished&&question+1<qs.length?<button className="reading-continue" onClick={()=>{resetQuestion(question+1);focusDecision()}}>Next decision <ArrowRight size={18}/></button>:finished?<div className="reading-finished"><CheckCircle2 size={23}/><div><strong>Problem complete!</strong><p>You've worked through each decision. Try another route, or watch the full ascent.</p></div><button className="reading-continue" onClick={()=>{select((index+1)%problems.length);focusDecision()}}>Next boulder <ArrowRight size={18}/></button></div>:null}
+     {!playing&&<button className="outline" onClick={()=>{resetQuestion(question);focusDecision()}}><RotateCcw size={16}/> Retry decision</button>}
+    </div>}
+   </>:<><h4>{problem.terrain}</h4><ProblemStage problem={problem} step={settledStep}/><strong>{f.title}</strong><p className="movement-caption">{f.description}</p><div className="movement-questions"><p><b>Question 1:</b> {problem.question1}</p><p><b>Question 2:</b> {problem.question2}</p></div></>}
+   <p className="smallprint">These are suggested movements, not the only legal beta. Athletes may use different sequences based on height, reach, strength, and flexibility. Follow the actual event briefing for tape, colors, and scoring.</p>
+  </div></div>
+  <details className="reading-references"><summary><BookOpen size={17}/> World Cup Routesetting & Equipment References <ChevronRight size={16}/></summary><p>These are original teaching boulders based on competition movement styles, not replicas of actual World Cup problems. Watch the official and setter-produced references to compare how athletes solve the movement.</p><ul>{readingReferences.map(r=><li key={r.url}><a href={r.url} target="_blank" rel="noreferrer">{r.name} <ExternalLink size={13}/></a><small>{r.detail}</small></li>)}</ul></details>
  </section>
 }
 export function RulesLab(){
