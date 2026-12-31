@@ -3,14 +3,17 @@ import {ArrowRight,ChevronLeft,CheckCircle2,Lightbulb,RotateCcw} from 'lucide-re
 
 type Progress=Record<string,string[]>;
 const storageKey='compfinder-learning-v1';
+// The unlinked developer diagnostic runs an isolated practice session.
+const diagnostic=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('qa')==='mobile';
 function readProgress():Progress{
+ if(diagnostic)return {};
  try{const obj=JSON.parse(localStorage.getItem(storageKey)||'{}');if(!obj||typeof obj!=='object'||Array.isArray(obj))return {};return Object.fromEntries(Object.entries(obj).filter(([,v])=>Array.isArray(v)).map(([k,v])=>[k,[...new Set((v as unknown[]).filter((id):id is string=>typeof id==='string'))]]))}catch{return {}}
 }
 const Context=createContext<{progress:Progress;mark:(lesson:string,id:string)=>void;reset:()=>void;stored:boolean}>({progress:{},mark:()=>{},reset:()=>{},stored:false});
 export function LearningProgressProvider({children}:{children:ReactNode}){
  const [progress,setProgress]=useState<Progress>(readProgress);
- const [stored,setStored]=useState(()=>{try{localStorage.setItem('compfinder-learning-test','1');localStorage.removeItem('compfinder-learning-test');return true}catch{return false}});
- function persist(next:Progress){try{localStorage.setItem(storageKey,JSON.stringify(next));setStored(true)}catch{setStored(false)}}
+ const [stored,setStored]=useState(()=>{if(diagnostic)return false;try{localStorage.setItem('compfinder-learning-test','1');localStorage.removeItem('compfinder-learning-test');return true}catch{return false}});
+ function persist(next:Progress){if(diagnostic)return;try{localStorage.setItem(storageKey,JSON.stringify(next));setStored(true)}catch{setStored(false)}}
  function mark(lesson:string,id:string){if(progress[lesson]?.includes(id))return;const next={...progress,[lesson]:[...(progress[lesson]||[]),id]};setProgress(next);persist(next)}
  function reset(){setProgress({});persist({})}
  return <Context.Provider value={{progress,mark,reset,stored}}>{children}</Context.Provider>
