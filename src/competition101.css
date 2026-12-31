@@ -237,3 +237,17 @@
 .multi-wall canvas{display:block;width:100%;height:auto;aspect-ratio:600/410;border-radius:9px;border:1px solid #a7b6bd}
 .multi-wall-note{margin:6px 0 0;font-size:12px;color:#365268;text-align:center}
 @media(max-width:740px){.multi-zone-grid{grid-template-columns:minmax(0,1fr)}.multi-wall{max-width:100%;width:100%}}
+
+/* Both movement sections are visible together, with the earned zone between them. */
+.problem-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(68px,.65fr) minmax(0,1fr);gap:4px;margin:0 0 10px;align-items:stretch}
+.problem-stage>div{min-width:0;background:#e8edf5;border:1px solid #c3d3e5;border-radius:8px;padding:7px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#294b70;gap:3px}
+.problem-stage small{font-size:10px;line-height:1.2;font-weight:700}.problem-stage strong{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+.problem-stage .phase-active{background:#d1e4f6;border-color:#709bc4;box-shadow:inset 0 -3px #527fa5}
+.problem-stage .zone-status{background:#f7e1ee;border-color:#d9a4c4;color:#9a285f}
+.problem-stage .zone-earned{background:#d7eddf;border-color:#8bbca2;color:#265c42}
+.movement-preview{padding:16px;border:1px solid #d0bdd9;background:#f2eaf7;border-radius:12px;margin:14px 0;color:#283650;min-width:0}
+.movement-preview h3{margin:0 0 5px}.movement-preview>p{margin:0 0 12px}
+.movement-select{display:grid;gap:6px;font-weight:700;margin:0 0 12px}.movement-select select{width:100%;min-width:0;background:white;color:#263a51;border:1px solid #a7b8cb;border-radius:8px;padding:10px;font:inherit}
+.movement-problem{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:15px;align-items:start}
+.movement-notes{min-width:0}.movement-notes h4{margin:7px 0 10px}.movement-caption{margin:5px 0 12px;line-height:1.5}.movement-questions{display:grid;gap:6px}.movement-questions p{margin:0;padding:9px;background:#fff9;border-radius:7px;border-left:3px solid #a37bb7;font-size:13px;line-height:1.45}.movement-notes .smallprint{margin-top:10px}
+@media(max-width:860px){.movement-problem{grid-template-columns:minmax(0,1fr)}.movement-preview{padding:12px}.movement-preview .frame-controls{margin-top:8px}.problem-stage{gap:4px}.problem-stage>div{padding:6px 4px}}
