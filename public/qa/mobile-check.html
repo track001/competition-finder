@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Comp Finder | Mobile Layout Check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f7;color:#193653;font:15px/1.5 system-ui,sans-serif;padding:16px}main{max-width:1000px;margin:auto}h1{font-size:23px;margin:0}p{margin:6px 0 12px}button,select{font:inherit;padding:9px 12px;border-radius:7px;border:1px solid #9aafc3;background:white;color:#193653;font-weight:600}button.primary{background:#1d4e78;color:white}button:disabled{opacity:.6}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#results{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border-radius:10px;padding:12px;min-height:48px;margin:12px 0;font:13px/1.5 system-ui,sans-serif}.frame-wrap{overflow:auto;max-width:100%;background:#cbd7e6;padding:5px;border-radius:10px}iframe{display:block;border:0;background:white;width:390px;height:844px;margin:0 auto}a{color:#1d4e78}
+</style>
+</head>
+<body><main>
+<h1>Comp Finder: Mobile Layout Check</h1>
+<p>Developer diagnostic for the live site in the current browser. This is not a Safari simulator. It checks three phone widths, one temporary saved-event toggle (then restores it), and every frame of all six movement previews.</p>
+<div class="actions"><button id="run" class="primary">Run checks</button><label>Preview width <select id="width"><option>320</option><option selected>390</option><option>430</option></select></label><button id="show">Show saved card</button><a href="../#events">Open the normal site</a></div>
+<div id="results" aria-live="polite">Ready.</div>
+<div class="frame-wrap"><iframe id="app" title="Live competition finder in a phone-width viewport" src="../#events"></iframe></div>
+</main>
+<script>
+const frame=document.querySelector('#app'),result=document.querySelector('#results'),run=document.querySelector('#run'),width=document.querySelector('#width');
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const doc=()=>frame.contentDocument;
+const wait=async(fn,ms=12000)=>{let end=Date.now()+ms;while(Date.now()<end){let v=fn();if(v)return v;await sleep(55)}throw Error('Timed out waiting for the live site')};
+const log=t=>result.textContent+='\n'+t;
+const setWidth=async w=>{frame.style.width=w+'px';width.value=String(w);await sleep(160)};
+const getCard=()=>doc().querySelector('.save-info');
+const count=()=>Number(doc().querySelector('.saved-nav b')?.textContent);
+function cardCheck(w,n){
+ const card=getCard(),p=card.querySelector('p'),btn=card.querySelector('button'),title=card.querySelector('strong'),a=card.getBoundingClientRect(),b=p.getBoundingClientRect(),c=btn.getBoundingClientRect(),t=title.getBoundingClientRect();
+ const pass=frame.contentWindow.innerWidth===w&&b.width>=a.width*.84&&c.width>=a.width*.84&&c.top>=b.bottom-1&&b.top>=t.bottom-1&&c.height>=44&&card.scrollWidth<=card.clientWidth+1&&btn.textContent.includes('('+n+')');
+ log((pass?'PASS':'FAIL')+' Saved card: '+w+'px, count '+n+', text '+Math.round(b.width)+'px, button '+Math.round(c.width)+' × '+Math.round(c.height)+'px');
+ return pass;
+}
+const byText=(root,text)=>[...root.querySelectorAll('button')].find(b=>b.textContent.trim()===text);
+const goCard=()=>getCard()?.scrollIntoView({block:'center'});
+width.onchange=()=>setWidth(Number(width.value));document.querySelector('#show').onclick=goCard;
+run.onclick=async()=>{
+ run.disabled=true;let savedButton=null,initial=null,toggled=false,ok=true;result.textContent='Running in '+navigator.userAgent+'\n';
+ try{
+  await wait(getCard);initial=count();log('Initial saved count: '+initial);
+  for(const w of [320,390,430]){await setWidth(w);ok=cardCheck(w,initial)&&ok}
+  savedButton=doc().querySelector('button[aria-label="Save event"]');
+  if(savedButton){savedButton.click();await wait(()=>count()===initial+1);toggled=true;
+   for(const w of [320,390,430]){await setWidth(w);ok=cardCheck(w,initial+1)&&ok}
+   savedButton.click();await wait(()=>count()===initial);toggled=false;log('PASS Saved count restored');
+  }else{log('SKIP No unsaved event visible; no events changed.');ok=false}
+  await setWidth(390);
+  const panel=await wait(()=>doc().querySelector('#lesson-movement'));if(!panel.open)panel.querySelector('summary').click();
+  const preview=await wait(()=>doc().querySelector('.movement-preview')),sel=preview.querySelector('select'),canvas=preview.querySelector('canvas');
+  for(let i=0;i<sel.options.length;i++){
+   sel.value=String(i);sel.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));await sleep(220);canvas.scrollIntoView({block:'center'});
+   await wait(()=>preview.querySelector('.frame-counter').textContent.startsWith('1/'));const total=Number(preview.querySelector('.frame-counter').textContent.match(/\/(\d+)/)[1]);
+   let pass=canvas.getBoundingClientRect().width<=frame.contentWindow.innerWidth && canvas.getBoundingClientRect().height>100;
+   let seenZone=false,frames=0,prior=null;
+   for(let k=1;k<=total;k++){
+    await wait(()=>preview.querySelector('.frame-counter').textContent.startsWith(k+'/'));await sleep(70);
+    let img=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+    // A sampled canvas hash detects whether the visible frame changed, including poses.
+    let hash=0;for(let j=0;j<img.length;j+=1136)hash=(Math.imul(hash,33)+img[j])|0;
+    if(prior!==null&&hash===prior)pass=false;prior=hash;frames++;
+    if(preview.querySelector('.zone-status')?.classList.contains('zone-earned'))seenZone=true;
+    if(k<total)preview.querySelector('[aria-label="Next movement frame"]').click();
+   }
+   pass=pass&&seenZone&&preview.querySelector('[aria-label="Next movement frame"]').disabled;
+   log((pass?'PASS':'FAIL')+' '+sel.options[i].text+': '+frames+'/'+total+' frames, zone '+(seenZone?'reached':'not reached')+', finish '+(pass?'visible':'check required'));ok=pass&&ok;
+  }
+  log(ok?'All checks passed.':'One or more checks need review.');
+ }catch(e){log('ERROR '+e.message)}finally{
+  if(toggled&&savedButton&&savedButton.getAttribute('aria-pressed')==='true'){savedButton.click();try{await wait(()=>count()===initial);log('Saved count restored.')}catch(e){log('Check your saved list; automatic restoration could not be confirmed.')}}run.disabled=false;
+ }
+};
+</script>
+</body></html>
