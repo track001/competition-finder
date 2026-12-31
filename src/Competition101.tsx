@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {BookOpen,ScanEye,PlayCircle,BrainCircuit,Mountain,Target,Users,CalendarDays,ArrowRight,ChevronDown,CheckCircle2,RotateCcw,Lightbulb} from 'lucide-react';
 import {LearningProgressProvider,useLearningProgress,LessonMeter,ChallengeDeck,type QuickQuestion} from './LessonProgress';
-import {RulesLab,RULE_CHALLENGE_COUNT} from './RulesLab';
+import {RulesLab,MovementPreview,RULE_CHALLENGE_COUNT} from './RulesLab';
 import {RoundStrategy,ChooseCategory,STRATEGY_CHALLENGE_COUNT} from './RoundStrategy';
 import {RoutesettingGuide} from './RoutesettingGuide';
 import {DisciplineGuide} from './DisciplineGuide';
@@ -47,7 +47,7 @@ function ModuleContent({id}:{id:typeof units[number]['id']}){
  if(id==='rules')return <RulesLab/>;
  if(id==='strategy')return <RoundStrategy/>;
  if(id==='formats')return <><ChallengeDeck lesson={id} title="How Does This Round Work?" questions={formatQuestions}/><details className="lesson-reference"><summary><BookOpen size={17}/> Round Previews and Scoring Calculator <ChevronDown size={17}/></summary><FormatLab/><MultiZoneScoring/></details></>;
- if(id==='movement')return <><ChallengeDeck lesson={id} title="Read the Movement" questions={movementQuestions}/><details className="lesson-reference"><summary><BookOpen size={17}/> Routesetting and Movement Reference <ChevronDown size={17}/></summary><RoutesettingGuide/></details></>;
+ if(id==='movement')return <><MovementPreview/><ChallengeDeck lesson={id} title="Read the Movement" questions={movementQuestions}/><details className="lesson-reference"><summary><BookOpen size={17}/> Routesetting and Movement Reference <ChevronDown size={17}/></summary><RoutesettingGuide/></details></>;
  if(id==='disciplines')return <><ChallengeDeck lesson={id} title="Identify the Discipline" questions={disciplineQuestions}/><details className="lesson-reference"><summary><BookOpen size={17}/> Wall and Rope Visuals, Grades, and Safety <ChevronDown size={17}/></summary><DisciplineGuide/></details></>;
  if(id==='category')return <><ChallengeDeck lesson={id} title="Choose a Competition Category" questions={categoryQuestions}/><details className="lesson-reference"><summary><BookOpen size={17}/> Category Selection Guide <ChevronDown size={17}/></summary><ChooseCategory/></details></>;
  return <><ChallengeDeck lesson={id} title="Who Can Enter?" questions={membershipQuestions}/><details className="lesson-reference"><summary><BookOpen size={17}/> Age Categories and Membership Reference <ChevronDown size={17}/></summary><MembershipReference/></details></>;
