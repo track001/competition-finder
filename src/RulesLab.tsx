@@ -259,7 +259,7 @@ const linkFor=(s:Scene)=>s.source==='ascl'?ascl:s.source==='setting'?setting:s.s
 const sourceName=(s:Scene)=>s.source==='ascl'?'ASCL official rules':s.source==='setting'?'USAC setting guidance (2023)':s.source==='host'?'Example event listing (confirm host rules)':'USA Climbing 2026–27';
 export const RULE_CHALLENGE_COUNT=topics.reduce((n,x)=>n+x.scenes.length,0);
 function useWallAnimation(s:Scene,step:number,playing:boolean,wallOnly:boolean,zoom:boolean,setStep:(n:number)=>void,setPlaying:(b:boolean)=>void){
- const f=s.frames[step];const canvas=useRef<HTMLCanvasElement>(null);
+ const f=s.frames[step];const canvas=useRef<HTMLCanvasElement>(null);const [settled,setSettled]=useState<{scene:string;step:number}>({scene:s.id,step});
  const cache=useRef<{scene:string;wall:HTMLCanvasElement;scale:number}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
  useEffect(()=>{const el=canvas.current;if(!el)return;const ctx=el.getContext('2d');if(!ctx)return;
   const scale=window.matchMedia('(max-width: 740px)').matches&&!zoom?1.5:2;
@@ -268,15 +268,15 @@ function useWallAnimation(s:Scene,step:number,playing:boolean,wallOnly:boolean,z
   if(cache.current?.scene!==s.id||cache.current.scale!==scale){const wall=document.createElement('canvas');wall.width=w;wall.height=h;const bg=wall.getContext('2d');if(!bg)return;bg.setTransform(scale,0,0,scale,0,0);drawWall(bg,s);cache.current={scene:s.id,wall,scale}}
   const {wall}=cache.current;const paint=(frame:Frame,stable=true)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wall,0,0);ctx.setTransform(scale,0,0,scale,0,0);if(!wallOnly)drawClimber(ctx,frame,stable)};
   const prior=previous.current;previous.current={scene:s.id,frame:f};let id=0;
-  if(wallOnly||!playing||!prior||prior.scene!==s.id||prior.frame===f||window.matchMedia('(prefers-reduced-motion: reduce)').matches){paint(f);return}
+  if(wallOnly||!playing||!prior||prior.scene!==s.id||prior.frame===f||window.matchMedia('(prefers-reduced-motion: reduce)').matches){paint(f);setSettled({scene:s.id,step});return}
   let start=0;const tick=(now:number)=>{if(!start)start=now;const t=Math.min(1,(now-start)/(f.transitionMs??380)),v=t*t*(3-2*t);
-   if(t>=1){paint(f);return}
+   if(t>=1){paint(f);setSettled({scene:s.id,step});return}
    const contacts=f.contacts.map((end)=>{const from=prior.frame.contacts.find(x=>x.limb===end.limb)!.at;const delta=Math.hypot(end.at[0]-from[0],end.at[1]-from[1]);return {...end,at:[from[0]+(end.at[0]-from[0])*v,from[1]+(end.at[1]-from[1])*v-Math.sin(Math.PI*v)*Math.min(15,delta*.13)] as Point}});
    paint({...f,contacts},false);id=requestAnimationFrame(tick)};
   id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id)
  },[s,f,playing,wallOnly,zoom]);
  useEffect(()=>{if(!playing)return;const timer=window.setTimeout(()=>{if(step<s.frames.length-1)setStep(step+1);else setPlaying(false)},Math.max(f.holdMs??1250,(f.transitionMs??380)+250));return()=>window.clearTimeout(timer)},[playing,step,s,f]);
- return canvas;
+ return {canvas,settledStep:settled.scene===s.id?Math.min(step,settled.step):0};
 }
 function ProblemStage({problem,step}:{problem:Problem;step:number}){
  const earned=step>=problem.zoneIndex,finished=step===problem.frames.length-1;
@@ -291,21 +291,21 @@ export function MovementPreview(){
  const [index,setIndex]=useState(0),[step,setStep]=useState(0),[playing,setPlaying]=useState(false),[wallOnly,setWallOnly]=useState(false);
  const [id,problem]=problems[index],f=problem.frames[step];
  const scene=topics.flatMap(t=>t.scenes).find(s=>s.id===id)!;
- const canvas=useWallAnimation(scene,step,playing,wallOnly,false,setStep,setPlaying);
+ const {canvas,settledStep}=useWallAnimation(scene,step,playing,wallOnly,false,setStep,setPlaying);
  const select=(i:number)=>{setIndex(i);setStep(0);setPlaying(false);setWallOnly(false)};
  return <section className="movement-preview">
-  <h3>Read a Competition Boulder</h3><p>Watch how the movement changes after the athlete secures the zone. These are six different example problems, not official competition routes.</p>
+  <h3>Read a Competition Boulder</h3><p>Read the route before playing. The zone is not always higher than the previous hold, and the fastest solution is not always a straight line up. Try to predict how to reach the zone and what changes after it. These are six original examples of possible climbing sequences.</p>
   <label className="movement-select">Choose a movement sequence<select value={index} onChange={e=>select(Number(e.target.value))}>{problems.map(([id,p],i)=><option key={id} value={i}>{p.name}</option>)}</select></label>
   <div className="movement-problem"><div className="rule-visual">
    <div className="start-mark-toolbar"><span><i className="tape-key start-tape"/><strong>4 start marks · {problem.colors}</strong></span><button type="button" className="outline" aria-pressed={wallOnly} onClick={()=>{setPlaying(false);setWallOnly(!wallOnly)}}>{wallOnly?'Show Climber':'Inspect Tape'}</button></div>
    <div className="rule-diagram"><canvas ref={canvas} width={1200} height={820} role="img" aria-label={wallOnly?'Wall with four diagonal start tapes, zone and top.':f.description}/></div>
    <div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous movement frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===problem.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===problem.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next movement frame"><ChevronRight size={17}/></button><button className="outline" onClick={()=>{setPlaying(false);setStep(0)}} aria-label="Reset movement"><RotateCcw size={16}/></button></div>
-  </div><div className="movement-notes"><small className="frame-counter">{step+1}/{problem.frames.length} frames</small><h4>{problem.terrain}</h4><ProblemStage problem={problem} step={step}/><strong>{f.title}</strong><p className="movement-caption">{f.description}</p><div className="movement-questions"><p><b>Question 1:</b> {problem.question1}</p><p><b>Question 2:</b> {problem.question2}</p></div><p className="smallprint">Try to secure the zone first. A legal top may still count without it, but an unsuccessful finish can leave you without zone credit.</p></div></div>
+  </div><div className="movement-notes"><small className="frame-counter">{step+1}/{problem.frames.length} frames</small><h4>{problem.terrain}</h4><ProblemStage problem={problem} step={settledStep}/><strong>{f.title}</strong><p className="movement-caption">{f.description}</p><div className="movement-questions"><p><b>Question 1:</b> {problem.question1}</p><p><b>Question 2:</b> {problem.question2}</p></div><p className="smallprint">There may be more than one solution. Read the holds, plan your feet, and try to secure the zone before committing to the finish. A legal top may still count without a zone, but a missed finish may leave you without zone credit.</p></div></div>
  </section>
 }
 export function RulesLab(){
  const [zoom,setZoom]=useState(false);const [wallOnly,setWallOnly]=useState(false);const [topic,setTopic]=useState(0);const [scene,setScene]=useState(0);const [step,setStep]=useState(0);const [playing,setPlaying]=useState(false);const [guess,setGuess]=useState<boolean|null>(null);const [hint,setHint]=useState(false);const {progress,mark}=useLearningProgress();const completed=progress.rules||[];const header=useRef<HTMLDivElement>(null);
- const t=topics[topic],s=t.scenes[scene],f=s.frames[step];const canvas=useWallAnimation(s,step,playing,wallOnly,zoom,setStep,setPlaying);
+ const t=topics[topic],s=t.scenes[scene],f=s.frames[step];const {canvas,settledStep}=useWallAnimation(s,step,playing,wallOnly,zoom,setStep,setPlaying);
  function choose(i:number,j=0){setTopic(i);setScene(j);setStep(0);setPlaying(false);setWallOnly(false);setGuess(null);setHint(false);setZoom(false)}
  function answer(a:boolean){setGuess(a);if(a===s.answer)mark('rules',s.id)}
  function advance(dir:number){
@@ -333,7 +333,7 @@ export function RulesLab(){
     <p className="start-tape-note">Tape is fixed to the wall, behind the climber. Inspect Tape shows the markings without the athlete.</p><div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===s.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===s.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next frame"><ChevronRight size={17}/></button><button className="outline reset-frame" onClick={()=>{setStep(0);setPlaying(false);setGuess(null)}} aria-label="Reset example"><RotateCcw size={16}/></button></div>
      </div>
      <div className="rule-answer-panel">
-    {s.problem&&<ProblemStage problem={s.problem} step={step}/>}<p className="frame-caption">{f.description}</p>
+    {s.problem&&<ProblemStage problem={s.problem} step={settledStep}/>}<p className="frame-caption">{f.description}</p>
     <div className="rule-question"><div className="judge-heading"><h4>Your Call</h4>{step!==s.frames.length-1&&<button className="hint-button" onClick={()=>{setPlaying(false);setStep(s.frames.length-1)}}>Inspect Final Position <ArrowRight size={15}/></button>}</div>
     <div className="judge-buttons"><button disabled={step!==s.frames.length-1} onClick={()=>answer(true)} aria-pressed={guess===true} className={'judge-yes '+(guess===true?'chosen':'')}><CheckCircle2 size={23}/> Yes, Allowed</button><button disabled={step!==s.frames.length-1} onClick={()=>answer(false)} aria-pressed={guess===false} className={'judge-no '+(guess===false?'chosen':'')}><XCircle size={23}/> No, Not Allowed</button></div>{step!==s.frames.length-1&&<p className="frame-hint">View the final frame before deciding.</p>}
     <div className="challenge-hint"><button className="hint-button" onClick={()=>setHint(!hint)} aria-expanded={hint}><Lightbulb size={16}/> {hint?'Hide hint':'Need a hint?'}</button>{hint&&<p>{t.intro} Look at the last frame and the specific rule in the reference. Do not assume all event markings mean the same thing.</p>}</div>
