@@ -10,7 +10,7 @@
 </head>
 <body><main>
 <h1>Comp Finder: Mobile Layout Check</h1>
-<p>Developer diagnostic for the live site in the current browser. This is not a Safari simulator. It checks three phone widths, one temporary saved-event toggle (then restores it), all 24 interactive route decisions, and every frame of the six movement previews. Learning progress in this diagnostic is temporary.</p>
+<p>Developer diagnostic for the live site in the current browser. This is not a Safari simulator. It checks phone-sized viewports, one temporary saved-event toggle (then restores it), all 24 interactive route decisions, non-overlapping tap targets, and every frame of the six movement previews. Learning progress in this diagnostic is temporary.</p>
 <div class="actions"><button id="run" class="primary">Run checks</button><label>Preview width <select id="width"><option>320</option><option selected>390</option><option>430</option></select></label><button id="show">Show saved card</button><a href="../#events">Open the normal site</a></div>
 <div id="results" aria-live="polite">Ready.</div>
 <div class="frame-wrap"><iframe id="app" title="Live competition finder in a phone-width viewport" src="../?qa=mobile#events"></iframe></div>
@@ -21,7 +21,8 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const doc=()=>frame.contentDocument;
 const wait=async(fn,ms=12000)=>{let end=Date.now()+ms;while(Date.now()<end){let v=fn();if(v)return v;await sleep(55)}throw Error('Timed out waiting for the live site')};
 const log=t=>result.textContent+='\n'+t;
-const setWidth=async w=>{frame.style.width=w+'px';width.value=String(w);await sleep(160)};
+const heights={320:548,390:664,430:740};
+const setWidth=async w=>{frame.style.width=w+'px';frame.style.height=heights[w]+'px';width.value=String(w);await sleep(160)};
 const getCard=()=>doc().querySelector('.save-info');
 const count=()=>Number(doc().querySelector('.saved-nav b')?.textContent);
 function cardCheck(w,n){
@@ -59,8 +60,10 @@ run.onclick=async()=>{
     const before=preview.querySelector('.frame-counter').textContent;
     for(const w of [320,390,430]){
      await setWidth(w);
-     const rr=canvas.getBoundingClientRect(),rects=markers.map(m=>m.getBoundingClientRect());
-     pass=pass&&rr.width>0&&rr.width<=frame.contentWindow.innerWidth&&rects.every(r=>r.width>=38&&r.left>=rr.left-2&&r.right<=rr.right+2&&r.top>=rr.top-2&&r.bottom<=rr.bottom+2);
+     preview.querySelector('.reading-decision-header').scrollIntoView({block:'start',behavior:'instant'});await sleep(60);
+     const rr=canvas.getBoundingClientRect(),rects=markers.map(m=>m.getBoundingClientRect()),head=preview.querySelector('.reading-decision-header').getBoundingClientRect(),answers=preview.querySelector('.reading-options').getBoundingClientRect(),nav=doc().querySelector('.nav').getBoundingClientRect();
+     pass=pass&&head.top>=nav.bottom-1&&answers.bottom<=frame.contentWindow.innerHeight+1&&markers.every(m=>m.dataset.clear==='true');
+     pass=pass&&rr.width>0&&rr.width<=frame.contentWindow.innerWidth&&rects.every(r=>r.width>=44&&r.left>=rr.left-2&&r.right<=rr.right+2&&r.top>=rr.top-2&&r.bottom<=rr.bottom+2);
      for(let a=0;a<rects.length;a++)for(let b=a+1;b<rects.length;b++)if(rects[a].left<rects[b].right&&rects[a].right>rects[b].left&&rects[a].top<rects[b].bottom&&rects[a].bottom>rects[b].top)pass=false;
     }
     await setWidth(390);
@@ -76,7 +79,7 @@ run.onclick=async()=>{
     if(j<3){const next=await wait(()=>byText(preview,'Next decision'));next.click();await wait(()=>preview.querySelector('.reading-kicker').textContent.includes('Decision '+(j+2)));}
     else {await wait(()=>preview.querySelector('.reading-finished'));pass=pass&&preview.querySelector('.reading-score-pill').textContent.includes('Zone earned');}
    }
-   log((pass?'PASS':'FAIL')+' '+sel.options[i].text+': 4 route decisions, wrong-choice feedback, reveal, and phone-width tap targets');ok=pass&&ok;
+   log((pass?'PASS':'FAIL')+' '+sel.options[i].text+': 4 route decisions, wrong-choice feedback, reveal, unobstructed markers, and answers in view');ok=pass&&ok;
   }
   byText(preview,'Watch Full Ascent').click();await sleep(180);
   for(let i=0;i<sel.options.length;i++){
