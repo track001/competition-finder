@@ -336,3 +336,54 @@
  .reading-challenge-mode .start-mark-toolbar button{min-height:30px}
  .reading-challenge-mode .reading-options button span:nth-child(2){line-height:1.15}
 }
+
+/* Keep the post-answer wall, reason and onward action in one mobile view. */
+.reading-next{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.reading-next .reading-continue:disabled{opacity:.58;cursor:default}
+.reading-next .reading-finished{display:flex;grid-template-columns:none;background:#624783;color:white;padding:10px}
+.reading-wrong-actions{display:flex;gap:6px}.reading-wrong-actions button{flex:1;min-width:0;justify-content:center;line-height:1.15}
+@media(max-width:660px){
+ .reading-answered .reading-decision-header p,.reading-answered .reading-pips,.reading-answered .reading-hint,.reading-answered .movement-notes>.smallprint,.reading-revealed .problem-stage,.reading-revealed .frame-counter,.reading-answered .reading-options{display:none}
+ .reading-answered .reading-decision-header{display:flex;align-items:center;flex-wrap:wrap;column-gap:7px;row-gap:1px;padding:5px 7px}
+ .reading-answered .reading-decision-meta{width:100%;font-size:10px}
+ .reading-answered .reading-decision-header h4{flex:1;margin:0;font-size:14px;line-height:1.15}
+ .reading-answered .reading-score-pill{margin:0;font-size:10px;white-space:nowrap}
+ .reading-answered .reading-feedback{padding:7px 8px;margin:2px 0;font-size:13px;line-height:1.3}
+ .reading-answered .reading-feedback strong{font-size:13px}
+ .reading-answered .reading-feedback p{margin:3px 0}
+ .reading-answered .reading-feedback.good>p:first-of-type{font-size:12px}
+ .reading-answered .reading-current{display:none}
+ .reading-answered .reading-next{margin:4px 0;gap:4px}
+ .reading-answered .reading-next button,.reading-answered .reading-wrong-actions button{font-size:12px;min-height:44px;padding:5px 6px;white-space:normal}
+ .reading-wrong-actions button{margin-top:3px}
+}
+@media(max-width:360px) and (max-height:600px){
+ .reading-answered .reading-feedback{font-size:12px;line-height:1.22;padding:5px 6px}
+ .reading-answered .reading-feedback.good>p:first-of-type{display:none}
+ .reading-answered .reading-wall-note{font-size:10px}
+ .reading-answered .reading-next{margin:2px 0}
+}
+.round-demo{max-width:none;color:#263952}.round-demo h3{margin:14px 0 4px}.round-demo>p{margin:0 0 12px;line-height:1.5}
+.round-stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0}
+.round-stepper button{display:flex;gap:7px;align-items:center;min-height:48px;text-align:left;border:1px solid #c5cedc;border-radius:8px;background:#f4f6fa;color:#354c68;padding:8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.round-stepper span{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#dce7f4;color:#254b73}
+.round-stepper .current{background:#d8e8f4;border-color:#427ca5;color:#1e4d75;box-shadow:inset 0 -3px #6a98ba}
+.round-demo-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:12px;align-items:start}
+.round-demo-visual,.round-score{padding:12px;background:#f7fbfd;border:1px solid #cad9e5;border-radius:10px;min-width:0}
+.round-demo-title{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:8px;color:#234b70}.round-demo-title span{white-space:nowrap;font-size:12px}
+.round-select{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}.round-select button{min-height:45px;background:#fff;border:1px solid #bfd0df;border-radius:6px;color:#25486c;font-weight:750;cursor:pointer}.round-select button[aria-pressed=true]{background:#d9eaf7;border:2px solid #4280b3}.round-select small{display:block;font-size:11px}
+.round-wall{height:auto;width:100%;display:block;border-radius:7px;aspect-ratio:600/410;object-fit:contain}
+.round-isolation{min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:#e9e5f2;border:1px solid #c9bedf;border-radius:8px;color:#573c77;padding:12px}
+.round-action{margin:9px 0 0;font-size:14px;line-height:1.45}
+.round-score h4{display:flex;align-items:center;gap:6px;margin:0;color:#264970}.round-score>p{font-size:13px;margin:8px 0;line-height:1.4}.round-score-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #d6e0e9;font-size:14px}.round-score .scored{color:#267049}
+.round-total{padding:10px;background:#e4f0e5;border-radius:7px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;color:#2d6043}.round-total strong{font-size:23px}.round-record{display:flex;gap:6px;align-items:center;color:#246341;background:#e0f2e7;border-radius:7px;padding:8px;margin-top:8px;font-weight:700}
+.round-coach{padding:9px;background:#fff2dc;border-radius:7px;color:#72552c}.round-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.round-controls button{min-height:44px;justify-content:center;font-size:13px;line-height:1.2;padding:6px}.round-rule{display:flex;align-items:center;gap:7px;font-size:13px}.round-rule svg{flex:none}
+@media(max-width:740px){.round-stepper{grid-template-columns:repeat(2,minmax(0,1fr))}.round-demo-grid{grid-template-columns:minmax(0,1fr);gap:7px}.round-demo-visual,.round-score{padding:8px}.round-controls button{font-size:12px}.round-controls svg{flex:none}.round-score-row{padding:6px 0}.round-score>p{margin:5px 0}}
+@media(max-width:390px) and (max-height:640px){
+ .reading-answered .reading-feedback{padding:5px 6px;font-size:12px;line-height:1.22;margin:1px 0}
+ .reading-answered .reading-feedback.good>p:first-of-type{display:none}
+ .reading-answered .reading-decision-header{padding:4px 6px;margin-bottom:3px}
+ .reading-answered .reading-wall-note{margin:2px 0;font-size:10px;line-height:1.2}
+ .reading-answered .reading-next{margin:2px 0}
+}
+/* The ring around the chosen hold is drawn beneath the climber, on the wall. */
