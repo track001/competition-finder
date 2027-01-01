@@ -300,3 +300,39 @@
 .reading-score-pill.earned{color:#265c42;background:#d7eddf;border-color:#8bbca2}
 .reading-waiting .frame-counter{display:none}
 @media(max-width:660px){.reading-decision-header{padding:8px 10px}.reading-decision-header h4{font-size:16px}.reading-decision-header p{font-size:13px}.reading-pips{margin:5px 0}.reading-pips span{height:19px;width:23px}.reading-score-pill{margin-top:5px}.reading-options button{min-height:44px}.reading-waiting .smallprint{margin-top:5px}}
+
+/* Keep the question, marked wall and three answers together on a phone.
+   The page header already supplies scroll-padding. Do not add it twice. */
+.reading-decision-header{scroll-margin-top:6px}
+@media(max-width:660px){
+ .reading-challenge-mode{padding:7px;margin:6px 0}
+ .reading-challenge-mode .reading-decision-header{padding:8px;margin-bottom:5px}
+ .reading-challenge-mode .reading-decision-meta{gap:4px}
+ .reading-challenge-mode .reading-pips{display:none}
+ .reading-challenge-mode .reading-decision-header h4{margin:3px 0;line-height:1.2}
+ .reading-challenge-mode .reading-decision-header p{line-height:1.35}
+ .reading-challenge-mode .start-mark-toolbar{margin-bottom:4px;gap:4px}
+ .reading-challenge-mode .start-mark-toolbar>span{flex:1;font-size:11px}
+ .reading-challenge-mode .start-mark-toolbar button{padding:4px 7px!important;min-height:36px}
+ .reading-challenge-mode .reading-wall-note{font-size:11px;margin:4px 0 2px}
+ .reading-challenge-mode .reading-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:3px 0}
+ .reading-challenge-mode .reading-options button{grid-template-columns:1fr;justify-items:center;gap:3px;padding:5px 3px;text-align:center;font-size:12px;line-height:1.2;min-height:64px;overflow-wrap:anywhere}
+ .reading-challenge-mode .reading-options button>svg{display:none}
+ .reading-challenge-mode .reading-options .reading-option-letter{width:23px;height:23px;font-size:11px}
+ .reading-challenge-mode .reading-marker{width:44px;height:44px}
+ .reading-challenge-mode .reading-marker span{width:24px;height:24px;font-size:12px}
+ .reading-challenge-mode .reading-hint{margin:3px 0}
+}
+@media(max-width:360px){
+ .reading-challenge-mode .reading-options button{font-size:11px}
+ .reading-challenge-mode .reading-marker span{width:22px;height:22px}
+}
+@media(max-width:360px) and (max-height:600px){
+ .reading-challenge-mode .reading-decision-header{padding:6px}
+ .reading-challenge-mode .reading-score-pill{margin-top:3px;padding:2px 5px}
+ .reading-challenge-mode .reading-wall-note{margin:2px 0}
+ .reading-challenge-mode .reading-options button{min-height:44px;padding:3px 2px;gap:2px}
+ .reading-challenge-mode .reading-options .reading-option-letter{width:19px;height:19px;font-size:10px}
+ .reading-challenge-mode .start-mark-toolbar button{min-height:30px}
+ .reading-challenge-mode .reading-options button span:nth-child(2){line-height:1.15}
+}
