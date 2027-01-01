@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {BookOpen,ScanEye,PlayCircle,BrainCircuit,Mountain,Target,Users,CalendarDays,ArrowRight,ChevronDown,CheckCircle2,RotateCcw,Lightbulb} from 'lucide-react';
 import {LearningProgressProvider,useLearningProgress,LessonMeter,ChallengeDeck,type QuickQuestion} from './LessonProgress';
 import {RulesLab,MovementPreview,RULE_CHALLENGE_COUNT} from './RulesLab';
@@ -54,6 +54,10 @@ function ModuleContent({id}:{id:typeof units[number]['id']}){
  return <><ChallengeDeck lesson={id} title="Who Can Enter?" questions={membershipQuestions}/><details className="lesson-reference"><summary><BookOpen size={17}/> Age Categories and Membership Reference <ChevronDown size={17}/></summary><MembershipReference/></details></>;
 }
 function CompetitionLearning(){
+ useEffect(()=>{
+  const openDirect=()=>{if(window.location.hash==='#lesson-movement'){const panel=document.getElementById('lesson-movement') as HTMLDetailsElement|null;if(panel){panel.open=true;requestAnimationFrame(()=>{if(window.innerWidth<=660)panel.querySelector('.reading-decision-header')?.scrollIntoView({block:'start',behavior:'instant'});else panel.scrollIntoView({block:'start',behavior:'instant'})})}}};
+  openDirect();window.addEventListener('hashchange',openDirect);return()=>window.removeEventListener('hashchange',openDirect);
+ },[]);
  const {progress,reset,stored}=useLearningProgress();const [confirmReset,setConfirmReset]=useState(false);
  const total=units.reduce((n,u)=>n+u.total,0),done=units.reduce((n,u)=>n+Math.min(u.total,progress[u.id]?.length||0),0);
  const unitDone=units.filter(u=>(progress[u.id]?.length||0)>=u.total).length;
@@ -63,7 +67,7 @@ function CompetitionLearning(){
  <div className="learning-overview"><div className="learning-overview-copy"><span className="learning-mark"><Lightbulb size={22}/></span><div><h3>Choose Something to Practice</h3><p>Start with the wall rules or try managing a round. Ask your coach about anything that still feels unclear.</p></div></div><div className="learning-overview-progress"><LessonMeter done={done} total={total} label="Challenges completed"/><small>{unitDone} of {units.length} lessons completed · {stored?'Progress saved in this browser':'Progress lasts for this visit'}</small></div>{done>0&&<div className="learning-reset">{confirmReset?<><span>Clear all learning progress?</span><button onClick={()=>{reset();setConfirmReset(false)}}>Clear</button><button onClick={()=>setConfirmReset(false)}>Cancel</button></>:<button onClick={()=>setConfirmReset(true)}><RotateCcw size={14}/> Reset progress</button>}</div>}</div>
  <a className="outline" href="#youth-age-calculator">USA Climbing Youth Age Group Calculator</a>
  <div className="learning-unit-grid">{units.map(u=><button className={'learning-unit lesson-color-'+u.color} key={u.id} onClick={()=>launch(u.id)}><span className="unit-symbol"><u.icon size={23}/></span><span className="unit-copy"><strong>{u.name}</strong><small>{u.description}</small><span className="unit-status">{(progress[u.id]?.length||0)>=u.total?<><CheckCircle2 size={13}/> Completed</>:<>{progress[u.id]?.length||0} of {u.total} complete</>}</span></span><ArrowRight size={18}/></button>)}</div>
- {units.map(u=><details className={'learn-panel lesson-color-'+u.color} id={'lesson-'+u.id} key={u.id} open={u.id==='rules'?true:undefined}><summary><span className="lesson-panel-icon"><u.icon size={22}/></span><span><strong>{u.heading}</strong><small>{u.sub}</small></span><span className="lesson-panel-status">{progress[u.id]?.length||0}/{u.total}</span><ChevronDown/></summary><ModuleContent id={u.id}/></details>)}
+ {units.map(u=><details className={'learn-panel lesson-color-'+u.color} id={'lesson-'+u.id} key={u.id} open={u.id==='rules'?true:undefined} onToggle={e=>{if(u.id==='movement'&&e.currentTarget.open&&window.innerWidth<=660){const panel=e.currentTarget;requestAnimationFrame(()=>panel.querySelector('.reading-decision-header')?.scrollIntoView({block:'start',behavior:'instant'}))}}}><summary><span className="lesson-panel-icon"><u.icon size={22}/></span><span><strong>{u.heading}</strong><small>{u.sub}</small></span><span className="lesson-panel-status">{progress[u.id]?.length||0}/{u.total}</span><ChevronDown/></summary><ModuleContent id={u.id}/></details>)}
  </div></section>
 }
 export function Competition101(){return <LearningProgressProvider><CompetitionLearning/></LearningProgressProvider>}
