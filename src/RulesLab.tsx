@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {hold} from './HoldRender';
 import type {HoldKind} from './HoldRender';
 import {wallTerrain, volume, blueVolume, grayVolume, tealVolume, orangeVolume, pinkVolume, flash, flashEnd, pairFlash, wallDisk, FLASH_AXIS, ZONE_INK} from './CompetitionWall';
@@ -164,7 +164,7 @@ function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
  if(s.start==='volumeall')tag('START VOLUME',[158,302],26,296,'#639f21');
  if(s.start==='holdonvolume')tag('BASE VOLUME',[310,254],344,263,'#617b89');
 }
-function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
+export function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
  const get=(n:Contact['limb'])=>f.contacts.find(c=>c.limb===n)!.at;
  const lh=get('LH'),rh=get('RH'),lf=get('LF'),rf=get('RF');
  const avg=(a:Point,b:Point):Point=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -287,24 +287,51 @@ function ProblemStage({problem,step}:{problem:Problem;step:number}){
   <div className={step>problem.zoneIndex?'phase-active':''}><small>Zone to top</small><strong>{problem.second}</strong></div>
  </div>
 }
-// Marker badges are offset from the target and connected by a short leader.
-// Keep their tap targets apart and away from the route tape and limb contacts.
-function readingMarkers(q:ReadingDecision,p:Problem):Point[]{
- const distance=(a:Point,b:Point)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
- const marks=[...p.starts,p.zone,p.top];
- const avoid:Point[]=[...p.frames[q.before].contacts.map(c=>c.at),...p.grips.map(g=>g.at),...marks.map(flashEnd)];
- for(const m of marks){for(let d=12;d<m.length;d+=18)avoid.push([m.x-Math.sin(m.angle)*d,m.y+Math.cos(m.angle)*d])}
- const placed:Point[]=[];
- const offsets:Point[]=[[-45,-40],[45,-40],[-55,22],[55,22],[0,-60],[-14,65],[72,-12],[-72,-12],[50,65],[-50,65],[0,-92],[90,20],[-90,20],[104,-36],[-104,-36],[65,-90],[-65,-90],[95,62],[-95,62],[0,93]];
+// Keep the visible badge and its leader off the actual rendered athlete,
+// scoring disks and tape. The larger transparent touch target can extend
+// into empty space without covering the art.
+type ReadingMarker={pos:Point;leader:string;tip:Point|null;clear:boolean};
+function readingMarkers(q:ReadingDecision,p:Problem):ReadingMarker[]{
+ const W=600,H=410,mask=document.createElement('canvas');mask.width=W;mask.height=H;
+ const ctx=mask.getContext('2d',{willReadFrequently:true})!;
+ drawClimber(ctx,p.frames[q.before],true);
+ ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineWidth=13;ctx.lineCap='round';
+ for(const m of [...p.starts,p.zone,p.top]){ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(...flashEnd(m));ctx.stroke()}
+ const disk=(pt:Point,r:number)=>{ctx.beginPath();ctx.arc(...pt,r,0,Math.PI*2);ctx.fill()};
+ const first=flashEnd(p.starts[0]);disk([Math.max(20,first[0]-13),Math.max(55,first[1]-10)],19);disk(flashEnd(p.zone),18);disk(flashEnd(p.top),17);
+ const pixels=ctx.getImageData(0,0,W,H).data;
+ const stride=W+1,integral=new Uint32Array(stride*(H+1));
+ for(let y=0;y<H;y++){let row=0;for(let x=0;x<W;x++){row+=pixels[(y*W+x)*4+3]>24?1:0;integral[(y+1)*stride+x+1]=integral[y*stride+x+1]+row}}
+ const occupied=(x:number,y:number,r:number)=>{
+  const x1=Math.max(0,Math.floor(x-r)),y1=Math.max(0,Math.floor(y-r)),x2=Math.min(W,Math.ceil(x+r)),y2=Math.min(H,Math.ceil(y+r));
+  return integral[y2*stride+x2]-integral[y1*stride+x2]-integral[y2*stride+x1]+integral[y1*stride+x1];
+ };
+ const d=(a:Point,b:Point)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const holds=p.grips.map(g=>g.at),placed:ReadingMarker[]=[];
+ // At 320px the 44px touch area is roughly 105 wall units.
+ const inset=57,rad=33,sep=111;
+ const positions:Point[]=[];
+ for(let y=57;y<=351;y+=14)for(let x=inset;x<=W-inset;x+=14)positions.push([x,y]);
  for(const opt of q.choices){
-  let best:Point=opt.at,bestScore=Infinity;
-  for(const [dx,dy] of offsets){
-   const pos:Point=[Math.max(52,Math.min(548,opt.at[0]+dx)),Math.max(52,Math.min(350,opt.at[1]+dy))];
-   const score=distance(pos,opt.at)*.32+avoid.reduce((n,a)=>n+Math.max(0,31-distance(pos,a))*.8,0)+placed.reduce((n,a)=>n+Math.max(0,99-Math.max(Math.abs(pos[0]-a[0]),Math.abs(pos[1]-a[1])))*12,0)
-      +q.choices.filter(c=>c!==opt).reduce((n,c)=>n+Math.max(0,35-distance(pos,c.at))*2,0);
-   if(score<bestScore){best=pos;bestScore=score}
+  let best:Point=[57,57],bestScore=Infinity,bestClear=false;
+  for(const pos of positions){
+   const hit=occupied(...pos,rad),overlap=placed.some(a=>Math.abs(a.pos[0]-pos[0])<sep&&Math.abs(a.pos[1]-pos[1])<sep);
+   const textOverlap=pos[1]<74&&(pos[0]<180||pos[0]>460);
+   const score=d(pos,opt.at)+Math.max(0,48-d(pos,opt.at))*60+hit*280+(overlap?1000000:0)+(textOverlap?160:0)
+    +holds.reduce((n,a)=>n+Math.max(0,33-d(pos,a))*2,0)
+    +q.choices.filter(c=>c!==opt).reduce((n,c)=>n+Math.max(0,35-d(pos,c.at))*5,0);
+   if(score<bestScore){best=pos;bestScore=score;bestClear=hit===0&&!overlap}
   }
-  placed.push(best);
+  // Break the dotted leader where it would cross a limb or tape. The last
+  // unobstructed part of the leader points to the target, even if a shoe
+  // or hand is already contacting it.
+  const length=d(best,opt.at),steps=Math.max(1,Math.ceil(length/3));let leader='',drawing=false,tip:Point|null=null;
+  for(let i=0;i<=steps;i++){
+   const t=i/steps,x=best[0]+(opt.at[0]-best[0])*t,y=best[1]+(opt.at[1]-best[1])*t;
+   if(occupied(x,y,3)){drawing=false;continue}
+   leader+=(drawing?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';drawing=true;tip=[x,y]
+  }
+  placed.push({pos:best,leader,tip:tip&&d(tip,opt.at)<15?tip:null,clear:bestClear});
  }
  return placed;
 }
@@ -323,17 +350,17 @@ export function MovementPreview(){
  const finished=revealed&&!playing&&settledStep>=end;
  const readingId='read-'+id+'-'+question;
  const completed=qs.filter((_,i)=>progress.movement?.includes('read-'+id+'-'+i)).length;
- const markers=mode==='challenge'&&!revealed?readingMarkers(q,problem):[];
+ const markers=useMemo(()=>readingMarkers(q,problem),[q,problem]);
  useEffect(()=>{if(mode==='challenge'&&finished&&!progress.movement?.includes(readingId))mark('movement',readingId)},[mode,finished,readingId,progress,mark]);
  function resetQuestion(n:number,route:ProblemId=id){
    setPlaying(false);setWallOnly(false);setQuestion(n);setChoice(null);setRevealed(false);setHint(false);setStep(routeDecisions[route][n].before);
  }
- const select=(i:number)=>{setIndex(i);resetQuestion(0,problems[i][0])};
- function switchMode(m:'challenge'|'watch'){if(m===mode)return;setMode(m);resetQuestion(0)}
+ const select=(i:number)=>{setIndex(i);resetQuestion(0,problems[i][0]);if(mode==='challenge'&&window.innerWidth<=660)focusDecision()};
+ function switchMode(m:'challenge'|'watch'){if(m===mode)return;setMode(m);resetQuestion(0);if(m==='challenge'&&window.innerWidth<=660)focusDecision()}
  function reveal(){setWallOnly(false);setRevealed(true);setStep(q.before+1);setPlaying(true)}
  function choose(i:number){if(revealed)return;setChoice(i);if(i===q.correct)reveal()}
  const choiceResult=choice===null?null:q.choices[choice];
- return <section className="movement-preview">
+ return <section className={'movement-preview '+(mode==='challenge'?'reading-challenge-mode':'')}>
   <h3>Read a Competition Boulder</h3>
   <p>Read the tape, look at the holds and volumes, and decide where you would put your next hand or foot. Then watch how that choice changes the climber's position.</p>
   <div className="reading-mode" role="group" aria-label="Route reading mode"><button aria-pressed={mode==='challenge'} onClick={()=>switchMode('challenge')}><ScanEye size={17}/> Solve the Boulder</button><button aria-pressed={mode==='watch'} onClick={()=>switchMode('watch')}><Play size={17}/> Watch Full Ascent</button></div>
@@ -343,11 +370,11 @@ export function MovementPreview(){
    <div className="start-mark-toolbar"><span><i className="tape-key start-tape"/><strong>4 start marks · {problem.colors}</strong></span><button type="button" className="outline" disabled={mode==='challenge'&&playing} aria-pressed={wallOnly} onClick={()=>{setPlaying(false);setWallOnly(!wallOnly)}}>{wallOnly?'Show Climber':'Inspect Tape'}</button></div>
    <div className="rule-diagram reading-wall"><canvas ref={canvas} width={1200} height={820} role="img" aria-label={wallOnly?'Wall with four diagonal start tapes, zone and top.':mode==='challenge'&&!revealed?'Current climber position; choose '+limbNames[q.limb]+' placement.':f.description}/>
    {mode==='challenge'&&!revealed&&!wallOnly&&<div className="reading-markers">
-    <svg className="reading-leaders" viewBox="0 0 600 410" preserveAspectRatio="none" aria-hidden="true">{q.choices.map((c,i)=><g key={i} className={choice===i?'chosen':''}><path d={'M'+markers[i].join(' ')+' L'+c.at.join(' ')} fill="none" stroke="#fff" strokeWidth="4"/><path d={'M'+markers[i].join(' ')+' L'+c.at.join(' ')} fill="none" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2"/><circle cx={c.at[0]} cy={c.at[1]} r="5.5" stroke="#fff" strokeWidth="2" fill="currentColor"/></g>)}</svg>
-    {q.choices.map((c,i)=><button key={i} type="button" className={'reading-marker '+(choice===i?'chosen':'')} style={{left:markers[i][0]/6+'%',top:markers[i][1]/4.1+'%'}} onClick={()=>choose(i)} aria-label={readingLetter(i)+': '+c.label} aria-pressed={choice===i}><span>{readingLetter(i)}</span></button>)}
+    <svg className="reading-leaders" viewBox="0 0 600 410" preserveAspectRatio="none" aria-hidden="true">{q.choices.map((c,i)=><g key={i} className={choice===i?'chosen':''}><path d={markers[i].leader} fill="none" stroke="#fff" strokeWidth="4"/><path d={markers[i].leader} fill="none" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2"/>{markers[i].tip&&<circle cx={markers[i].tip![0]} cy={markers[i].tip![1]} r="3.3" stroke="#fff" strokeWidth="1.5" fill="none"/>}</g>)}</svg>
+    {q.choices.map((c,i)=><button key={i} type="button" className={'reading-marker '+(choice===i?'chosen':'')} style={{left:markers[i].pos[0]/6+'%',top:markers[i].pos[1]/4.1+'%'}} data-clear={markers[i].clear} onClick={()=>choose(i)} aria-label={readingLetter(i)+': '+c.label} aria-pressed={choice===i}><span>{readingLetter(i)}</span></button>)}
    </div>}
    </div>
-   {mode==='watch'?<div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous movement frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===problem.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===problem.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next movement frame"><ChevronRight size={17}/></button><button className="outline" onClick={()=>{setPlaying(false);setStep(0)}} aria-label="Reset movement"><RotateCcw size={16}/></button></div>:<div className="reading-wall-note">{revealed?(playing?'Watch the movement and the scoring holds.':'Study the new position before continuing.'):'Tap A, B, or C on the wall, or select the matching answer below.'}</div>}
+   {mode==='watch'?<div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous movement frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===problem.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===problem.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next movement frame"><ChevronRight size={17}/></button><button className="outline" onClick={()=>{setPlaying(false);setStep(0)}} aria-label="Reset movement"><RotateCcw size={16}/></button></div>:<div className="reading-wall-note">{revealed?(playing?'Watch the movement and the scoring holds.':'Study the new position before continuing.'):'Tap a letter on the wall or choose below.'}</div>}
   </div><div className={'movement-notes '+(mode==='challenge'&&!revealed?'reading-waiting':'')}><small className="frame-counter">{step+1}/{problem.frames.length} frames</small>
    {mode==='challenge'?
    <>{revealed&&<ProblemStage problem={problem} step={settledStep}/>}
