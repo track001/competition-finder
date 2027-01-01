@@ -84,7 +84,7 @@ export function drawProblem(ctx:CanvasRenderingContext2D,p:Problem,options:{neig
  hold(ctx,520,278,48,24,'#d67a31',-.2,'jib');hold(ctx,52,110,38,23,'#dc4481',-.3,'comma');
  // Small tags name neighboring holds without relying solely on color.
  const other=(x:number,y:number)=>{ctx.save();ctx.fillStyle='#342c3b';ctx.beginPath();ctx.roundRect(x-20,y-7,40,14,4);ctx.fill();ctx.font='800 9px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('OTHER',x,y+3);ctx.restore()};
- other(51,145);other(55,255);other(548,145);other(542,301);
+ other(51,145);other(55,255);other(551,57);other(542,301);
  }
  // Tape is painted before its marked feature. It remains fixed in every pose.
  for(const m of p.starts)flash(ctx,m);

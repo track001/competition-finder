@@ -79,9 +79,9 @@ run.onclick=async()=>{
     pass=pass&&!!preview.querySelector('.reading-feedback.good')&&!preview.querySelector('.reading-markers');
     for(const w of [320,390,430]){await setWidth(w);preview.querySelector('.reading-decision-header').scrollIntoView({block:'start',behavior:'instant'});await sleep(50);pass=pass&&preview.querySelector('.reading-next').getBoundingClientRect().bottom<=frame.contentWindow.innerHeight+1;}
     await setWidth(390);
-    byText(preview,'Skip to next position')?.click();
+    
     if(j<3){const next=await wait(()=>byText(preview,'Next decision'));next.click();await wait(()=>preview.querySelector('.reading-kicker').textContent.includes('Decision '+(j+2)));}
-    else {await wait(()=>preview.querySelector('.reading-finished'));pass=pass&&preview.querySelector('.reading-score-pill').textContent.includes('Zone earned');}
+    else {await wait(()=>preview.querySelector('.reading-finished'));await wait(()=>preview.querySelector('.reading-score-pill').textContent.includes('Zone earned'));pass=pass&&preview.querySelector('.reading-score-pill').textContent.includes('Zone earned');}
    }
    log((pass?'PASS':'FAIL')+' '+sel.options[i].text+': 4 route decisions, wrong-choice feedback, reveal, unobstructed markers, answers, feedback and onward controls in view');ok=pass&&ok;
   }

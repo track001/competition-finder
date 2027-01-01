@@ -299,7 +299,7 @@ function readingMarkers(q:ReadingDecision,p:Problem):ReadingMarker[]{
  for(const m of [...p.starts,p.zone,p.top]){ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(...flashEnd(m));ctx.stroke()}
  const disk=(pt:Point,r:number)=>{ctx.beginPath();ctx.arc(...pt,r,0,Math.PI*2);ctx.fill()};
  const first=flashEnd(p.starts[0]);disk([Math.max(20,first[0]-13),Math.max(55,first[1]-10)],19);disk(flashEnd(p.zone),18);disk(flashEnd(p.top),17);
- for(const [x,y] of [[51,145],[55,255],[548,145],[542,301]])ctx.fillRect(x-21,y-8,42,16);
+ for(const [x,y] of [[51,145],[55,255],[551,57],[542,301]])ctx.fillRect(x-21,y-8,42,16);
  const pixels=ctx.getImageData(0,0,W,H).data;
  const stride=W+1,integral=new Uint32Array(stride*(H+1));
  for(let y=0;y<H;y++){let row=0;for(let x=0;x<W;x++){row+=pixels[(y*W+x)*4+3]>24?1:0;integral[(y+1)*stride+x+1]=integral[y*stride+x+1]+row}}
@@ -385,8 +385,8 @@ export function MovementPreview(){
    {!revealed&&choiceResult&&<div className={'reading-feedback '+(choiceResult.tag==='off-route'?'illegal':'alternative')} role="status"><strong>{choiceResult.tag==='off-route'?'Not on this problem':'Consider the body position'}</strong><p>{choiceResult.feedback}</p><div className="reading-wrong-actions"><button className="outline" onClick={()=>{setChoice(null);setHint(false);focusDecision()}}>Try another</button><button className="outline" onClick={reveal}><Play size={16}/> Show suggested movement</button></div></div>}
    {revealed&&<div className="reading-feedback good" role="status"><strong>{choice===q.correct?'Good read!':'One possible beta'}</strong><p><b>{readingLetter(q.correct)}. {q.choices[q.correct].label}</b></p><p>{q.choices[q.correct].feedback}</p><div className="reading-current"><b>{f.title}</b><p>{f.description}</p></div></div>}
    {revealed&&<div className="reading-next">
-     <button className={'reading-continue '+(finished&&question+1===qs.length?'reading-finished':'')} disabled={!finished} onClick={()=>{if(question+1<qs.length){resetQuestion(question+1);focusDecision()}else{select((index+1)%problems.length);focusDecision()}}}>{question+1<qs.length?'Next decision':'Next boulder'} <ArrowRight size={18}/></button>
-     {playing?<button className="outline" onClick={()=>{setPlaying(false);setStep(end)}}>Skip to next position</button>:<button className="outline" onClick={()=>{resetQuestion(question);focusDecision()}}><RotateCcw size={16}/> Retry decision</button>}
+     <button className={'reading-continue '+(question+1===qs.length?'reading-finished':'')} onClick={()=>{if(!progress.movement?.includes(readingId))mark('movement',readingId);if(question+1<qs.length){resetQuestion(question+1);focusDecision()}else{select((index+1)%problems.length);focusDecision()}}}>{question+1<qs.length?'Next decision':'Next boulder'} <ArrowRight size={18}/></button>
+     <button className="outline" onClick={()=>{resetQuestion(question);focusDecision()}}><RotateCcw size={16}/> Retry decision</button>
     </div>}
    </>:<><h4>{problem.terrain}</h4><ProblemStage problem={problem} step={settledStep}/><strong>{f.title}</strong><p className="movement-caption">{f.description}</p><div className="movement-questions"><p><b>Question 1:</b> {problem.question1}</p><p><b>Question 2:</b> {problem.question2}</p></div></>}
    <p className="smallprint">These are suggested movements, not the only legal beta. Compare the grip you keep with the one you release, the direction of pull, and your foot pressure. Athletes may use different sequences based on height, reach, strength, and flexibility. Follow the actual event briefing for tape, colors, and scoring.</p>
