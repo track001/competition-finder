@@ -387,3 +387,4 @@
  .reading-answered .reading-next{margin:2px 0}
 }
 /* The ring around the chosen hold is drawn beneath the climber, on the wall. */
+.movement-load{background:#fff4d8;border:1px solid #d9b76e;border-radius:8px;padding:9px 11px;margin:6px 0;color:#674717}.movement-load p{margin:4px 0;font-size:14px}.movement-load small{display:block;line-height:1.35}.movement-preview .frame-controls [aria-pressed=true]{background:#ffedc4;border-color:#ba8b34;color:#694617}

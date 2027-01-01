@@ -3,6 +3,7 @@ import {Play,Pause,RotateCcw,Users,EyeOff,ArrowRight,ChevronLeft,CheckCircle2,Cl
 import {usacRules} from './events';
 import {competitionProblems,drawProblem,type Problem,type Point} from './CompetitionProblems';
 import {drawClimber} from './RulesLab';
+import {interpolateClimb} from './ClimbingMotion';
 
 const formats=[
  {name:'Classic Redpoint',desc:'Choose your own boulders during a shared session. You earn points for completed climbs, not partial progress. In USA Climbing classic redpoint bouldering, your five highest-point completed climbs count. A citizens competition may use a different number.',tip:'Finish climbs you feel confident on before spending time on harder ones.',steps:['Choose a boulder','Make an attempt','Rest and rejoin the line','Retry and record a top']},
@@ -16,8 +17,8 @@ function RoundWall({problem,stage,showZone,target,animate,onComplete}:{problem:P
  const canvas=useRef<HTMLCanvasElement>(null),done=useRef(onComplete);done.current=onComplete;
  useEffect(()=>{const el=canvas.current,ctx=el?.getContext('2d');if(!el||!ctx)return;
   const scale=1.5,wall=document.createElement('canvas');wall.width=el.width=900;wall.height=el.height=615;const bg=wall.getContext('2d')!;bg.setTransform(scale,0,0,scale,0,0);drawProblem(bg,problem,{neighbors:false,showZone,heading:false});
-  let raf=0,start=0;const paint=(position:number)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wall,0,0);ctx.setTransform(scale,0,0,scale,0,0);if(target<0)return;const a=Math.floor(position),b=Math.min(target,a+1),t=position-a,v=t*t*(3-2*t),f=problem.frames[b],prior=problem.frames[a];const contacts=f.contacts.map(c=>{const from=prior.contacts.find(x=>x.limb===c.limb)!.at;return {...c,at:[from[0]+(c.at[0]-from[0])*v,from[1]+(c.at[1]-from[1])*v] as Point}});drawClimber(ctx,{...f,contacts},position===target)};
-  const tick=(now:number)=>{if(!start)start=now;const position=Math.min(target,(now-start)/430);paint(position);if(position<target)raf=requestAnimationFrame(tick);else done.current()};
+  let raf=0,start=0;const paint=(position:number)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wall,0,0);ctx.setTransform(scale,0,0,scale,0,0);if(target<0)return;const a=Math.floor(position),b=Math.min(target,a+1),t=position-a,v=t*t*(3-2*t),f=problem.frames[b],prior=problem.frames[a];drawClimber(ctx,interpolateClimb(prior,f,t),position===target)};
+  const tick=(now:number)=>{if(!start)start=now;const position=Math.min(target,(now-start)/650);paint(position);if(position<target)raf=requestAnimationFrame(tick);else done.current()};
   if(animate&&target>0&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(tick);else{paint(target);if(animate)done.current()}
   return()=>cancelAnimationFrame(raf);
  },[problem,stage,showZone,target,animate]);

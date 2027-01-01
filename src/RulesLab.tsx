@@ -5,6 +5,7 @@ import {wallTerrain, volume, blueVolume, grayVolume, tealVolume, orangeVolume, p
 import type {Flash} from './CompetitionWall';
 import {competitionProblems,drawProblem,type Problem,type Frame,type Point,type Contact} from './CompetitionProblems';
 import {useLearningProgress,LessonMeter} from './LessonProgress';
+import {solveBody,interpolateClimb} from './ClimbingMotion';
 import {routeDecisions,limbNames,readingReferences,type ReadingDecision,type ProblemId} from './RouteReading';
 import {ChevronLeft,ChevronRight,CheckCircle2,XCircle,Play,Pause,RotateCcw,ExternalLink,ArrowRight,Lightbulb,BookOpen,ScanEye} from 'lucide-react';
 
@@ -164,9 +165,9 @@ function drawWall(ctx:CanvasRenderingContext2D,s:Scene){
  if(s.start==='volumeall')tag('START VOLUME',[158,302],26,296,'#639f21');
  if(s.start==='holdonvolume')tag('BASE VOLUME',[310,254],344,263,'#617b89');
 }
-export function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
+export function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true,showMechanics=false){
  const get=(n:Contact['limb'])=>f.contacts.find(c=>c.limb===n)!.at;
- const lh=get('LH'),rh=get('RH'),lf=get('LF'),rf=get('RF');
+ const lh=get('LH'),rh=get('RH'),lf=get('LF'),rf=get('RF'),rig=solveBody(f);
  const avg=(a:Point,b:Point):Point=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
  const hand=avg(lh,rh),foot=avg(lf,rf);
  const clamp=(n:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,n));
@@ -191,7 +192,7 @@ export function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
    15*Math.max(0,23-q.head[1])**2+2*Math.max(0,q.hip[1]-357)**2;
  }
  let x=pref[0],y=pref[1],a=preferredAngle,best=cost(x,y,a);
- for(const step of [28,14,7,3.5,1.75]){
+ if(!rig)for(const step of [28,14,7,3.5,1.75]){
   for(let pass=0;pass<2;pass++){
    let bx=x,by=y,ba=a;
    for(const dx of [-step,0,step])for(const dy of [-step,0,step])for(const da of [-step/95,0,step/95]){
@@ -201,7 +202,9 @@ export function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
    x=bx;y=by;a=ba;
   }
  }
- const q=pose(x,y,a),{hip,shoulder,head,ls,rs,lp,rp,off}=q;
+ if(rig)a=rig.lean;
+ const q=pose(x,y,a),hip=rig?.hip??q.hip,shoulder=rig?.shoulder??q.shoulder,head=rig?.head??q.head,ls=rig?.ls??q.ls,rs=rig?.rs??q.rs,lp=rig?.lp??q.lp,rp=rig?.rp??q.rp;
+ const off=(v:Point,along:number,across:number):Point=>[v[0]+q.up[0]*along+q.side[0]*across*(rig?Math.cos(rig.turn):1),v[1]+q.up[1]*along+q.side[1]*across*(rig?Math.cos(rig.turn):1)];
  // Two-segment joints: both knees flex outward in the shared-foot start.
  // Prefer a natural outward/downward elbow and avoid crossed, reversed legs.
  function joint(first:Point,last:Point,l1:number,l2:number,side:number,leg:boolean):Point{
@@ -213,18 +216,24 @@ export function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
   const score=(j:Point)=>side*((j[0]-first[0])*q.side[0]+(j[1]-first[1])*q.side[1])+(leg?0:(j[1]-first[1])*.28);
   return score(j1)>score(j2)?j1:j2;
  }
- const le=joint(ls,lh,44,45,-1,false),re=joint(rs,rh,44,45,1,false),lk=joint(lp,lf,50,48,-1,true),rk=joint(rp,rf,50,48,1,true);
+ const le=rig?.le??joint(ls,lh,44,45,-1,false),re=rig?.re??joint(rs,rh,44,45,1,false),lk=rig?.lk??joint(lp,lf,50,48,-1,true),rk=rig?.rk??joint(rp,rf,50,48,1,true);
  const stroke=(points:Point[],ink:string,w:number)=>{ctx.strokeStyle=ink;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.stroke()};
  const ellipse=(p:Point,rx:number,ry:number,fill:string,angle=0)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(p[0],p[1],rx,ry,angle,0,Math.PI*2);ctx.fill()};
  const taper=(u:Point,v:Point,wa:number,wb:number,fill:string|CanvasGradient)=>{const dx=v[0]-u[0],dy=v[1]-u[1],d=Math.max(1,Math.hypot(dx,dy)),nx=dy/d,ny=-dx/d;
   ctx.beginPath();ctx.moveTo(u[0]+nx*wa,u[1]+ny*wa);ctx.lineTo(v[0]+nx*wb,v[1]+ny*wb);ctx.quadraticCurveTo(v[0]+dx/d*wb,v[1]+dy/d*wb,v[0]-nx*wb,v[1]-ny*wb);ctx.lineTo(u[0]-nx*wa,u[1]-ny*wa);ctx.quadraticCurveTo(u[0]-dx/d*wa,u[1]-dy/d*wa,u[0]+nx*wa,u[1]+ny*wa);ctx.closePath();ctx.fillStyle=fill;ctx.fill()};
  const limbShade=(u:Point,v:Point,rad:number,colors:string[])=>{const d=Math.max(1,Math.hypot(v[0]-u[0],v[1]-u[1])),nx=(v[1]-u[1])/d,ny=(u[0]-v[0])/d,g=ctx.createLinearGradient(u[0]-nx*rad,u[1]-ny*rad,u[0]+nx*rad,u[1]+ny*rad);g.addColorStop(0,colors[0]);g.addColorStop(.43,colors[1]);g.addColorStop(1,colors[2]);return g};
- const leg=(h:Point,k:Point,f:Point)=>{stroke([h,k,f],'#26354a',13);taper(h,k,8.7,6.1,limbShade(h,k,9,['#263547','#58687a','#303d50']));ellipse(k,6.2,6.2,'#34445c');taper(k,f,6,4.3,limbShade(k,f,6,['#27384c','#516277','#2c3c50']));const dx=f[0]-k[0],dy=f[1]-k[1],angle=Math.atan2(dy,dx)-Math.PI/2;ctx.save();ctx.translate(f[0],f[1]);ctx.rotate(angle);ctx.fillStyle='#172b3b';ctx.beginPath();ctx.moveTo(-4.7,-7.5);ctx.quadraticCurveTo(-7,1,-5,6);ctx.quadraticCurveTo(0,10,5,6);ctx.quadraticCurveTo(6,0,3.9,-7.5);ctx.closePath();ctx.fill();ctx.strokeStyle='#80a3ba';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(4,-3);ctx.stroke();ctx.restore()};
- const arm=(s:Point,e:Point,h:Point)=>{stroke([s,e,h],'#895e4b',10);taper(s,e,6.7,4.7,limbShade(s,e,7,['#9a684f','#e1b194','#b1785e']));ellipse(e,4.8,4.8,'#c58b6c');taper(e,h,5,3.4,limbShade(e,h,5,['#ad765a','#ecc2a3','#b67d63']));ellipse(h,5.8,5.1,'#d9ac8c',a);};
+ const leg=(h:Point,k:Point,f:Point,toe?:Point)=>{stroke([h,k,f],'#26354a',13);taper(h,k,8.7,6.1,limbShade(h,k,9,['#263547','#58687a','#303d50']));ellipse(k,6.2,6.2,'#34445c');taper(k,f,6,4.3,limbShade(k,f,6,['#27384c','#516277','#2c3c50']));
+  const target=toe??f,dx=toe?target[0]-f[0]:f[0]-k[0],dy=toe?target[1]-f[1]:f[1]-k[1],angle=Math.atan2(dy,dx)-Math.PI/2;
+  const cx=toe?(f[0]+target[0])/2:f[0],cy=toe?(f[1]+target[1])/2:f[1],len=toe?Math.hypot(dx,dy):11;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.fillStyle='#172b3b';ctx.beginPath();ctx.moveTo(-4.3,-len*.5-4);ctx.quadraticCurveTo(-6,0,-4.7,len*.5);ctx.quadraticCurveTo(0,len*.5+2,4.5,len*.5);ctx.quadraticCurveTo(6,0,3.9,-len*.5-4);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#80a3ba';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(4,-3);ctx.stroke();ctx.restore()
+ };
+ const arm=(s:Point,e:Point,h:Point)=>{stroke([s,e,h],'#895e4b',10);taper(s,e,6.7,4.7,limbShade(s,e,7,['#9a684f','#e1b194','#b1785e']));ellipse(e,4.8,4.8,'#c58b6c');taper(e,h,5,3.4,limbShade(e,h,5,['#ad765a','#ecc2a3','#b67d63']));ellipse(h,5.5,6.8,'#d9ac8c',Math.atan2(h[1]-e[1],h[0]-e[0])-Math.PI/2);};
  ctx.save();
- leg(lp,lk,lf);leg(rp,rk,rf);arm(ls,le,lh);arm(rs,re,rh);
+ // Draw the side nearer the wall first, then the side facing the viewer.
+ if(rig&&rig.turn<0){leg(rp,rk,rig.ankle[1],rf);arm(rs,re,rh);leg(lp,lk,rig.ankle[0],lf);arm(ls,le,lh)}else{leg(lp,lk,rig?.ankle[0]??lf,rig?lf:undefined);arm(ls,le,lh);leg(rp,rk,rig?.ankle[1]??rf,rig?rf:undefined);arm(rs,re,rh);}
  // Pelvis, tapered athletic tank, shoulder/neck, then hair. Body proportions stay constant.
- ellipse(hip,16,10,'#35465c',a);
+ ellipse(hip,16*(rig?Math.cos(rig.turn):1),10,'#35465c',a);
  const lsTop=off(shoulder,2,-21),rsTop=off(shoulder,2,21),waistL=off(hip,13,-12),waistR=off(hip,13,12),hemL=off(hip,0,-15),hemR=off(hip,0,15);
  const shirt=ctx.createLinearGradient(lsTop[0],lsTop[1],hemR[0],hemR[1]);shirt.addColorStop(0,'#d06a67');shirt.addColorStop(.45,'#ab4049');shirt.addColorStop(1,'#6e263a');
  ctx.fillStyle=shirt;ctx.beginPath();ctx.moveTo(...lsTop);ctx.quadraticCurveTo(...off(shoulder,6,0),...rsTop);
@@ -244,6 +253,7 @@ export function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
  stroke([off(head,11,-6),off(head,5,-9),off(head,-4,-7)],'#62505a',1);
  stroke([off(head,10,5),off(head,2,7),off(head,-6,3)],'#50404b',.9);
  ctx.restore();
+ if(showMechanics&&f.body){ctx.save();ctx.strokeStyle='#b77919';ctx.lineWidth=2;ctx.fillStyle='#fff2c7';ctx.beginPath();ctx.arc(hip[0],hip[1],6,0,Math.PI*2);ctx.fill();ctx.stroke();for(const c of f.contacts.filter(c=>f.body!.support.includes(c.limb)&&!c.free)){ctx.beginPath();ctx.arc(...c.at,12,0,Math.PI*2);ctx.stroke()}ctx.restore()}
  if(!stable)return;
  // Compact labels sit outside the grip rather than covering hold and hand contact.
  for(const item of f.contacts){const [x,y]=item.at,side=item.limb.startsWith('L')?-1:1,tx=Math.max(16,Math.min(584,x+side*22)),ty=Math.max(15,Math.min(395,y-14));
@@ -259,7 +269,7 @@ export function drawClimber(ctx:CanvasRenderingContext2D,f:Frame,stable=true){
 const linkFor=(s:Scene)=>s.source==='ascl'?ascl:s.source==='setting'?setting:s.source==='host'?'https://climbcityrock.com/events':rulebook;
 const sourceName=(s:Scene)=>s.source==='ascl'?'ASCL official rules':s.source==='setting'?'USAC setting guidance (2023)':s.source==='host'?'Example event listing (confirm host rules)':'USA Climbing 2026–27';
 export const RULE_CHALLENGE_COUNT=topics.reduce((n,x)=>n+x.scenes.length,0);
-function useWallAnimation(s:Scene,step:number,playing:boolean,wallOnly:boolean,zoom:boolean,setStep:(n:number)=>void,setPlaying:(b:boolean)=>void,stopAt=s.frames.length-1,guide?:Point){
+function useWallAnimation(s:Scene,step:number,playing:boolean,wallOnly:boolean,zoom:boolean,setStep:(n:number)=>void,setPlaying:(b:boolean)=>void,stopAt=s.frames.length-1,guide?:Point,showMechanics=false){
  const f=s.frames[step];const canvas=useRef<HTMLCanvasElement>(null);const [settled,setSettled]=useState<{scene:string;step:number}>({scene:s.id,step});
  const cache=useRef<{scene:string;wall:HTMLCanvasElement;scale:number}|null>(null),previous=useRef<{scene:string;frame:Frame}|null>(null);
  useEffect(()=>{const el=canvas.current;if(!el)return;const ctx=el.getContext('2d');if(!ctx)return;
@@ -267,15 +277,16 @@ function useWallAnimation(s:Scene,step:number,playing:boolean,wallOnly:boolean,z
   const w=600*scale,h=410*scale;
   if(el.width!==w||el.height!==h){el.width=w;el.height=h}
   if(cache.current?.scene!==s.id||cache.current.scale!==scale){const wall=document.createElement('canvas');wall.width=w;wall.height=h;const bg=wall.getContext('2d');if(!bg)return;bg.setTransform(scale,0,0,scale,0,0);drawWall(bg,s);cache.current={scene:s.id,wall,scale}}
-  const {wall}=cache.current;const paint=(frame:Frame,stable=true)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wall,0,0);ctx.setTransform(scale,0,0,scale,0,0);if(guide){ctx.save();ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(...guide,19,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#225f40';ctx.lineWidth=2.5;ctx.setLineDash([4,3]);ctx.stroke();ctx.restore()}if(!wallOnly)drawClimber(ctx,frame,stable)};
+  const {wall}=cache.current;const paint=(frame:Frame,stable=true)=>{ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(wall,0,0);ctx.setTransform(scale,0,0,scale,0,0);if(guide){ctx.save();ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(...guide,19,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#225f40';ctx.lineWidth=2.5;ctx.setLineDash([4,3]);ctx.stroke();ctx.restore()}if(!wallOnly)drawClimber(ctx,frame,stable,showMechanics)};
   const prior=previous.current;previous.current={scene:s.id,frame:f};let id=0;
   if(wallOnly||!playing||!prior||prior.scene!==s.id||prior.frame===f||window.matchMedia('(prefers-reduced-motion: reduce)').matches){paint(f);setSettled({scene:s.id,step});return}
   let start=0;const tick=(now:number)=>{if(!start)start=now;const t=Math.min(1,(now-start)/(f.transitionMs??380)),v=t*t*(3-2*t);
    if(t>=1){paint(f);setSettled({scene:s.id,step});return}
+   if(f.body&&prior.frame.body){paint(interpolateClimb(prior.frame,f,t),false);id=requestAnimationFrame(tick);return}
    const contacts=f.contacts.map((end)=>{const from=prior.frame.contacts.find(x=>x.limb===end.limb)!.at;const delta=Math.hypot(end.at[0]-from[0],end.at[1]-from[1]);return {...end,at:[from[0]+(end.at[0]-from[0])*v,from[1]+(end.at[1]-from[1])*v-Math.sin(Math.PI*v)*Math.min(15,delta*.13)] as Point}});
    const weight=f.weight&&prior.frame.weight?[prior.frame.weight[0]+(f.weight[0]-prior.frame.weight[0])*v,prior.frame.weight[1]+(f.weight[1]-prior.frame.weight[1])*v] as Point:f.weight;paint({...f,contacts,weight},false);id=requestAnimationFrame(tick)};
   id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id)
- },[s,f,playing,wallOnly,zoom,guide]);
+ },[s,f,playing,wallOnly,zoom,guide,showMechanics]);
  useEffect(()=>{if(!playing)return;const timer=window.setTimeout(()=>{if(step<stopAt)setStep(step+1);else setPlaying(false)},Math.max(f.holdMs??1250,(f.transitionMs??380)+250));return()=>window.clearTimeout(timer)},[playing,step,s,f,stopAt]);
  return {canvas,settledStep:settled.scene===s.id?Math.min(step,settled.step):0};
 }
@@ -342,12 +353,12 @@ export function MovementPreview(){
  const [index,setIndex]=useState(0),[step,setStep]=useState(0),[playing,setPlaying]=useState(false),[wallOnly,setWallOnly]=useState(false);
  const [mode,setMode]=useState<'challenge'|'watch'>('challenge'),[question,setQuestion]=useState(0),[choice,setChoice]=useState<number|null>(null),[revealed,setRevealed]=useState(false),[hint,setHint]=useState(false);
  const {progress,mark}=useLearningProgress();
- const decisionRef=useRef<HTMLDivElement>(null);
+ const decisionRef=useRef<HTMLDivElement>(null);const [bodyGuide,setBodyGuide]=useState(false);
  const focusDecision=()=>requestAnimationFrame(()=>decisionRef.current?.scrollIntoView({block:'start',behavior:'instant'}));
  const [id,problem]=problems[index],f=problem.frames[step],qs=routeDecisions[id],q=qs[question];
  const end=question+1<qs.length?qs[question+1].before:problem.frames.length-1;
  const scene=topics.flatMap(t=>t.scenes).find(s=>s.id===id)!;
- const {canvas,settledStep}=useWallAnimation(scene,step,playing,wallOnly,false,setStep,setPlaying,mode==='challenge'?end:problem.frames.length-1,mode==='challenge'&&revealed?q.choices[q.correct].at:undefined);
+ const {canvas,settledStep}=useWallAnimation(scene,step,playing,wallOnly,false,setStep,setPlaying,mode==='challenge'?end:problem.frames.length-1,mode==='challenge'&&revealed?q.choices[q.correct].at:undefined,mode==='watch'&&bodyGuide);
  const finished=revealed&&!playing&&settledStep>=end;
  const readingId='read-'+id+'-'+question;
  const completed=qs.filter((_,i)=>progress.movement?.includes('read-'+id+'-'+i)).length;
@@ -376,7 +387,7 @@ export function MovementPreview(){
     {q.choices.map((c,i)=><button key={i} type="button" className={'reading-marker '+(choice===i?'chosen':'')} style={{left:markers[i].pos[0]/6+'%',top:markers[i].pos[1]/4.1+'%'}} data-clear={markers[i].clear} onClick={()=>choose(i)} aria-label={readingLetter(i)+': '+c.label} aria-pressed={choice===i}><span>{readingLetter(i)}</span></button>)}
    </div>}
    </div>
-   {mode==='watch'?<div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous movement frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===problem.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===problem.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next movement frame"><ChevronRight size={17}/></button><button className="outline" onClick={()=>{setPlaying(false);setStep(0)}} aria-label="Reset movement"><RotateCcw size={16}/></button></div>:<div className="reading-wall-note">{revealed?(playing?'Playing: '+f.title:f.title):'Orange / pink = other climbs. Tap A, B, or C.'}</div>}
+   {mode==='watch'?<div className="frame-controls"><button className="outline" disabled={step===0} onClick={()=>{setPlaying(false);setStep(step-1)}} aria-label="Previous movement frame"><ChevronLeft size={17}/></button><button className="outline" onClick={()=>{if(step===problem.frames.length-1)setStep(0);setWallOnly(false);setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?'Pause':'Play movement'}</button><button className="outline" disabled={step===problem.frames.length-1} onClick={()=>{setPlaying(false);setStep(step+1)}} aria-label="Next movement frame"><ChevronRight size={17}/></button><button className="outline" onClick={()=>{setPlaying(false);setStep(0)}} aria-label="Reset movement"><RotateCcw size={16}/></button><button className="outline" aria-pressed={bodyGuide} onClick={()=>setBodyGuide(!bodyGuide)}>{bodyGuide?'Hide support':'Show support'}</button></div>:<div className="reading-wall-note">{revealed?(playing?'Playing: '+f.title:f.title):'Orange / pink = other climbs. Tap A, B, or C.'}</div>}
   </div><div className={'movement-notes '+(mode==='challenge'&&!revealed?'reading-waiting':'')}><small className="frame-counter">{step+1}/{problem.frames.length} frames</small>
    {mode==='challenge'?
    <>{revealed&&<ProblemStage problem={problem} step={settledStep}/>}
@@ -388,10 +399,10 @@ export function MovementPreview(){
      <button className={'reading-continue '+(question+1===qs.length?'reading-finished':'')} onClick={()=>{if(!progress.movement?.includes(readingId))mark('movement',readingId);if(question+1<qs.length){resetQuestion(question+1);focusDecision()}else{select((index+1)%problems.length);focusDecision()}}}>{question+1<qs.length?'Next decision':'Next boulder'} <ArrowRight size={18}/></button>
      <button className="outline" onClick={()=>{resetQuestion(question);focusDecision()}}><RotateCcw size={16}/> Retry decision</button>
     </div>}
-   </>:<><h4>{problem.terrain}</h4><ProblemStage problem={problem} step={settledStep}/><strong>{f.title}</strong><p className="movement-caption">{f.description}</p><div className="movement-questions"><p><b>Question 1:</b> {problem.question1}</p><p><b>Question 2:</b> {problem.question2}</p></div></>}
+   </>:<><h4>{problem.terrain}</h4><ProblemStage problem={problem} step={settledStep}/><strong>{f.title}</strong><p className="movement-caption">{f.description}</p>{bodyGuide&&f.body&&<div className="movement-load"><strong>Body Position &amp; Support</strong><p>{f.body.cue}</p><small>Gold rings: supporting contacts. Gold dot: pelvis position. This illustration does not measure actual contact forces.</small></div>}<div className="movement-questions"><p><b>Question 1:</b> {problem.question1}</p><p><b>Question 2:</b> {problem.question2}</p></div></>}
    <p className="smallprint">These are suggested movements, not the only legal beta. Compare the grip you keep with the one you release, the direction of pull, and your foot pressure. Athletes may use different sequences based on height, reach, strength, and flexibility. Follow the actual event briefing for tape, colors, and scoring.</p>
   </div></div>
-  <details className="reading-references"><summary><BookOpen size={17}/> World Cup Routesetting & Equipment References <ChevronRight size={16}/></summary><p>These are original teaching boulders based on competition movement styles, not replicas of actual World Cup problems. Watch the official and setter-produced references to compare how athletes solve the movement.</p><ul>{readingReferences.map(r=><li key={r.url}><a href={r.url} target="_blank" rel="noreferrer">{r.name} <ExternalLink size={13}/></a><small>{r.detail}</small></li>)}</ul></details>
+  <details className="reading-references"><summary><BookOpen size={17}/> World Cup Routesetting & Equipment References <ChevronRight size={16}/></summary><p>These are original teaching boulders based on competition movement styles, not replicas of actual World Cup problems. Watch the official and setter-produced references to compare how athletes solve the movement. Switch to Watch Full Ascent and select Show Support to see the intended load path. Body position is illustrative; a physical set must be forerun to verify friction, reach and movement for different athletes.</p><ul>{readingReferences.map(r=><li key={r.url}><a href={r.url} target="_blank" rel="noreferrer">{r.name} <ExternalLink size={13}/></a><small>{r.detail}</small></li>)}</ul></details>
  </section>
 }
 export function RulesLab(){
